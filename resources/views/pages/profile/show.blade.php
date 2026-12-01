@@ -169,18 +169,18 @@
 <div class="space-y-space-sm pt-1" id="profile-tabs-container">
 <!-- Tab Controls -->
 <div class="flex items-center gap-1.5 p-1 bg-surface-container rounded-xl overflow-x-auto no-scrollbar">
-<a href="{{ route('profile.show', ['tab' => 'gifts']) }}" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 {{ $tab === 'gifts' ? 'bg-surface-container-lowest text-primary font-bold shadow-xs' : 'text-on-surface-variant font-medium hover:text-on-surface' }}" id="tab-btn-gifts">
+<button type="button" data-profile-tab="gifts" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 text-on-surface-variant font-medium hover:text-on-surface" data-tab-btn id="tab-btn-gifts">
 <span>My Gifts</span>
 <span class="text-xs px-1.5 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed">{{ $listings->count() }}</span>
-</a>
-<a href="{{ route('profile.show', ['tab' => 'duas']) }}" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 {{ $tab === 'duas' ? 'bg-surface-container-lowest text-primary font-bold shadow-xs' : 'text-on-surface-variant font-medium hover:text-on-surface' }}" id="tab-btn-duas">
+</button>
+<button type="button" data-profile-tab="duas" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 text-on-surface-variant font-medium hover:text-on-surface" data-tab-btn id="tab-btn-duas">
 <span>Dua Chronicle</span>
 <span class="text-xs px-1.5 py-0.2 rounded-full bg-surface-container-highest text-on-surface-variant">{{ $duas->count() }}</span>
-</a>
-<a href="{{ route('profile.show', ['tab' => 'alerts']) }}" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 {{ $tab === 'alerts' ? 'bg-surface-container-lowest text-primary font-bold shadow-xs' : 'text-on-surface-variant font-medium hover:text-on-surface' }}" id="tab-btn-wishlist">
+</button>
+<button type="button" data-profile-tab="alerts" class="flex-1 py-1.5 px-1.5 rounded-lg whitespace-nowrap text-center transition-all flex items-center justify-center gap-1 text-on-surface-variant font-medium hover:text-on-surface" data-tab-btn id="tab-btn-wishlist">
 <span>Alerts</span>
 @if($handovers->where("status", "!=", "verified")->count())<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>@endif
-</a>
+</button>
 </div>
 <!-- TAB PANE 1: My Gifts -->
 <div class="space-y-2.5 {{ $tab === "gifts" ? "" : "hidden" }}" id="tab-pane-gifts">
@@ -328,5 +328,45 @@
 </div>
 </div>
 </div>
-<!-- Vanilla JS for Micro-Interactions (Tab Switching) -->
+@push('scripts')
+<script>
+(function () {
+    // Instant tab switching: no reload, no server round-trip.
+    // Deep links still work — the active tab is mirrored into the URL hash so
+    // /profile#duas can be shared, and ?tab= is still honoured on first paint.
+    var ACTIVE   = ['bg-surface-container-lowest', 'text-primary', 'font-bold', 'shadow-xs'];
+    var IDLE     = ['text-on-surface-variant', 'font-medium', 'hover:text-on-surface'];
+    var buttons  = document.querySelectorAll('[data-tab-btn]');
+    var panes    = {
+        gifts:  document.getElementById('tab-pane-gifts'),
+        duas:   document.getElementById('tab-pane-duas'),
+        alerts: document.getElementById('tab-pane-wishlist')
+    };
+
+    function show(name) {
+        if (!panes[name]) return;
+        buttons.forEach(function (btn) {
+            var on = btn.dataset.profileTab === name;
+            ACTIVE.forEach(function (c) { btn.classList.toggle(c, on); });
+            IDLE.forEach(function (c) { btn.classList.toggle(c, !on); });
+            if (on) { btn.setAttribute('aria-selected', 'true'); }
+            else { btn.removeAttribute('aria-selected'); }
+        });
+        Object.keys(panes).forEach(function (key) {
+            if (!panes[key]) return;
+            panes[key].classList.toggle('hidden', key !== name);
+        });
+        if (history.replaceState) { history.replaceState(null, '', '#' + name); }
+    }
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () { show(btn.dataset.profileTab); });
+    });
+
+    var fromHash = (location.hash || '').replace('#', '');
+    var initial  = panes[fromHash] ? fromHash : '{{ $tab }}';
+    show(panes[initial] ? initial : 'gifts');
+})();
+</script>
+@endpush
 @endsection

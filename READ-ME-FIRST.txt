@@ -1,57 +1,36 @@
-BATCH 4 - MEMBER PROFILE + MOBILE BOTTOM NAV
-============================================
+FIX 1 - BOTTOM NAV "GIVE" BUTTON  +  FIX 2 - INSTANT TABS
+=========================================================
+দুটি ফাইল, কোনো migration/composer প্যাকেজ নেই।
+npm প্রয়োজন নেই - class গুলো আগেই বিল্ডে আছে, তবে সন্দেহ হলে
+npm run build চালাতে পারেন (ক্ষতি নেই)।
 
-WHAT IS IN THIS ZIP (22 KB, 7 files)
-------------------------------------
-app/Http/Controllers/ProfileController.php        NEW
-app/Models/Listing.php                            + categoryLabel()
-database/seeders/HibaSeeder.php                   + demo gift history
-resources/views/layouts/app.blade.php             + bottom nav, mobile padding
-resources/views/pages/profile/show.blade.php      NEW
-resources/views/partials/mobile-nav.blade.php     NEW
-routes/web.php                                    + /profile route
+ফাইল
+----
+  resources/views/partials/mobile-nav.blade.php     Give বাটন ঠিক
+  resources/views/pages/profile/show.blade.php      ট্যাব ইনস্ট্যান্ট
 
-HOW TO APPLY (Windows PowerShell, one time)
--------------------------------------------
-1) BACKUP FIRST (rollback point)
-   cd F:\xampp\htdocs
-   git clone hibav2 ..\hiba-backups\before-batch4
-   (or: cd hibav2 ; git tag before-batch4)
+ধাপ
+---
+  cd F:\xampp\htdocs\hibav2
+  git tag before-fix1
+  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-fix-nav-tabs.zip" "F:\xampp\htdocs\hibav2"
+  php artisan view:clear
+  php artisan serve
 
-2) COPY FILES - overwrite, keeping folders
-   Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-addon-batch4.zip" "F:\xampp\htdocs\hibav2"
+পরীক্ষা
+------
+  /profile খুলুন, মোবাইল উইন্ডোতে:
+   * মাঝের সবুজ বাটন ডিম্বাকৃতি পিল, "Give" পুরোটা দেখা যাবে
+   * My Gifts / Dua Chronicle / Alerts ক্লিক করুন - পেজ রিলোড হবে না
+   * URL-এ #gifts / #duas / #alerts যোগ হবে, রিফ্রেশ দিলেও ট্যাব থাকবে
 
-3) REBUILD EMPTY DIRECTORIES (the zip keeps them, this is just a check)
-   Test-Path F:\xampp\htdocs\hibav2\resources\views\pages\profile\show.blade.php   -> True
-
-4) CLEAR CACHE
-   cd F:\xampp\htdocs\hibav2
-   php artisan view:clear
-   php artisan config:clear
-
-5) ADD THE DEMO DATA (safe to re-run, uses updateOrCreate)
-   php artisan db:seed --class=HibaSeeder
-
-6) CHECK
-   php artisan serve
-   open http://127.0.0.1:8000/login
-   login: member@hiba.org / password
-   then open /profile  and /profile?tab=duas  and /profile?tab=alerts
-
-7) PUSH
-   powershell -ExecutionPolicy Bypass -File push-now.ps1
-
-ROLLBACK
+রোলব্যাক
 --------
-cd F:\xampp\htdocs\hibav2
-git reset --hard before-batch4
-php artisan view:clear
-(the old copy at ..\hiba-backups\before-batch4 is also usable)
+  git reset --hard before-fix1
+  php artisan view:clear
 
-WHAT WAS VERIFIED
------------------
-- /profile, ?tab=duas, ?tab=alerts -> 200, no PHP errors
-- 0 horizontal overflow at 320 / 390 / 768 / 1024 / 1440 px
-- admin audit: 0 overflowing (sidebar drawer unchanged)
-- bottom nav hidden at >=1024px, visible below
-- theme verify script: OK
+পুশ
+---
+  git add -A
+  git commit -m "Fix bottom-nav Give button; instant profile tabs"
+  powershell -ExecutionPolicy Bypass -File push-now.ps1
