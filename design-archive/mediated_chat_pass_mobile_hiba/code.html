@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary": "#005846", "on-surface-variant": "#3e4945", "secondary": "#904d00", "surface-bright": "#f9f9ff", "surface-dim": "#cfdaf2", "on-secondary-fixed-variant": "#6e3900", "on-surface": "#111c2d", "background": "#f9f9ff", "inverse-primary": "#81d7bc", "secondary-fixed-dim": "#ffb77d", "outline-variant": "#bec9c3", "inverse-surface": "#263143", "error": "#ba1a1a", "on-tertiary": "#ffffff", "primary-container": "#0d725c", "on-primary-container": "#9df3d7", "surface-container-highest": "#d8e3fb", "on-primary-fixed-variant": "#005140", "on-error-container": "#93000a", "on-primary": "#ffffff", "surface-container-lowest": "#ffffff", "on-secondary-container": "#663500", "tertiary-container": "#ca003b", "on-error": "#ffffff", "error-container": "#ffdad6", "surface-tint": "#006b56", "tertiary-fixed": "#ffdada", "secondary-fixed": "#ffdcc3", "outline": "#6e7a75", "surface-container-low": "#f0f3ff", "tertiary-fixed-dim": "#ffb3b6", "primary-fixed": "#9df3d7", "surface-container": "#e7eeff", "on-tertiary-container": "#ffdada", "surface-container-high": "#dee8ff", "on-tertiary-fixed": "#40000c", "surface-variant": "#d8e3fb", "on-background": "#111c2d", "surface": "#f9f9ff", "on-secondary": "#ffffff", "inverse-on-surface": "#ecf1ff", "tertiary": "#9d002c", "secondary-container": "#fe932c", "on-tertiary-fixed-variant": "#920028", "on-secondary-fixed": "#2f1500", "primary-fixed-dim": "#81d7bc", "on-primary-fixed": "#002018" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin-mobile": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "gutter-mobile": "1rem", "space-2xl": "3rem", "space-xs": "0.25rem", "gutter": "1.5rem", "space-sm": "0.5rem", "space-xl": "2rem", "margin": "2rem" }, fontFamily: { "display-lg-mobile": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "body-sm": ["Inter"], "label-lg": ["Inter"], "body-md": ["Inter"], "headline-lg-mobile": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "title-sm": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], "bilingual-hint": ["Inter"], "display-lg": ["Inter"], "label-md": ["Inter"] }, fontSize: { "display-lg-mobile": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.015em", fontWeight: "600" }], "headline-sm": ["20px", { lineHeight: "28px", letterSpacing: "-0.005em", fontWeight: "600" }], "body-sm": ["13px", { lineHeight: "20px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }], "body-md": ["15px", { lineHeight: "24px", fontWeight: "400" }], "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" }], "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }], "title-md": ["18px", { lineHeight: "26px", fontWeight: "600" }], "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }], "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" }], "bilingual-hint": ["12px", { lineHeight: "16px", fontWeight: "400" }], "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div class="flex flex-col min-w-0"><div class="flex items-center gap-space-xs"><h1 class="font-title-sm text-title-sm text-on-surface truncate">Mediated Chat &amp; Pass</h1><span class="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm"><span class="material-symbols-outlined text-[13px]">verified_user</span><span>Mediated</span></span></div><div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-primary-container inline-block"></span><span class="truncate">Active Volunteer Mediation</span><span class="text-outline-variant">•</span><span class="flex items-center gap-0.5 text-primary"><span class="material-symbols-outlined text-[12px]">lock</span><span>OTP Encrypted</span></span></div></div></div><div class="flex items-center gap-space-xs flex-shrink-0"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-safe">
+<!-- Top Sticky Item & Hub Context Summary Card -->
+<div class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md px-margin-mobile pt-space-xs pb-space-sm shadow-[0_4px_12px_rgba(15,23,42,0.03)]">
+<!-- Item Mini Card -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-sm flex items-center justify-between gap-space-sm shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Portable mesh nebulizer medical kit lying neatly on a clean wooden table with sterilized silicone masks in Dhaka community aid center, warm daylight, warm green tones, authentic street-level photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_wyGYNfxCXkO0j0uOgSvkBXZ1OQ5mh1VZ8bK7G4tPIwLrUTwAXaObDpiopP6BVHCXPzJQMXpYNHr4bPSTAJfa9dws7NJIHYODyYWhJdjMRmH_MlEE5W75ewbfjFH3W9r8ZgG3s1Q_I9Kwow4wWVtghmTsFAO8pPRsfG-22UdPPY0XBSuZ_auImaD3g7k1qKDopcwBke3PXALNx3CqAabTXCJCmGgjJUos5xq2r40A"/>
+<div class="absolute bottom-0 right-0 bg-primary-container px-1 py-0.2 rounded-tl font-label-sm text-label-sm text-on-primary">
+            #8429
+          </div>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<h2 class="font-title-sm text-title-sm text-on-surface truncate">পোর্টেবল মেশ নেবুলাইজার</h2>
+<span class="bg-primary/10 text-primary px-1.5 py-0.5 rounded font-label-sm text-label-sm">লেভেল ৩ দাতা</span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-bilingual-hint text-bilingual-hint truncate">
+<span class="material-symbols-outlined text-[14px] text-secondary">location_on</span>
+<span class="truncate">রবীন্দ্র সরোবর প্যাভিলিয়ন (টেবিল #৮)</span>
+</div>
+</div>
+</div>
+<button class="h-9 px-2.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-lg flex items-center gap-1 flex-shrink-0 font-label-sm text-label-sm transition-all active:scale-95" id="toggle-info-btn" onclick="togglePassSheet()">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+<span>পাস কোড</span>
+</button>
+</div>
+<!-- Segmented Tab Navigation -->
+<div class="grid grid-cols-2 gap-space-xs mt-space-xs p-1 bg-surface-container rounded-xl">
+<button class="flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm transition-all" id="tab-chat" onclick="switchView('chat')">
+<span class="material-symbols-outlined text-[18px] text-primary">chat_bubble</span>
+<span>লাইভ চ্যাট</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all relative" id="tab-pass" onclick="switchView('pass')">
+<span class="material-symbols-outlined text-[18px] text-secondary">confirmation_number</span>
+<span>হ্যান্ডওভার পাস</span>
+<span class="w-2 h-2 rounded-full bg-secondary-container absolute top-1.5 right-3 animate-ping"></span>
+<span class="w-2 h-2 rounded-full bg-secondary absolute top-1.5 right-3"></span>
+</button>
+</div>
+</div>
+<!-- VIEW 1: CHAT TIMELINE (Default Visible) -->
+<div class="flex flex-col px-margin-mobile pt-space-xs pb-32" id="view-chat">
+<!-- Active Countdown Micro Banner -->
+<div class="w-full mb-space-sm p-space-sm bg-gradient-to-r from-surface-container-low via-surface-container-lowest to-surface-container-low rounded-xl flex items-center justify-between cursor-pointer shadow-sm active:scale-[0.99] transition-transform" onclick="switchView('pass')">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-secondary/15 flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">timer</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-secondary font-semibold">আজ বিকেল ৪:৩০ — ৫:০০</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">কাউন্টডাউন: ১ ঘণ্টা ২০ মিনিট বাকি</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm bg-surface-container-high px-2 py-1 rounded-lg text-on-surface">
+<span class="font-mono tracking-wider text-primary font-bold">842-916</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</div>
+</div>
+<!-- Civic Code of Conduct Pill -->
+<div class="w-full py-1.5 px-3 mb-space-md bg-surface-container-lowest rounded-full flex items-center justify-center gap-1.5 shadow-sm text-center">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">
+        মর্যাদা রক্ষা: ব্যক্তিগত ফোন নম্বর বা নগদ লেনদেন সম্পূর্ণ নিষিদ্ধ।
+      </p>
+</div>
+<!-- System Timeline Pill -->
+<div class="flex items-center justify-center my-space-xs">
+<span class="px-3 py-1 bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm rounded-full shadow-sm">
+        আজ দুপুর ২:১৫ • ম্যাচ সম্পন্ন ও উইশ অ্যাকসেপ্টেড
+      </span>
+</div>
+<!-- Donor Chat Bubble (Left) -->
+<div class="flex items-start gap-2.5 my-space-sm max-w-[88%]">
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">volunteer_activism</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">নুসরাত জাহান</span>
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.2 rounded-full">দাতা</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">২:২০ PM</span>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-2xl rounded-tl-sm text-on-surface shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+            আসসালামু আলাইকুম। নেবুলাইজারটি সম্পূর্ণ সচল ও অ্যালকোহল দিয়ে জীবাণুমুক্ত করা আছে। সাথে ২টি নতুন সিলিকন মাস্ক, ক্যাবল ও অ্যাডাপ্টার সুন্দরভাবে প্যাক করা। বিকেল ৪:৩০ এ রবীন্দ্র সরোবর প্যাভিলিয়ন টেবিল #৮ এ দেখা করা কি আপনাদের জন্য সুবিধাজনক হবে?
+          </p>
+<!-- Attached Gift Detail Card -->
+<div class="mt-2.5 p-2 bg-surface-container-low rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">redeem</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface">অতিরিক্ত উপহার: শিশুদের জন্য ২টি স্টেরিলাইজড মাস্ক সংযুক্ত</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Volunteer Mediator Chat Bubble (Notice/Authority Layout) -->
+<div class="my-space-sm mx-auto w-full max-w-[95%]">
+<div class="bg-secondary-fixed/30 rounded-2xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px]">shield_person</span>
+</div>
+<div>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">তানভীর হাসান</span>
+<span class="font-label-sm text-label-sm text-on-secondary-container ml-1 font-medium">• অন-ডিউটি সিভিক মিডিয়েটর</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">২:২৬ PM</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed pl-9">
+          উভয়কেই হীবা কমিউনিটিতে স্বাগতম! আমি রবীন্দ্র সরোবর প্যাভিলিয়ন সিভিক ডেস্কে বিকেল ৪:১৫ থেকে অবস্থান করব। টেবিল #৮ এ 'Hiba Safe Hub' সাইনবোর্ড লাগানো আছে। আপনারা সরাসরি সেখানে চলে আসবেন। কোনো সহায়তার প্রয়োজন হলে চ্যাটে ট্যাগ করুন।
+        </p>
+<div class="mt-2 pl-9 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1 text-primary"><span class="material-symbols-outlined text-[14px]">videocam</span> সিসিটিভি সার্ভেইল্যান্স এরিয়া</span>
+<span>•</span>
+<span>প্যাভিলিয়ন গেট ২</span>
+</div>
+</div>
+</div>
+<!-- Recipient Chat Bubble (Right - Current User) -->
+<div class="flex items-start justify-end gap-2.5 my-space-sm max-w-[90%] self-end">
+<div class="flex flex-col items-end gap-1 min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">২:৩১ PM</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">আপনি</span>
+</div>
+<div class="bg-primary text-on-primary p-space-md rounded-2xl rounded-tr-sm shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed text-on-primary">
+            ওয়ালাইকুম আসসালাম। অনেক অনেক ধন্যবাদ নুসরাত আপা! এই সংকটময় মুহূর্তে আপনার এই সহায়তা আমাদের বাচ্চার জন্য অনেক বড় স্বস্তি নিয়ে এসেছে। আমি ঠিক বিকেল ৪:৩০ এ রবীন্দ্র সরোবর প্যাভিলিয়নে উপস্থিত থাকব।
+          </p>
+</div>
+<div class="flex items-center gap-1 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">done_all</span>
+<span>পৌঁছেছে ও পঠিত</span>
+</div>
+</div>
+<div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">person</span>
+</div>
+</div>
+</div>
+<!-- VIEW 2: HANDOVER PASS DEDICATED VIEW (Tab Switchable) -->
+<div class="hidden flex-col px-margin-mobile pt-space-xs pb-32" id="view-pass">
+<!-- Dignified Security Card -->
+<div class="w-full bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col items-center text-center">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm mb-space-sm">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>হস্তান্তর নিশ্চিতকরণ কোড (Handover Verification)</span>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mb-space-sm">
+        দাতা ও মিডিয়েটরকে এই ৬-সংখ্যার ওটিপি (OTP) কোডটি হস্তান্তরকালে দেখান
+      </p>
+<!-- 6 Monospace OTP Blocks -->
+<div class="flex items-center justify-center gap-2 my-space-xs">
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">8</div>
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">4</div>
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">2</div>
+<span class="text-on-surface-variant font-bold text-lg">-</span>
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">9</div>
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">1</div>
+<div class="w-11 h-14 bg-surface-container-low rounded-xl flex items-center justify-center font-headline-md text-headline-md text-primary font-bold shadow-sm">6</div>
+</div>
+<!-- Live Countdown Status -->
+<div class="flex items-center gap-2 mt-space-md text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span>
+<span>হস্তান্তর উইন্ডো: আজ বিকেল ৪:৩০ — ৫:০০ (১ ঘণ্টা ২০ মিনিট বাকি)</span>
+</div>
+<!-- Action: QR Code Display Card -->
+<button class="w-full mt-space-md py-3 px-4 bg-surface-container-low hover:bg-surface-container text-on-surface rounded-xl flex items-center justify-center gap-2 font-title-sm text-title-sm transition-all active:scale-[0.98]" onclick="toggleQRModal()">
+<span class="material-symbols-outlined text-[20px] text-primary">qr_code_scanner</span>
+<span>ডিজিটাল কিউআর কোড স্ক্যানার দেখুন</span>
+</button>
+</div>
+<!-- Safe Hub Location Details -->
+<div class="w-full mt-space-md bg-surface-container-lowest rounded-2xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]">location_on</span>
+</div>
+<div>
+<h3 class="font-title-sm text-title-sm text-on-surface">রবীন্দ্র সরোবর প্যাভিলিয়ন</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ধানমন্ডি লেক, ঢাকা • টেবিল #৮</span>
+</div>
+</div>
+<span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold">
+          ৩০০ মি. দূরে
+        </span>
+</div>
+<!-- Location Map Placeholder Card -->
+<div class="w-full h-36 bg-surface-container rounded-xl overflow-hidden my-space-xs relative shadow-inner" data-location="Rabindra Sarobar Lake Pavilion, Dhanmondi, Dhaka, Bangladesh" style="">
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/60 via-transparent to-transparent"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-surface-container-lowest/90 px-2 py-1 rounded-md text-on-surface font-bilingual-hint text-bilingual-hint backdrop-blur-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">videocam</span>
+<span>সিসিটিভি কাভারেজ ৯৮% • সার্বক্ষণিক উন্মুক্ত সিভিক জোন</span>
+</div>
+</div>
+<!-- Safe Protocol Reminder -->
+<div class="p-2.5 bg-surface-container-low rounded-xl flex items-start gap-2 text-on-surface-variant font-bilingual-hint text-bilingual-hint">
+<span class="material-symbols-outlined text-[18px] text-primary flex-shrink-0 mt-0.5">volunteer_activism</span>
+<span>১০০% নিঃশর্ত উপহার ও পারস্পরিক সহায়তা। কোনো প্রকার নগদ টাকা, ডেলিভারি ফি কিংবা বকশিশ প্রদান বা গ্রহণ আইনত নিষিদ্ধ।</span>
+</div>
+<!-- Action Buttons Row -->
+<div class="grid grid-cols-2 gap-space-xs mt-space-md">
+<button class="py-2.5 px-3 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-xl flex items-center justify-center gap-1 font-label-md text-label-md transition-all" onclick="requestReschedule()">
+<span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+<span>রিশিডিউল অনুরোধ</span>
+</button>
+<button class="py-2.5 px-3 bg-primary text-on-primary hover:bg-primary-container rounded-xl flex items-center justify-center gap-1 font-label-md text-label-md shadow-sm transition-all" onclick="callMediatorDesk()">
+<span class="material-symbols-outlined text-[16px]">support_agent</span>
+<span>মিডিয়েটর হেল্প ডেস্ক</span>
+</button>
+</div>
+</div>
+</div>
+<!-- STICKY BOTTOM SECTION: Quick Status Chips & Input Bar -->
+<div class="fixed bottom-0 left-0 w-full z-40 bg-surface/95 backdrop-blur-xl shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
+<!-- Horizontal Quick Response Action Chips -->
+<div class="w-full px-margin-mobile pt-2 pb-1 overflow-x-auto flex items-center gap-2 no-scrollbar">
+<button class="px-3 py-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-label-sm font-label-sm rounded-full whitespace-nowrap shadow-sm active:scale-95 transition-all" onclick="insertQuickReply('আমি রবীন্দ্র সরোবরের উদ্দেশ্যে রওনা দিয়েছি 🚶')">
+        আমি রওনা দিয়েছি 🚶
+      </button>
+<button class="px-3 py-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-label-sm font-label-sm rounded-full whitespace-nowrap shadow-sm active:scale-95 transition-all" onclick="insertQuickReply('আমি প্যাভিলিয়ন টেবিল #৮ এ পৌঁছেছি 📍')">
+        টেবিল #৮ এ পৌঁছেছি 📍
+      </button>
+<button class="px-3 py-1.5 bg-surface-container-lowest text-on-surface hover:bg-surface-container text-label-sm font-label-sm rounded-full whitespace-nowrap shadow-sm active:scale-95 transition-all" onclick="insertQuickReply('রাস্তায় সামান্য জ্যাম থাকায় ৫ মিনিট দেরি হতে পারে ⏳')">
+        ৫ মিনিট দেরি হবে ⏳
+      </button>
+<button class="px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed hover:bg-secondary-fixed-dim text-label-sm font-label-sm rounded-full whitespace-nowrap shadow-sm active:scale-95 transition-all" onclick="insertQuickReply('@তানভীর ভাইয়া, মিডিয়েটর ডেস্ক থেকে একটু সহায়তা প্রয়োজন 🙋‍♂️')">
+        মিডিয়েটরের সহায়তা 🙋‍♂️
+      </button>
+</div>
+<!-- Message Input Bar -->
+<div class="px-margin-mobile py-2 flex items-center gap-2">
+<!-- Voice Note Button -->
+<button class="w-11 h-11 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center flex-shrink-0 transition-transform active:scale-90" id="voice-btn" onclick="toggleVoiceRecording()" title="ভয়েস নোট রেকর্ড করুন">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+<!-- Text Field with Respectful Bengali Prompt -->
+<div class="relative flex-1">
+<input class="w-full h-11 pl-3.5 pr-9 bg-surface-container-lowest text-on-surface placeholder:text-outline-variant font-body-md text-body-md rounded-full shadow-sm focus:outline-none focus:ring-0" id="chat-input" placeholder="মর্যাদাপূর্ণ বার্তা লিখুন..." type="text"/>
+<button class="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline-variant hover:text-on-surface" onclick="attachMediaPrompt()">
+<span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+</button>
+</div>
+<!-- Emerald Send Button -->
+<button class="w-11 h-11 rounded-full bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0 shadow-sm transition-all active:scale-90" id="send-btn" onclick="sendMessage()">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+</div>
+<!-- QR Modal Sheet (Hidden by Default) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-margin-mobile" id="qr-modal">
+<div class="w-full max-w-xs bg-surface-container-lowest rounded-2xl p-space-lg flex flex-col items-center text-center shadow-xl animate-scale-up">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-space-sm">
+<span class="material-symbols-outlined text-[28px]">qr_code_2</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold mb-1">হ্যান্ডওভার সিকিউর কিউআর</h3>
+<p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mb-space-md">স্বেচ্ছাসেবক বা দাতার ডিভাইসে এটি সরাসরি স্ক্যান করান</p>
+<!-- Visual QR Placeholder Graphic -->
+<div class="w-48 h-48 bg-surface-container-low rounded-xl p-3 flex flex-col items-center justify-center shadow-inner relative">
+<svg class="w-full h-full text-on-surface" fill="currentColor" viewbox="0 0 100 100">
+<path d="M10 10h30v30h-30z m5 5v20h20v-20z M60 10h30v30h-30z m5 5v20h20v-20z M10 60h30v30h-30z m5 5v20h20v-20z M20 20h10v10h-10z M70 20h10v10h-10z M20 70h10v10h-10z M60 60h10v10h-10z M75 60h15v10h-15z M60 75h10v15h-10z M75 75h15v15h-15z"></path>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-primary font-bold text-xs">
+            Hiba
+          </div>
+</div>
+</div>
+<div class="mt-space-md flex flex-col items-center">
+<span class="font-mono text-title-md font-bold text-primary tracking-widest">842 - 916</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">এককালীন কোড (One-Time Token)</span>
+</div>
+<button class="w-full mt-space-lg py-2.5 bg-surface-container text-on-surface rounded-xl font-label-lg text-label-lg active:scale-95 transition-all" onclick="toggleQRModal()">
+        বন্ধ করুন
+      </button>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full font-label-md text-label-md shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-1.5" id="toast">
+<span class="material-symbols-outlined text-[16px] text-inverse-primary">check_circle</span>
+<span id="toast-text">বার্তা পাঠানো হয়েছে</span>
+</div>
+</div>
+<!-- Client-side Interactive Logic -->
+<script>
+  function switchView(tab) {
+    const chatView = document.getElementById('view-chat');
+    const passView = document.getElementById('view-pass');
+    const tabChat = document.getElementById('tab-chat');
+    const tabPass = document.getElementById('tab-pass');
+
+    if (tab === 'chat') {
+      chatView.classList.remove('hidden');
+      chatView.classList.add('flex');
+      passView.classList.add('hidden');
+      passView.classList.remove('flex');
+
+      tabChat.className = "flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm transition-all";
+      tabPass.className = "flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all relative";
+    } else {
+      passView.classList.remove('hidden');
+      passView.classList.add('flex');
+      chatView.classList.add('hidden');
+      chatView.classList.remove('flex');
+
+      tabPass.className = "flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm transition-all relative";
+      tabChat.className = "flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all";
+    }
+  }
+
+  function togglePassSheet() {
+    switchView('pass');
+  }
+
+  function toggleQRModal() {
+    const modal = document.getElementById('qr-modal');
+    if (modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  function insertQuickReply(text) {
+    const input = document.getElementById('chat-input');
+    input.value = text;
+    input.focus();
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // Visual append to chat stream
+    const chatContainer = document.getElementById('view-chat');
+    const newBubble = document.createElement('div');
+    newBubble.className = "flex items-start justify-end gap-2.5 my-space-sm max-w-[90%] self-end animate-fadeIn";
+    newBubble.innerHTML = `
+      <div class="flex flex-col items-end gap-1 min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-label-sm text-label-sm text-on-surface-variant">এখনই</span>
+          <span class="font-title-sm text-title-sm text-on-surface font-semibold">আপনি</span>
+        </div>
+        <div class="bg-primary text-on-primary p-space-md rounded-2xl rounded-tr-sm shadow-sm">
+          <p class="font-body-md text-body-md leading-relaxed text-on-primary">${escapeHtml(msg)}</p>
+        </div>
+        <div class="flex items-center gap-1 text-primary font-label-sm text-label-sm">
+          <span class="material-symbols-outlined text-[15px]">done</span>
+          <span>প্রেরিত</span>
+        </div>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary flex-shrink-0 shadow-sm">
+        <span class="material-symbols-outlined text-[20px]">person</span>
+      </div>
+    `;
+
+    chatContainer.appendChild(newBubble);
+    input.value = '';
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    showToast("বার্তা সফলভাবে পাঠানো হয়েছে");
+  }
+
+  function toggleVoiceRecording() {
+    const voiceBtn = document.getElementById('voice-btn');
+    if (voiceBtn.classList.contains('bg-tertiary-container')) {
+      voiceBtn.classList.remove('bg-tertiary-container', 'text-on-tertiary', 'animate-pulse');
+      voiceBtn.classList.add('bg-surface-container', 'text-on-surface');
+      showToast("ভয়েস নোট রেকর্ড সম্পন্ন");
+    } else {
+      voiceBtn.classList.add('bg-tertiary-container', 'text-on-tertiary', 'animate-pulse');
+      voiceBtn.classList.remove('bg-surface-container', 'text-on-surface');
+      showToast("ভয়েস নোট রেকর্ড হচ্ছে... (ট্যাপ করে থামান)");
+    }
+  }
+
+  function attachMediaPrompt() {
+    showToast("নিরাপত্তা স্বার্থে শুধুমাত্র প্যাকেজের রিয়েল-টাইম ছবি গ্রহণযোগ্য");
+  }
+
+  function requestReschedule() {
+    showToast("রিশিডিউল অনুরোধ মিডিয়েটর তানভীর হাসানের কাছে পাঠানো হয়েছে");
+  }
+
+  function callMediatorDesk() {
+    showToast("হীবা সিভিক ডেস্ক ডেসপ্যাচ সেন্টারের সাথে সংযুক্ত হচ্ছে...");
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    toastText.innerText = message;
+    toast.classList.remove('opacity-0', 'pointer-events-none');
+    toast.classList.add('opacity-100');
+    setTimeout(() => {
+      toast.classList.remove('opacity-100');
+      toast.classList.add('opacity-0', 'pointer-events-none');
+    }, 2800);
+  }
+
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+  }
+
+  // Keyboard support for Enter
+  document.getElementById('chat-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+</script></main></body></html>

@@ -30,6 +30,11 @@ class Conversation extends Model
         return $this->belongsTo(User::class, 'recipient_id');
     }
 
+    public function mediator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'mediator_id');
+    }
+
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class)->orderBy('created_at');
@@ -43,7 +48,7 @@ class Conversation extends Model
 
     public function involves(User $user): bool
     {
-        return in_array($user->id, [$this->giver_id, $this->recipient_id], true);
+        return in_array($user->id, [$this->giver_id, $this->recipient_id, $this->mediator_id], true);
     }
 
     public function unreadFor(User $user): int
@@ -53,6 +58,8 @@ class Conversation extends Model
 
     public function scopeForUser($query, User $user)
     {
-        return $query->where('giver_id', $user->id)->orWhere('recipient_id', $user->id);
+        return $query->where('giver_id', $user->id)
+            ->orWhere('recipient_id', $user->id)
+            ->orWhere('mediator_id', $user->id);
     }
 }

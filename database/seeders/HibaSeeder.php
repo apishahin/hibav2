@@ -334,6 +334,10 @@ class HibaSeeder extends Seeder
 
         $member = User::where('email', 'member@hiba.org')->first();
 
+        // The public civic desk for Dhanmondi 27 runs its exchanges through Tanvir,
+        // so a donor is never also the mediator of her own gift.
+        $tanvir = User::where('email', 'tanvir@hiba.org')->first();
+
         $conv1 = Conversation::updateOrCreate(
             ['listing_id' => $books->id, 'giver_id' => $member->id, 'recipient_id' => $fahim->id],
             [
@@ -344,6 +348,7 @@ class HibaSeeder extends Seeder
                 'meetup_detail' => 'Open, well-lit public spot • 0.6 km away',
                 'meetup_at' => now()->setTime(17, 30),
                 'last_message_at' => now()->setTime(14, 25),
+                'mediator_id' => $tanvir?->id,
                 'unread_giver' => 2,
             ]
         );
@@ -363,6 +368,7 @@ class HibaSeeder extends Seeder
             [$conv1, $fahim, 'Salam Aapa! Thank you so much for selecting my request. I will be near Dhanmondi 27 around 4:30 PM right after my coaching class at UCC.', 15],
             [$conv1, $member, 'Wa Alaikum Assalam Fahim, that works wonderfully. I have packed all 8 books and notes in a beige tote bag. I will stand near the Rabindra Sarobar Main Gate at 5:30 PM.', 22],
             [$conv1, $fahim, 'Alhamdulillah, see you at 5:30 PM Aapa! I have the 6-digit handover screen ready.', 25],
+            ...($tanvir ? [[$conv1, $tanvir, 'Welcome to both sides! I will be at the Rabindra Sarobar civic desk from 5:15 PM. The "Hiba Safe Hub" sign is on the main-gate table — come straight there. I stay beside you from the greeting until the handover is verified, so nothing feels awkward.', 32]] : []),
             [$conv2, $tariqul, 'Salam Aapa, seeking warm jacket for my elderly father in Mirpur. Is it still available?', 60],
         ];
 
@@ -398,11 +404,11 @@ class HibaSeeder extends Seeder
         $donorForHandover = User::where('email', 'nusrat@hiba.org')->first();
         $handoverListing = Listing::where('title', 'like', '%Crib%')->first() ?? $books;
 
-        Handover::updateOrCreate(
+        $liveHandover = Handover::updateOrCreate(
             ['listing_id' => $handoverListing->id, 'donor_id' => $donorForHandover->id],
             [
                 'recipient_id' => $member->id,
-                'mediator_id' => $donorForHandover->id,
+                'mediator_id' => $tanvir->id ?? $donorForHandover->id,
                 'safe_hub_id' => $hub->id,
                 'micro_spot_decal' => '#4',
                 'scheduled_at' => now()->addMinutes(18),
@@ -411,6 +417,54 @@ class HibaSeeder extends Seeder
                 'status' => 'scheduled',
             ]
         );
+
+        // ------------------------- claim accepted: live coordination thread
+        // The screen at /handovers/{id}/exchange needs a thread between the donor,
+        // the claimant and the on-duty mediator, with the agreed hub as the meetup.
+        $exchangeConv = Conversation::updateOrCreate(
+            [
+                'listing_id' => $liveHandover->listing_id,
+                'giver_id' => $liveHandover->donor_id,
+                'recipient_id' => $liveHandover->recipient_id,
+            ],
+            [
+                'mediator_id' => $liveHandover->mediator_id,
+                'status' => 'handover_live',
+                'status_label' => 'Match complete & wish accepted',
+                'snippet' => 'Welcome to both sides! I will be at the civic desk from 5:15 PM.',
+                'meetup_label' => $hub->name_en,
+                'meetup_detail' => $hub->address,
+                'meetup_at' => $liveHandover->scheduled_at,
+                'last_message_at' => now()->subMinutes(80),
+            ]
+        );
+
+        Message::where('conversation_id', $exchangeConv->id)->delete();
+
+        $exchangeThread = [
+            [$liveHandover->donor_id, 'Salam! The set is complete and clean. I will be at the hub a little before the slot so nothing is rushed. Is the agreed table easy for you to reach?', 96],
+            [$liveHandover->recipient_id, 'Wa Alaikum Assalam Aapa, that works wonderfully. I will be at the gate at the agreed time and I have the 6-digit handover screen ready.', 88],
+        ];
+
+        if ($liveHandover->mediator_id) {
+            $exchangeThread[] = [
+                $liveHandover->mediator_id,
+                'Welcome to both sides! I will be at the civic desk from 5:15 PM. The Hiba Safe Hub sign is on the table - come straight there. I stay beside you from the greeting until the handover is verified.',
+                80,
+            ];
+        }
+
+        foreach ($exchangeThread as [$senderId, $body, $minutesAgo]) {
+            $message = Message::create([
+                'conversation_id' => $exchangeConv->id,
+                'sender_id' => $senderId,
+                'body' => $body,
+            ]);
+            $message->forceFill([
+                'created_at' => now()->subMinutes($minutesAgo),
+                'updated_at' => now()->subMinutes($minutesAgo),
+            ])->save();
+        }
 
         // ------------------------------------------------ abuse reports (admin queue)
         $queueListings = Listing::orderBy('id')->take(6)->get();

@@ -1,59 +1,62 @@
-PATCH I - সার্চ ও অ্যাডভান্সড ফিল্টার ক্যাটালগ
-================================================
-৯টি ফাইল + ডিজাইন আর্কাইভ ইনডেক্স।
-⚠ এই প্যাচে php artisan migrate লাগবে (listings-এ ২টি নতুন কলাম:
-  ready_today, mediator_assisted)।
+READ ME FIRST — design #43 "Mediated Chat & Pass" (the phone version of the accepted handover)
+==============================================================================================
 
-নতুন পেজ
---------
-  /catalog   Search & Advanced Filter
-             * উপরে সার্চ + ওয়ার্ড সিলেক্ট + ক্যাটাগরি পিল
-             * বাম দিকে স্টিকি ফিল্টার: ওয়ার্ড, দূরত্ব স্লাইডার, সেফ হাব,
-               CCTV+রেইন ক্যানোপি, কন্ডিশন, availability (ready today /
-               urgent / mediator assisted) — প্রতিটির লাইভ কাউন্ট
-             * ফলাফলের উপরে removable ফিল্টার চিপ + Clear all
-             * sort (newest / nearest / urgent / high trust), grid/list,
-               আর ম্যাপ বাটন আসল হাব ম্যাপে নিয়ে যায়
-             * ৩-কলাম কার্ড গ্রিড + পেজিনেশন + wishlist কলআউট
+WHAT THIS PATCH ADDS
+  The mobile screen from the attached code-3.html export: one phone screen, two views
+  behind a segmented tab —
+      * Live chat      (mediated thread: donor bubble, mediator notice, your bubble)
+      * Handover pass  (OTP card, hub card with CCTV note, pledge, Reschedule / Mediator desk)
+  inside a pinned messenger shell: app bar ("Mediated Chat & Pass" + Mediated badge),
+  item/hub card with a "Pass code" jump, the two tabs, quick-reply chips, composer.
 
-ডিজাইন আর্কাইভ
---------------
-আপনার দেওয়া নতুন ডিজাইনটা ৪১ নম্বর স্ক্রিন হিসেবে রাখা হয়েছে:
-  project/stitch_hiba_community_free_giving_platform/
-    search_and_advanced_filter_catalog_hiba/  (code.html + screen.png + DESIGN.md)
-    README.md  -> ৪১টি ফোল্ডারের ইনডেক্স (নম্বর, স্ক্রিন, রুট)
-  (মাত্র index ফাইলটা এই জিপে আছে — বড় ডিজাইন ফাইলগুলো ওয়ার্কস্পেসেই আছে)
+  ROUTES ARE UNCHANGED. The shell takes over BELOW 1024px on the existing route:
+      GET  /handovers/{handover}/exchange             -> chat view
+      GET  /handovers/{handover}/exchange?tab=pass    -> pass view
+      POST /handovers/{handover}/exchange             -> composer (comes back on the tab you were on)
+  From 1024px up NOTHING changes: the desktop #42 screen still renders exactly as before.
 
-ধাপ
----
-  cd F:\xampp\htdocs\hibav2
-  git tag before-catalog
-  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-catalog.zip" "F:\xampp\htdocs\hibav2"
-  php artisan migrate
-  npm run build
-  php artisan view:clear
-  php artisan route:clear
-  php artisan serve
+DOES IT NEED `php artisan migrate`?  **NO.**
+  No new tables or columns. (The earlier #42 patch still needs its single migration.)
 
-পরীক্ষা
-------
-  ১) /catalog — ডান দিকে ৬টি কার্ড/পেজ, বাম দিকে ফিল্টার
-  ২) বাম দিক থেকে "Gently Used" টিক দিয়ে Apply -> ৫টি ফলাফল
-     "Needs TLC" -> ৪টি, "Like New" -> ১টি (কাউন্ট কার্ডের সাথে মিলবে)
-  ৩) Distance স্লাইডার ১ কিমি করে Apply -> দূরের গিফটগুলো বাদ যাবে
-  ৪) উপরের চিপে ✕ চাপলে শুধু ওই ফিল্টারটাই বাদ যাবে
-  ৫) ৩২০px-এ মোবাইলে ফলাফল আগে, লম্বা ফিল্টার কার্ড পরে
-  ৬) Newest/Nearest/Urgent/High trust sort গুলো বদলে দেখুন
+APPLY (Windows, from F:\xampp\htdocs\hibav2)
+  1. Copy this patch's files over the project — the folder paths already match.
+  2. npm run build        <- REQUIRED. Two arbitrary breakpoint variants
+                             (max-[359px]:, min-[360px]:, max-[400px]:) only exist
+                             in the compiled CSS after a Tailwind build.
+  3. php artisan view:clear
+  4. Open http://localhost/hibav2/public/handovers/1/exchange with the window under
+     1024px (or in devtools device mode) as member@hiba.org / password.
+     Donor nusrat@hiba.org sees PIN 724–910 on the pass tab; the recipient sees •••–•••.
 
-⚠ দ্রষ্টব্য
-----------
-  কন্ডিশন ফিল্টারে একটা পুরনো বাগ ধরা পড়েছে: ডেটাবেসে মান ছিল
-  like_new / gently_used / functional, কিন্তু ফিল্টার চাইত new / gently-used
-  — তাই "Like New" কখনো ফলাফল দিত না। এখানে ঠিক করা হয়েছে।
+ROLLBACK — one command
+  git reset --hard before-mediated-base        (if the patch is already a commit: before-mediated)
+  php artisan view:clear && npm run build
 
-রোলব্যাক
---------
-  git reset --hard before-catalog
-  php artisan migrate:rollback --step=1
-  php artisan view:clear
-  npm run build
+FILES IN THIS PATCH
+  resources/views/pages/handovers/_mediated_chat_pass.blade.php   NEW — the phone shell
+  resources/views/pages/handovers/exchange.blade.php              desktop wrapped in hidden lg:block + tab JS + masked QR
+  resources/views/layouts/app.blade.php                            @section('app-shell') -> no site footer / bottom bar
+  app/Http/Controllers/ExchangeController.php                      tab, roleLabel, isMediator, mediator may post, own-handover fallback
+  TRACEABILITY.md                                                  design #43 row (43 folders / 35 pages / 7 variants)
+  design-archive/mediated_chat_pass_mobile_hiba/…                  the design folder (code.html, screens, DESIGN.md)
+  design-archive/DESIGN-ARCHIVE-INDEX.md                           archive index (43 folders)
+
+BEHAVIOUR NOTES
+  • The composer dock is pinned to the bottom of the viewport and only the active view
+    scrolls, so the thread can never hide behind the input bar.
+  • This route opts out of the site footer and the standard mobile bottom nav — a
+    messenger cannot carry two bottom bars. Desktop keeps the footer.
+  • Quick chips FILL the composer (the design's insertQuickReply), voice/photo buttons
+    show the design's toasts, Send posts for real and returns to the same tab.
+  • The recipient's QR sheet is masked too (the sheet was printing the donor's code to
+    the recipient); the donor's sheet still shows 724–910 / #WSH-0002-VERIFIED.
+  • Opening someone else's /handovers/{id}/exchange now falls back to your own nearest
+    handover instead of a 403 page. Someone with no handover at all still gets 403.
+
+VERIFIED BEFORE PACKAGING (sandbox, port 8130)
+  • 320 / 360 / 390 / 768 / 1024 / 1440: no horizontal overflow; dock bottom == viewport bottom
+  • tab switch both ways · quick chip -> composer · send posts (thread grows) · tab kept
+    after a pass-tab send · QR sheet opens · no JS errors
+  • donor pass shows 724–910, recipient shows •••–••• (pass card AND QR sheet)
+  • 1440: phone shell display:none, two-column grid display:grid, footer present
+  • member audit at 320/390/768 including /handovers/1/exchange: 0 overflowing; smoke.sh clean

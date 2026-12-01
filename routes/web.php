@@ -174,6 +174,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/handovers/{handover}/stage/{stage}', [\App\Http\Controllers\StageController::class, 'show'])->name('handovers.stage');
     Route::post('/handovers/{handover}/stage/{stage}/advance', [\App\Http\Controllers\StageController::class, 'advance'])->name('handovers.stage.advance');
 
+    // Live coordination & handover confirmation — live_coordination_handover_confirmation_hiba
+    Route::get('/handovers/{handover}/exchange', [\App\Http\Controllers\ExchangeController::class, 'show'])->name('handovers.exchange');
+    Route::post('/handovers/{handover}/exchange', [\App\Http\Controllers\ExchangeController::class, 'postMessage'])->name('handovers.exchange.post');
+    Route::post('/handovers/{handover}/exchange/quick', [\App\Http\Controllers\ExchangeController::class, 'quickReply'])->name('handovers.exchange.quick');
+
     // Handover journey map — handover_journey_map_complete_mutual_aid_flow
     Route::get('/handovers/{handover}/journey', [\App\Http\Controllers\JourneyController::class, 'show'])->name('handovers.journey');
     Route::get('/handovers/{handover}/protocol', [\App\Http\Controllers\JourneyController::class, 'protocol'])->name('handovers.protocol');

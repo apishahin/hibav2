@@ -1,6 +1,6 @@
 # Hiba · Design → Route traceability
 
-Every screen from the 41-folder design export, mapped to the page that renders it.
+Every screen from the 43-folder design export, mapped to the page that renders it.
 Generated against the live route table, so a route listed here is a route that exists.
 
 Legend: **✅ built** · **↔ merged** (design's own modal/tab state, built inside its parent screen) · **◐ variant** (a second state of a screen already built)
@@ -39,6 +39,8 @@ Legend: **✅ built** · **↔ merged** (design's own modal/tab state, built ins
 |---|---|---|
 | `recipient_gift_claim_from_whatsapp_link` | `GET /g/{listing}` · `POST /g/{listing}/claim` | ✅ WhatsApp claim link |
 | `recipient_handover_schedule_otp_pass` | `GET /listings/{listing}/schedule` · `POST` | ✅ Schedule + OTP pass |
+| `live_coordination_handover_confirmation_hiba` | `GET /handovers/{id}/exchange` · `POST …/exchange` · `POST …/exchange/quick` | ✅ Claim accepted — live chat, slot & OTP pass |
+| `mediated_chat_pass_mobile_hiba` | same route, `GET …?tab=pass` | ◐ phone shell: two-view messenger (chat / pass) |
 | `schedule_handover_rabindra_sarobar_pavilion` | same | ◐ pavilion preset state |
 | `recipient_handover_pin_verification_rabindra_sarobar` | `GET /handovers/{id}/pin` · `POST …/verify` | ✅ 6-digit keypad |
 | `6_digit_handover_verification_mobile_pwa` | `GET /handovers/{id}/pin` | ◐ mobile shell |
@@ -87,9 +89,9 @@ Admin collapses into a drawer below 1024px (your decision); desktop stays as des
 
 | | Count |
 |---|---|
-| Design folders in the export | 41 |
-| Rendered as their own page | **34** |
-| Second state of an already-built page (◐/↔) | 6 |
+| Design folders in the export | 43 |
+| Rendered as their own page | **35** |
+| Second state of an already-built page (◐/↔) | 7 |
 | `dignified_mutual_aid` (design system, not a screen) | 1 |
 | `untitled_prototype` (exporter artefact, no screen) | 1 |
 | **Unbuilt** | **0** |

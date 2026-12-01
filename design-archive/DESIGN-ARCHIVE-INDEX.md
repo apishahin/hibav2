@@ -1,6 +1,6 @@
 # Hiba design archive
 
-The full design export this app is built from, **41 screens**, one folder each.
+The full design export this app is built from, **43 screens**, one folder each.
 Every folder holds the original `code.html` (and `screen.png` where the export
 provided one). `DESIGN.md` in the root is the shared design system.
 
@@ -49,6 +49,8 @@ The app's `TRACEABILITY.md` maps each folder to the route that renders it.
 | 39 | `branding_optional_color_palettes_super_admin_1` | Branding — palette preset 1 | `/admin/branding-and-appearance` |
 | 40 | `branding_optional_color_palettes_super_admin_2` | Branding — palette preset 2 | `/admin/branding-and-appearance` |
 | 41 | `untitled_prototype` | Exporter artefact — no screen | — |
+| 42 | **`live_coordination_handover_confirmation_hiba`** | **Claim accepted — live chat & handover confirmation** | **`/handovers/{id}/exchange`** |
+| 43 | **`mediated_chat_pass_mobile_hiba`** | **Mediated chat & pass — phone shell (tabs)** | **`/handovers/{id}/exchange` (mobile)** |
 
 ## Adding a new design
 
