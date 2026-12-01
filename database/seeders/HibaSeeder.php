@@ -118,6 +118,9 @@ class HibaSeeder extends Seeder
             'waste_diverted_kg' => 19.50, 'dignity_score' => 100,
             'trust_label' => 'Top Giver ⭐ • 13 shared',
             'phone' => '01711000000', 'phone_proxy_token' => 'proxy_member',
+            // Active ward mediator, as the mediator-card design assumes.
+            'is_active_mediator' => true, 'mediator_license_id' => 'HIB-MED-2024-DH15',
+            'mediator_verified_at' => now()->subMonths(3),
         ]);
 
         User::updateOrCreate(['email' => 'steward@hiba.org'], [

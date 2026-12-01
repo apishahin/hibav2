@@ -1,50 +1,41 @@
-FEATURE B - CIVIC HONORS & MEDIATOR KIT (সনদ + পরিচয়পত্র)
-==========================================================
-৯টি ফাইল। ⚠️ একটি migration আছে, তাই migrate চালাতেই হবে।
+FEATURE C - ACTIVE MEDIATOR CARD + পাবলিক ভেরিফিকেশন
+=====================================================
+৫টি ফাইল। কোনো migration নেই।
 
-নতুন যা যোগ হচ্ছে
------------------
-  /civic-honors                 সনদ ও মিডিয়েটর কার্ড স্ক্রিন
-  /civic-honors/certificate     প্রিন্ট-রেডি A4 সনদ (PDF হিসেবে সেভ করুন)
-  POST /civic-honors/claim      কিট গ্রহণের অনুরোধ + ট্র্যাকিং কোড
+গুরুত্বপূর্ণ: এটা আলাদা পেজ নয় — একই /civic-honors স্ক্রিনের
+"Mediator Card" ট্যাবের সম্পূর্ণ রূপ (ডিজাইনে হেডার, ট্যাব, ফুটার
+হুবহু একই ছিল)। শুধু নতুন যোগ হয়েছে পাবলিক ভেরিফিকেশন পেজ।
+
+নতুন রুট
+--------
+  /verify/mediator/{licence}   লগইন ছাড়াই কাজ করে (QR স্ক্যানের গন্তব্য)
 
 ধাপ
 ---
   cd F:\xampp\htdocs\hibav2
-  git tag before-honors
-
-  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-civic-honors.zip" "F:\xampp\htdocs\hibav2"
-
-  php artisan migrate
+  git tag before-mediator
+  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-mediator-pass.zip" "F:\xampp\htdocs\hibav2"
   php artisan db:seed --class=HibaSeeder
   npm run build
   php artisan view:clear
   php artisan route:clear
   php artisan serve
 
-  (npm run build লাগবে কারণ নতুন কিছু subtle class যোগ হয়েছে)
-
 পরীক্ষা
 ------
   member@hiba.org / password
-  ১) /profile -> "Civic Honors" এর "3 Unlocked" ব্যাজে ক্লিক -> নতুন স্ক্রিন
-  ২) Jute Certificate / Mediator Card ট্যাব বদলান - রিলোড হবে না
-  ৩) Both / বাংলা / English -> নাম বদলাবে
-  ৪) Eco-Courier না Hub -> অ্যাড্রেস ব্লক লুকাবে/দেখাবে
-  ৫) "Claim & Dispatch Civic Kit" -> "Claim Confirmed! Tracking: DH-xxxx"
-  ৬) "Download High-Res PDF" -> নতুন ট্যাবে সনদ -> Print / Save as PDF
-
-⚠ যে তথ্যগুলো আসল ডেটা থেকে আসে
--------------------------------
-  নাম, বাংলা নাম, ওয়ার্ড, গিফট সংখ্যা (13), কেজ (19.5), দুআ (28),
-  এবং ঠিকানা — সব ডেটাবেস থেকে। তাই ডেমো সিড না চালালে
-  সংখ্যা ০ দেখাবে।
+  ১) /civic-honors -> "Mediator Card" ট্যাব
+     * ল্যানিয়ার্ড ক্লিপ, পাস সিরিয়াল, হলোগ্রাফিক ফয়েল, QR রো,
+       অনুমোদিত হাব, কিটের ৪টি দ্রব্য
+  ২) নিচের বাটন এখন "Claim & Dispatch Mediator Kit"
+  ৩) QR লিংকে ক্লিক -> /verify/mediator/HIB-MED-2024-DH15
+  ৪) নতুন ইনকগনিটো উইন্ডোতে (লগআউট অবস্থায়) সেই লিংক খুলুন
+     -> "Verified Hiba Mediator" দেখাবে, ফোন/ইমেইল কিছুই ফাঁস হবে না
+  ৫) একবার কিট ক্লেইম করার পরও বাটনটা কাজ করবে (অন্য কিট নেওয়া যাবে),
+     উপরে "confirmed + tracking" স্ট্রিপ দেখাবে
 
 রোলব্যাক
 --------
-  git reset --hard before-honors
-  php artisan migrate:rollback --step=1
+  git reset --hard before-mediator
+  php artisan view:clear
   npm run build
-
-মনে রাখবেন: rollback করলে civic_claims ও delivery_addresses টেবিল
-মুছে যাবে (ডেমো ডেটা, ক্ষতি নেই)।

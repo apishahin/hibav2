@@ -18,6 +18,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', HomeController::class)->name('home');
+// Public mediator registry lookup — the QR printed on a mediator pass resolves
+// here and must work without a session (civic_honors_active_mediator_card_modal).
+Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerificationController::class, 'show'])
+    ->name('mediators.verify');
+
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 
 /*

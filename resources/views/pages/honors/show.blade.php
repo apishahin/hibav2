@@ -8,6 +8,10 @@
     $isMediator = $honors->isMediator();
     $defaultHub = $member->ward?->safeHubs?->first();
     $tracking = $claim?->tracking_code;
+    $license = $member->mediator_license_id ?? 'HIB-MED-'.now()->format('Y').'-DH'.str_pad((string) $member->ward_id, 2, '0', STR_PAD_LEFT);
+    $validity = $member->mediator_verified_at
+        ? 'Valid '.$member->mediator_verified_at->format('Y').'–'.now()->addYear()->format('Y').' • Re-verified'
+        : 'Validity: Lifetime Pillar Access';
 @endphp
 
 <div class="flex flex-col w-full max-w-[480px] mx-auto pb-8">
@@ -132,68 +136,175 @@
             </div>
         </div>
 
-        <!-- MEDIATOR CARD PREVIEW -->
-        <div class="px-gutter-mobile hidden flex-col transition-opacity duration-300" id="view-card">
-            <div class="w-full bg-surface-container-lowest rounded-2xl p-4 shadow-sm flex flex-col items-center">
-                <div class="w-10 h-2 rounded-full bg-surface-container-highest mb-3 shadow-inner"></div>
+        <!-- MEDIATOR CARD PREVIEW — full pass, from civic_honors_active_mediator_card_modal -->
+        <div class="px-gutter-mobile hidden flex-col gap-space-lg transition-opacity duration-300" id="view-card">
 
-                <div class="w-full max-w-[320px] bg-gradient-to-b from-primary to-primary-container text-on-primary rounded-xl p-4 shadow-md flex flex-col relative overflow-hidden">
-                    <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+            <div class="flex flex-col items-center">
+                {{-- Lanyard clip --}}
+                <div class="w-16 h-4 bg-surface-container-highest rounded-t-lg mx-auto flex items-center justify-center shadow-inner">
+                    <div class="w-8 h-1.5 bg-outline-variant/60 rounded-full"></div>
+                </div>
+                <div class="w-6 h-3 bg-surface-dim mx-auto -mb-[2px] rounded-b-sm"></div>
 
-                    <div class="flex items-center justify-between pb-3">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-title-sm text-title-sm font-bold tracking-tight text-primary-fixed">Hiba</span>
-                            <span class="font-label-sm text-label-sm text-primary-fixed/80">হীবা</span>
+                <div class="w-full bg-surface-container-lowest rounded-2xl shadow-xl overflow-hidden relative">
+                    <div class="w-12 h-2.5 bg-background rounded-full mx-auto mt-2.5 shadow-inner"></div>
+
+                    <!-- Civic trust emblem header -->
+                    <div class="px-space-md pt-3 pb-2 bg-gradient-to-r from-primary to-primary-container text-on-primary">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-7 h-7 rounded-full bg-on-primary/15 flex items-center justify-center backdrop-blur-sm shrink-0">
+                                    <span class="material-symbols-outlined text-[17px] text-primary-fixed">diversity_1</span>
+                                </div>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="font-label-sm text-[10px] uppercase tracking-wider text-primary-fixed leading-tight">Hiba Civic Trust Network</span>
+                                    <span class="font-bilingual-hint text-[11px] font-medium leading-none truncate">হীবা ট্রাস্ট • {{ $honors->wardLabel() }}</span>
+                                </div>
+                            </div>
+                            <div class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[10px] font-semibold shrink-0">
+                                {{ $isMediator ? 'Official Pass' : 'Preview Pass' }}
+                            </div>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold uppercase tracking-wider">
-                            Mediator Pass
+                    </div>
+
+                    <!-- Serial & validity -->
+                    <div class="px-space-md py-1.5 bg-surface-container flex items-center justify-between gap-2 text-on-surface-variant font-label-sm text-[11px]">
+                        <span class="font-mono tracking-tight font-medium text-on-surface whitespace-nowrap">ID: {{ $license }}</span>
+                        <span class="flex items-center gap-1 text-primary font-medium min-w-0 truncate">
+                            <span class="material-symbols-outlined text-[13px]">verified</span>
+                            {{ $validity }}
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-3 mt-1">
-                        <div class="relative shrink-0">
-                            <div class="w-16 h-16 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-title-md text-title-md font-bold shadow-sm">
-                                {{ $member->avatarGlyph() }}
-                            </div>
-                            @if($isMediator)
-                                <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shadow">
-                                    <span class="material-symbols-outlined text-[14px]">verified</span>
+                    <!-- Identity -->
+                    <div class="p-space-md flex flex-col gap-space-md">
+                        <div class="flex items-start gap-space-md">
+                            <div class="relative shrink-0">
+                                <div class="w-20 h-24 rounded-xl overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-title-md text-title-md font-bold shadow-md">
+                                    {{ $member->avatarGlyph() }}
                                 </div>
-                            @endif
+                                <div class="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-sm">
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1">shield_with_heart</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col flex-1 min-w-0">
+                                <h2 class="font-title-md text-title-md text-on-surface font-semibold truncate">{{ $member->name }}</h2>
+                                @if($member->name_bn)
+                                    <p class="font-bilingual-hint text-bilingual-hint text-primary font-medium">{{ $member->name_bn }}</p>
+                                @endif
+                                <div class="mt-1.5 flex flex-col gap-0.5">
+                                    <span class="font-label-sm text-label-sm font-semibold text-primary">{{ $honors->jurisdiction() }}</span>
+                                    <span class="font-body-sm text-[12px] text-on-surface-variant leading-tight">
+                                        {{ $isMediator ? 'Handover Mediator • প্রতিবেশী মধ্যস্থতাকারী' : 'Verified Neighbor • যাচাইকৃত প্রতিবেশী' }}
+                                    </span>
+                                    <span class="font-body-sm text-[11px] text-on-surface-variant/80 flex items-center gap-1 mt-0.5">
+                                        <span class="material-symbols-outlined text-[13px] text-outline">location_on</span>
+                                        {{ $member->area ?? 'Dhaka' }}
+                                    </span>
+                                </div>
+                                <div class="mt-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-fixed/40 text-on-primary-fixed-variant text-[10px] font-semibold w-fit">
+                                    <span class="material-symbols-outlined text-[12px] text-primary">check_circle</span>
+                                    <span>NID Verified Neighbor • যাচাইকৃত</span>
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex flex-col min-w-0">
-                            <h3 class="font-title-sm text-title-sm font-semibold text-on-primary truncate" data-card-name>
-                                {{ $honors->cardName($nameFormat) }}
-                            </h3>
-                            <span class="font-label-sm text-label-sm text-secondary-fixed font-medium mt-0.5">
-                                {{ $isMediator ? 'Neutral Handover Mediator' : 'Verified Neighbor Trustee' }}
+
+                        <!-- Holographic foil bar -->
+                        <div class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-secondary-fixed via-primary-fixed to-secondary-fixed text-on-surface flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 shadow-inner">
+                            <div class="flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[14px] text-primary shrink-0">lock</span>
+                                <span class="font-label-sm text-[10px] uppercase font-bold tracking-wide">Holographic Civic Security Foil</span>
+                            </div>
+                            <span class="font-label-sm text-[10px] text-on-surface-variant font-medium">Non-Monetary Stewardship Charter</span>
+                        </div>
+
+                        <!-- QR authentication -->
+                        <div class="p-space-sm bg-surface-container-low rounded-xl flex items-center gap-space-sm">
+                            <div class="w-16 h-16 bg-surface-container-lowest rounded-lg p-1.5 shrink-0 flex items-center justify-center shadow-sm">
+                                <svg class="w-full h-full text-on-surface" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm13-2h3v2h-3v-2zm-3 3h2v2h-2v-2zm5 0h2v5h-2v-5zm-2 2h2v3h-2v-3zm-3 1h2v2h-2v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2z"/>
+                                </svg>
+                            </div>
+                            <div class="flex flex-col flex-1 min-w-0">
+                                <span class="font-label-sm text-label-sm font-semibold text-on-surface">Citizen QR Authentication</span>
+                                <p class="font-body-sm text-[12px] text-on-surface-variant leading-snug mt-0.5">
+                                    Scan to instantly authenticate active mediator authority on Hiba public registry without login.
+                                </p>
+                                <a href="{{ route('mediators.verify', $license) }}" class="font-label-sm text-[10px] text-primary font-mono mt-1 truncate hover:underline">
+                                    /verify/mediator/{{ $license }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Authorised hubs -->
+                        <div class="flex flex-col gap-1.5 pt-1">
+                            <span class="font-label-sm text-label-sm text-on-surface-variant font-semibold uppercase tracking-wide">
+                                Authorized Safe Handover Hubs (অনুমোদিত কেন্দ্র):
                             </span>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($spotZones as $i => $zone)
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-container text-on-surface text-[11px] font-medium">
+                                        <span class="material-symbols-outlined text-[13px] text-primary">{{ ['park', 'storefront', 'local_library'][$i] ?? 'place' }}</span>
+                                        {{ $zone }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 text-on-surface-variant font-label-sm text-[11px] pt-1">
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px] text-tertiary">support_agent</span>
+                                Civic Dispatch: <strong class="text-on-surface font-semibold">16263</strong>
+                            </span>
+                            <span class="truncate">{{ $honors->wardLabel() }} Help Desk</span>
                         </div>
                     </div>
 
-                    <div class="mt-4 pt-3 bg-black/15 rounded-lg p-2.5 flex items-center justify-between gap-2">
-                        <div class="flex flex-col text-left min-w-0">
-                            <span class="font-label-sm text-label-sm text-primary-fixed font-semibold">Authorized Safe Zones:</span>
-                            @foreach($spotZones as $zone)
-                                <p class="font-body-sm text-body-sm text-on-primary/90 truncate">• {{ $zone }}</p>
-                            @endforeach
+                    <!-- Reverse side banner -->
+                    <div class="bg-surface-container-high px-space-md py-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-[18px] text-primary shrink-0">flip</span>
+                            <div class="flex flex-col min-w-0">
+                                <span class="font-label-sm text-label-sm font-semibold text-on-surface">Card Reverse Charter</span>
+                                <span class="font-body-sm text-[11px] text-on-surface-variant truncate">Zero Means Testing • Neutral Peer Respect</span>
+                            </div>
                         </div>
-                        <div class="w-14 h-14 bg-surface-container-lowest rounded-lg p-1 flex items-center justify-center shadow-sm shrink-0">
-                            <svg class="w-full h-full text-on-surface" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm10 0h2v2h-2v-2zm4 0h4v2h-4v-2zm-4 4h2v4h-2v-4zm4 2h4v2h-4v-2zm-2-2h2v2h-2v-2z"/>
-                            </svg>
-                        </div>
+                        <span class="text-primary font-label-sm text-label-sm font-medium shrink-0">Preview Back</span>
                     </div>
+                </div>
+            </div>
 
-                    <div class="mt-2.5 flex items-center justify-between text-primary-fixed/80 font-label-sm text-label-sm gap-2">
-                        <span class="truncate">ID: {{ $member->mediator_license_id ?? 'DH-MED-'.str_pad((string) $member->id, 3, '0', STR_PAD_LEFT) }}</span>
-                        <span class="shrink-0">Validity: Lifetime Pillar Access</span>
+            <!-- Physical kit contents -->
+            <div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-md">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-col">
+                        <h3 class="font-title-sm text-title-sm text-on-surface font-semibold">Physical Kit Items Included</h3>
+                        <span class="font-bilingual-hint text-bilingual-hint text-primary">কিটের অন্তর্ভুক্ত দ্রব্যাদি</span>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-primary-fixed/50 flex items-center justify-center text-primary shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">inventory_2</span>
                     </div>
                 </div>
 
-                <span class="font-body-sm text-body-sm text-on-surface-variant mt-3 text-center">
-                    Presents safe-point authentication for neutral handovers between verified neighbors.
-                </span>
+                <div class="grid grid-cols-1 gap-space-sm">
+                    @foreach([
+                        ['card_membership', 'Recycled Cotton Lanyard & Bamboo Passholder', 'Biodegradable waterproof casing tailored for all-weather outdoor handovers.'],
+                        ['label_important', '2x "Hiba Safe Handover Zone" Table Decals', 'Pre-authorized window/table stickers for local partner tea stalls & kiosks.'],
+                        ['lock_clock', 'Handover Verification Tamper-Tape Roll', 'Numbered peel-off security tape for contactless item drops between neighbors.'],
+                        ['headset_mic', 'Priority Ward Conciliation Channel', 'Direct line to community elders & legal volunteer circle for complex gift transitions.'],
+                    ] as [$icon, $title, $copy])
+                        <div class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low">
+                            <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+                                <span class="material-symbols-outlined text-[18px]">{{ $icon }}</span>
+                            </div>
+                            <div class="flex flex-col flex-1 min-w-0">
+                                <span class="font-label-sm text-label-sm font-semibold text-on-surface">{{ $title }}</span>
+                                <span class="font-body-sm text-[12px] text-on-surface-variant">{{ $copy }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
 
@@ -311,23 +422,32 @@
 
             <!-- Sticky action footer -->
             <div class="mt-5 px-gutter-mobile pt-3 pb-safe bg-surface-container-low flex flex-col gap-2.5">
-                <button type="submit" id="main-claim-btn"
-                        class="w-full py-3.5 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-primary/90 transition-all active:scale-[0.99]">
-                    @if($claim)
-                        <span class="material-symbols-outlined text-[20px]">check_circle</span>
-                        <span>Claim Confirmed! Tracking: {{ $claim->tracking_code }}</span>
-                    @else
-                        <span class="material-symbols-outlined text-[20px]">send</span>
-                        <span>Claim &amp; Dispatch Civic Kit</span>
-                        <span class="opacity-80 font-normal">|</span>
-                        <span class="font-bilingual-hint text-bilingual-hint font-medium">কিট গ্রহণ করুন</span>
-                    @endif
-                </button>
+                {{-- Last claim summary, kept separate so the other artefact can still be
+                 requested after one has been dispatched. --}}
+            @if($claim)
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary-fixed/30">
+                    <span class="material-symbols-outlined text-[18px] text-primary shrink-0">check_circle</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-label-sm text-label-sm font-semibold text-on-surface truncate">
+                            {{ $claim->type === 'mediator_card' ? 'Mediator Kit' : 'Jute Certificate' }} confirmed
+                        </span>
+                        <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">
+                            Tracking {{ $claim->tracking_code }} • {{ ucfirst($claim->claim_method) }} • {{ ucfirst($claim->status) }}
+                        </span>
+                    </div>
+                </div>
+            @endif
+
+            <button type="submit" id="main-claim-btn"
+                    class="w-full py-3.5 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md hover:bg-primary/90 transition-all active:scale-[0.99]">
+                <span class="material-symbols-outlined text-[20px]">local_shipping</span>
+                <span id="claim-btn-label">Claim &amp; Dispatch Civic Kit | কিট গ্রহণ করুন</span>
+            </button>
 
                 <a href="{{ route('honors.certificate', ['name' => $nameFormat]) }}" target="_blank" rel="noopener"
                    class="w-full py-2.5 px-space-md rounded-xl bg-surface-container text-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 hover:bg-surface-container-high transition-colors">
                     <span class="material-symbols-outlined text-[18px]">file_download</span>
-                    <span>Download High-Res PDF (ডিজিটাল সনদ)</span>
+                    <span id="claim-pdf-label">Download High-Res PDF (ডিজিটাল সনদ)</span>
                 </a>
 
                 <a href="{{ route('profile.show') }}"
@@ -366,9 +486,23 @@
             el.setAttribute('aria-selected', active ? 'true' : 'false');
         });
 
-        // the claim form records which artefact is being requested
+        // the claim form records which artefact is being requested, and the
+        // footer wording follows so the button says what it will actually send
         var typeField = document.getElementById('claim-type');
         if (typeField) typeField.value = isCert ? 'certificate' : 'mediator_card';
+
+        var btnLabel = document.getElementById('claim-btn-label');
+        if (btnLabel) {
+            btnLabel.textContent = isCert
+                ? 'Claim & Dispatch Civic Kit | কিট গ্রহণ করুন'
+                : 'Claim & Dispatch Mediator Kit | কিট গ্রহণ করুন';
+        }
+        var pdfLabel = document.getElementById('claim-pdf-label');
+        if (pdfLabel) {
+            pdfLabel.textContent = isCert
+                ? 'Download High-Res PDF (ডিজিটাল সনদ)'
+                : 'Download Digital Mediator Pass (Wallet & PDF)';
+        }
     }
 
     document.querySelectorAll('[data-preview]').forEach(function (btn) {
