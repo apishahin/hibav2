@@ -1,0 +1,31 @@
+# Hiba — one-service development stack.
+#
+#   docker compose -f docker/docker-compose.yml up --build
+#
+# The source is bind-mounted so edits on the host are picked up immediately.
+# vendor/, node_modules/ and the SQLite file stay on the host: they are build
+# artefacts, not source, and must never be committed or baked into the image.
+
+services:
+  hiba:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ..:/app
+      # Keep the container's Linux-built dependencies out of the host folders.
+      - /app/vendor
+      - /app/node_modules
+      - /app/public/build
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /app/database/database.sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    stdin_open: true
+    tty: true

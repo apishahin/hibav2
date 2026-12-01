@@ -29,3 +29,5 @@ Thumbs.db
 
 # ---- Windows housekeeping ---------------------------------------------------
 desktop.ini
+.composer-lock-hash
+.npm-lock-hash
