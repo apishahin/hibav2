@@ -30,6 +30,8 @@ if (-not (Test-Path (Join-Path $Root "artisan"))) {
 }
 Set-Location $Root
 
+. (Join-Path $Root "lib/tools.ps1")
+
 function Write-Step($Text) { Write-Host ""; Write-Host "==> $Text" -ForegroundColor Cyan }
 function Write-Ok($Text)   { Write-Host "    OK  $Text" -ForegroundColor Green }
 function Write-Warn2($Text){ Write-Host "    !!  $Text" -ForegroundColor Yellow }
@@ -98,8 +100,8 @@ New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $bundle = "$backupDir\repo-before-clean-$stamp.bundle"
 
-git bundle create $bundle --all 2>&1 | Out-Null
-if ($LASTEXITCODE -ne 0) {
+$bundleCode = Invoke-Git @("bundle", "create", $bundle, "--all")
+if ($bundleCode -ne 0) {
     Write-Bad "could not create the backup bundle - stopping so nothing is lost"
     exit 1
 }
@@ -182,12 +184,12 @@ if ($hasFilterRepo) {
 
 # Drop the objects that are now unreachable, otherwise the zip stays in .git
 Write-Host "    reclaiming space ..." -ForegroundColor DarkGray
-git reflog expire --expire=now --all | Out-Null
-git gc --prune=now --aggressive | Out-Null
+Invoke-Git @("reflog", "expire", "--expire=now", "--all") | Out-Null
+Invoke-Git @("gc", "--prune=now", "--aggressive") | Out-Null
 Write-Ok "history rewritten and space reclaimed"
 
 # filter-branch can leave the index slightly out of step; put it back.
-git reset --hard $Branch 2>$null | Out-Null
+Invoke-Git @("reset", "--hard", $Branch) | Out-Null
 
 # --- 8. Force push -----------------------------------------------------------
 Write-Step "Republishing"
@@ -199,14 +201,14 @@ Write-Warn2 "but anyone else who cloned the repository must re-clone."
 # compare against the rewritten ref and wrongly report "stale info". Refresh the
 # remote-tracking ref from the real remote first, then force with lease against
 # that known-good value.
-git fetch origin $Branch 2>$null | Out-Null
-$expected = (git rev-parse "refs/remotes/origin/$Branch" 2>$null)
+Invoke-Git @("fetch", "origin", $Branch) | Out-Null
+$expected = (Get-GitOutput @("rev-parse", "refs/remotes/origin/$Branch")).Trim()
 if ($expected) {
-    git push --force-with-lease="refs/heads/${Branch}:$($expected.Trim())" origin $Branch
+    $pushCode = Invoke-Git @("push", "--force-with-lease=refs/heads/${Branch}:$expected", "origin", $Branch)
 } else {
-    git push --force origin $Branch
+    $pushCode = Invoke-Git @("push", "--force", "origin", $Branch)
 }
-if ($LASTEXITCODE -ne 0) {
+if ($pushCode -ne 0) {
     Write-Bad "force-push failed."
     Write-Host "    If it says 'stale info', someone pushed since you cloned. Run:" -ForegroundColor Yellow
     Write-Host "        git fetch origin ; powershell -File clean-repo.ps1" -ForegroundColor Yellow

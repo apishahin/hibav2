@@ -166,3 +166,42 @@ function Test-Preflight {
 
     return $true
 }
+
+# -----------------------------------------------------------------------------
+#  Running native tools (git) from PowerShell 5.1
+# -----------------------------------------------------------------------------
+#  5.1 has a nasty trap: "git fetch origin main 2>$null | Out-Null" does NOT do
+#  what it looks like. It builds a string with the literal text "2>$null",
+#  appends the command's OUTPUT to it, and passes the whole thing as ARGUMENTS to
+#  git -- which fails with
+#      NativeCommandError: NotSpecified: (From https://...) RemoteException
+#  In PowerShell 7 the same line works, which is why this was not caught earlier.
+#
+#  These helpers capture output without ever putting a redirect next to a native
+#  command, and return the exit code the caller can actually trust.
+# -----------------------------------------------------------------------------
+
+function Invoke-Git {
+    <#
+        .SYNOPSIS
+        Run git and return its exit code. Output is written to the host.
+        .EXAMPLE
+        if ((Invoke-Git @("fetch", "origin", "main")) -ne 0) { ... }
+    #>
+    param([string[]]$Arguments)
+
+    & git @Arguments | Out-Host
+    return [int]$LASTEXITCODE
+}
+
+function Get-GitOutput {
+    <#
+        .SYNOPSIS
+        Run git and return its stdout as a string (stderr is discarded safely).
+        Use this instead of $(git ... 2>$null).
+    #>
+    param([string[]]$Arguments)
+
+    $out = & git @Arguments 2>&1 | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }
+    return ($out -join "`n")
+}

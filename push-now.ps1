@@ -233,7 +233,7 @@ if ($pushCode -ne 0) {
 # -----------------------------------------------------------------------------
 Write-Step "Confirming on GitHub"
 
-$remoteHead = (git ls-remote --heads origin $Branch 2>$null | Select-Object -First 1)
+$remoteHead = (Get-GitOutput @("ls-remote", "--heads", "origin", $Branch)).Trim()
 $localHead = (git rev-parse $Branch).Trim()
 
 if ($remoteHead -and ($remoteHead -match [regex]::Escape($localHead))) {

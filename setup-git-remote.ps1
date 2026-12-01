@@ -105,7 +105,7 @@ if ($existing -contains "origin") {
 # --- 4. Is the remote empty? -------------------------------------------------
 Write-Step "Checking what is already on GitHub"
 
-$remoteHeads = git ls-remote --heads origin 2>$null
+$remoteHeads = Get-GitOutput @("ls-remote", "--heads", "origin")
 if ($LASTEXITCODE -ne 0) {
     Write-Bad "Could not reach the remote."
     Write-Host "    Check the URL and your internet connection. If the repository is" -ForegroundColor Yellow

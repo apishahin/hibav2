@@ -74,10 +74,10 @@ if ((Test-Path $markerPath) -and (-not $Commit)) {
         }
         if ($answer -eq "yes") {
             # Throw away EVERYTHING the attempt did, staged or not.
-            git reset --hard | Out-Null
-            git clean -fd | Out-Null
+            Invoke-Git @("reset", "--hard") | Out-Null
+            Invoke-Git @("clean", "-fd") | Out-Null
             git checkout -q $baseBranchFromMarker
-            git branch -D $patchBranchFromMarker 2>$null | Out-Null
+            Invoke-Git @("branch", "-D", $patchBranchFromMarker) | Out-Null
             Remove-Item $markerPath -ErrorAction SilentlyContinue
 
             Write-Ok "back on $baseBranchFromMarker - the patch attempt was discarded"
@@ -147,8 +147,8 @@ if ($LastCommit -or $Commit) {
 } else {
     # --hard (not `checkout --`) so STAGED changes are discarded too; a patch
     # that failed verification is usually staged, and `checkout --` would keep it.
-    git reset --hard | Out-Null
-    git clean -fd | Out-Null
+    Invoke-Git @("reset", "--hard") | Out-Null
+    Invoke-Git @("clean", "-fd") | Out-Null
     Write-Ok "uncommitted and staged changes discarded"
 }
 
