@@ -170,6 +170,16 @@
                             </div>
                         @endif
 
+                        {{-- Three stages have a full inspector drawer; the rest
+                             stay as the design draws them. --}}
+                        @if(in_array($stage['number'], [2, 3, 6], true))
+                            <a href="{{ route('handovers.stage', [$handover, $stage['number']]) }}"
+                               class="self-start mt-space-xs font-label-sm text-[11px] font-semibold text-primary flex items-center gap-0.5 hover:underline">
+                                <span>Open stage inspector</span>
+                                <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+                            </a>
+                        @endif
+
                         {{-- Stage 3 gets the hub thumbnail --}}
                         @if($stage['number'] === 3)
                             <div class="w-full h-32 rounded-lg mt-space-xs overflow-hidden relative bg-cover bg-center"

@@ -94,4 +94,31 @@ class CivicHonorsController extends Controller
             ])
             ->header('Content-Type', 'text/html; charset=UTF-8');
     }
+
+    /**
+     * gold_community_pillar_milestone_civic_recognition
+     *
+     * The member's civic ladder. The XP on this screen is derived from their own
+     * contribution count rather than the design's sample figures, so the bar and
+     * the "remaining XP" line can never contradict the profile.
+     */
+    public function milestone(Request $request): View
+    {
+        return view('pages.honors.milestone', [
+            'member' => $request->user(),
+        ]);
+    }
+
+    /**
+     * mediator_pass_card_reverse_civic_charter
+     *
+     * The back of the physical pass: the five mediator obligations and the
+     * civic trust serial. Reached from the "Preview Back" banner on the card.
+     */
+    public function cardReverse(Request $request, CivicHonors $honors): View
+    {
+        return view('pages.honors.card-reverse', [
+            'honors' => $honors->forMember($request->user()),
+        ]);
+    }
 }

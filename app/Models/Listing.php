@@ -15,6 +15,8 @@ class Listing extends Model
     protected $casts = [
         'photo_paths' => 'array',
         'is_urgent' => 'boolean',
+        'ready_today' => 'boolean',
+        'mediator_assisted' => 'boolean',
         'distance_km' => 'float',
         'item_weight_kg' => 'float',
         'published_at' => 'datetime',
@@ -111,6 +113,73 @@ class Listing extends Model
             ->when(($filters['sort'] ?? null) === 'newest',
                 fn (Builder $q) => $q->orderByDesc('published_at'))
             ->when(($filters['sort'] ?? null) === 'expiring',
-                fn (Builder $q) => $q->orderByDesc('is_urgent')->orderBy('distance_km'));
+                fn (Builder $q) => $q->orderByDesc('is_urgent')->orderBy('distance_km'))
+            ->when(($filters['sort'] ?? null) === 'trust',
+                fn (Builder $q) => $q->orderByDesc(
+                    \App\Models\User::select('karma_points')->whereColumn('users.id', 'listings.user_id')
+                ))
+            ->when(! empty($filters['hubs']), function (Builder $q) use ($filters) {
+                $q->whereIn('safe_hub_id', (array) $filters['hubs']);
+            })
+            ->when(! empty($filters['areas']), function (Builder $q) use ($filters) {
+                $q->whereIn('area_key', (array) $filters['areas']);
+            })
+            ->when(! empty($filters['max_distance']), function (Builder $q) use ($filters) {
+                $q->where('distance_km', '<=', (float) $filters['max_distance']);
+            })
+            ->when(! empty($filters['conditions']), function (Builder $q) use ($filters) {
+                $q->whereIn('condition', (array) $filters['conditions']);
+            })
+            ->when(! empty($filters['ready_today']), function (Builder $q) {
+                $q->where('ready_today', true);
+            })
+            ->when(! empty($filters['mediator']), function (Builder $q) {
+                $q->where('mediator_assisted', true);
+            })
+            ->when(! empty($filters['safe_weather']), function (Builder $q) {
+                $q->whereHas('safeHub', fn (Builder $h) => $h->where('has_cctv', true)->where('has_rain_canopy', true));
+            })
+            ->when(! empty($filters['urgent']), function (Builder $q) {
+                $q->where('is_urgent', true);
+            })
+            ->when(($filters['status'] ?? 'available') !== 'any', function (Builder $q) use ($filters) {
+                $q->where('claim_status', $filters['status'] ?? 'available');
+            });
+    }
+
+    /**
+     * How long ago the gift was listed, in the words the catalog prints.
+     */
+    public function listedAgo(): string
+    {
+        $at = $this->published_at ?? $this->created_at;
+
+        if (! $at) {
+            return 'Just now';
+        }
+
+        $mins = (int) $at->diffInMinutes(now());
+
+        return match (true) {
+            $mins < 1 => 'Just now',
+            $mins < 60 => $mins.' min ago',
+            $mins < 1440 => intdiv($mins, 60).' hr ago',
+            default => intdiv($mins, 1440).' day ago',
+        };
+    }
+
+    /**
+     * The micro-spot line printed under a card's hub name.
+     */
+    public function hubLine(): string
+    {
+        if (! $this->safeHub) {
+            return 'Handover point to be agreed';
+        }
+
+        $spot = $this->safeHub->micro_spots[0]['decal'] ?? null;
+        $spot = $spot ? '#'.ltrim(ltrim($spot, '#'), '0') : null;
+
+        return trim($this->safeHub->name_en.($spot ? ' (Table '.$spot.')' : ''));
     }
 }

@@ -270,7 +270,11 @@
                                 <span class="font-body-sm text-[11px] text-on-surface-variant truncate">Zero Means Testing • Neutral Peer Respect</span>
                             </div>
                         </div>
-                        <span class="text-primary font-label-sm text-label-sm font-medium shrink-0">Preview Back</span>
+                        <a href="{{ route('honors.card.reverse') }}"
+                           class="text-primary font-label-sm text-label-sm font-medium shrink-0 flex items-center gap-0.5">
+                            Preview Back
+                            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+                        </a>
                     </div>
                 </div>
             </div>

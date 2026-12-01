@@ -66,8 +66,13 @@ php artisan serve
 
 | Account | Password | Role |
 |---|---|---|
-| `member@hiba.org` | `password` | member — post gifts, send requests, dashboard |
+| `member@hiba.org` | `password` | member — the demo's active mediator, holds the passes |
 | `steward@hiba.org` | `password` | community steward (admin portal) |
+| `nusrat@hiba.org` | `password` | donor — also a Dhanmondi ward mediator |
+| `tanvir@hiba.org` | `password` | donor — Mirpur 10 |
+
+Accounts created by `register` are plain members; only `steward@hiba.org` may open
+`/admin`, and everyone else gets a 403 there.
 
 Guests can browse the whole discovery feed, listings, stories, impact ledger
 and campaigns. Posting a gift or sending a request requires sign-in.
@@ -116,17 +121,44 @@ extension, or `.env` absent / without an `APP_KEY`. Re-run
 
 ## What is implemented
 
-- Public discovery feed with category pills, area / condition / handover / sort
-  filters and search — all server-side
-- Listing detail pages, free-gift posting form, neighbour requests, "Say Thanks"
-- Stories & gratitude wall, impact transparency ledger, campaigns, safety page
-- Session authentication (login, register, logout) with hashed passwords, CSRF
-  and route guards
-- Member dashboard
-- 6-digit handover PIN verification (`Handover::verifyWithPin()`), which awards
-  karma/XP and completes the listing — covered by tests
+Every screen in the design export, plus the plumbing behind it.
 
-Run the test suite:
+**Discovery & listing** — public feed with server-side category / area / condition /
+handover filters and search, plus a full Search & Advanced Filter catalog at
+`/catalog` (ward, hub, distance, condition, availability, mediator and safety
+filters, live counts, removable chips, grid/list views), listing detail with the request form, the 60-second
+post-a-gift form with live handover preview, stories & gratitude wall, campaigns,
+impact transparency ledger, safety page.
+
+**Handover flow** — a forwarded WhatsApp claim link that works without an account
+(`/g/{slug}`), schedule + OTP pass, the 6-digit keypad, the donor QR scanner, the
+seven-stage journey map with a print-first protocol sheet, three stage-inspector
+drawers, the safe-hub map with working filters, and the success screen with the
+impact summary and gratitude note.
+
+**Civic recognition** — honours screen with the jute certificate and the mediator
+card, the printable A4 certificate, the card's reverse charter, the civic milestone
+ladder, and a public mediator registry lookup at `/verify/mediator/{license}` that
+exposes no PII.
+
+**Steward portal** — dashboard, search, analytics, audits, listings queue, abuse
+reports, verifications, campaigns, stories wall, users & roles, SMS and courier
+integrations, branding with colour presets, languages and general settings. Below
+1024px the sidebar collapses into a drawer; desktop is unchanged.
+
+`TRACEABILITY.md` maps all 40 design folders to the routes that render them.
+
+**Domain rules worth knowing**
+
+- Only the donor may ever see the 6-digit handover code; every other participant is
+  shown masked digits.
+- A claimed gift is `scheduled`, never `claimed` — that keeps the steward queue and
+  the impact ledger truthful.
+- XP, duas and savings on the civic ladder are derived from the member's own rows,
+  never from the design's sample figures.
+- No screen asks for a phone number; coordination stays inside Hiba.
+
+Run the test suite (needs `vendor/`, i.e. `composer install` first):
 
 ```bash
 php artisan test

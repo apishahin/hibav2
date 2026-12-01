@@ -1,18 +1,35 @@
-FEATURE D - HANDOVER JOURNEY MAP (৭ ধাপের পরিক্রমা)
-====================================================
-৫টি ফাইল। কোনো migration নেই।
+PATCH I - সার্চ ও অ্যাডভান্সড ফিল্টার ক্যাটালগ
+================================================
+৯টি ফাইল + ডিজাইন আর্কাইভ ইনডেক্স।
+⚠ এই প্যাচে php artisan migrate লাগবে (listings-এ ২টি নতুন কলাম:
+  ready_today, mediator_assisted)।
 
-নতুন রুট
+নতুন পেজ
 --------
-  /handovers/{id}/journey   ৭ ধাপের টাইমলাইন
-  /handovers/{id}/protocol  প্রিন্ট-রেডি প্রটোকল (PDF সেভ করা যাবে)
+  /catalog   Search & Advanced Filter
+             * উপরে সার্চ + ওয়ার্ড সিলেক্ট + ক্যাটাগরি পিল
+             * বাম দিকে স্টিকি ফিল্টার: ওয়ার্ড, দূরত্ব স্লাইডার, সেফ হাব,
+               CCTV+রেইন ক্যানোপি, কন্ডিশন, availability (ready today /
+               urgent / mediator assisted) — প্রতিটির লাইভ কাউন্ট
+             * ফলাফলের উপরে removable ফিল্টার চিপ + Clear all
+             * sort (newest / nearest / urgent / high trust), grid/list,
+               আর ম্যাপ বাটন আসল হাব ম্যাপে নিয়ে যায়
+             * ৩-কলাম কার্ড গ্রিড + পেজিনেশন + wishlist কলআউট
+
+ডিজাইন আর্কাইভ
+--------------
+আপনার দেওয়া নতুন ডিজাইনটা ৪১ নম্বর স্ক্রিন হিসেবে রাখা হয়েছে:
+  project/stitch_hiba_community_free_giving_platform/
+    search_and_advanced_filter_catalog_hiba/  (code.html + screen.png + DESIGN.md)
+    README.md  -> ৪১টি ফোল্ডারের ইনডেক্স (নম্বর, স্ক্রিন, রুট)
+  (মাত্র index ফাইলটা এই জিপে আছে — বড় ডিজাইন ফাইলগুলো ওয়ার্কস্পেসেই আছে)
 
 ধাপ
 ---
   cd F:\xampp\htdocs\hibav2
-  git tag before-journey
-  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-journey-map.zip" "F:\xampp\htdocs\hibav2"
-  php artisan db:seed --class=HibaSeeder
+  git tag before-catalog
+  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-catalog.zip" "F:\xampp\htdocs\hibav2"
+  php artisan migrate
   npm run build
   php artisan view:clear
   php artisan route:clear
@@ -20,24 +37,23 @@ FEATURE D - HANDOVER JOURNEY MAP (৭ ধাপের পরিক্রমা)
 
 পরীক্ষা
 ------
-  member@hiba.org / password
-  ১) /handovers/1/journey
-     * উপরে প্রগ্রেস: "4 of 7 stages completed" (scheduled থাকলে),
-       verified হলে 7 of 7
-     * Perspective পিল: Mediator চাপলে শুধু মধ্যস্থতাকারীর ধাপগুলো
-       উজ্জ্বল থাকবে, বাকিগুলো হালকা হবে
-     * Stage 3-এ হাবের ছবি, Stage 7-এ কৃতজ্ঞতার নোট (থাকলে)
-  ২) Stage 4-এর PIN: শুধু দাতা দেখতে পাবে। অন্য কেউ দেখলে
-     •••••• এবং "ask the donor" লেখা থাকবে
-  ৩) "Download Handover Protocol PDF" -> প্রিন্ট পেজ -> Save as PDF
+  ১) /catalog — ডান দিকে ৬টি কার্ড/পেজ, বাম দিকে ফিল্টার
+  ২) বাম দিক থেকে "Gently Used" টিক দিয়ে Apply -> ৫টি ফলাফল
+     "Needs TLC" -> ৪টি, "Like New" -> ১টি (কাউন্ট কার্ডের সাথে মিলবে)
+  ৩) Distance স্লাইডার ১ কিমি করে Apply -> দূরের গিফটগুলো বাদ যাবে
+  ৪) উপরের চিপে ✕ চাপলে শুধু ওই ফিল্টারটাই বাদ যাবে
+  ৫) ৩২০px-এ মোবাইলে ফলাফল আগে, লম্বা ফিল্টার কার্ড পরে
+  ৬) Newest/Nearest/Urgent/High trust sort গুলো বদলে দেখুন
 
 ⚠ দ্রষ্টব্য
 ----------
-  হ্যান্ডওভারের ৪ নম্বর ধাপের PIN আগের মতোই donorsonly।
-  এটা ইচ্ছাকৃত — যাচাই অর্থপূর্ণ থাকতে হবে।
+  কন্ডিশন ফিল্টারে একটা পুরনো বাগ ধরা পড়েছে: ডেটাবেসে মান ছিল
+  like_new / gently_used / functional, কিন্তু ফিল্টার চাইত new / gently-used
+  — তাই "Like New" কখনো ফলাফল দিত না। এখানে ঠিক করা হয়েছে।
 
 রোলব্যাক
 --------
-  git reset --hard before-journey
+  git reset --hard before-catalog
+  php artisan migrate:rollback --step=1
   php artisan view:clear
   npm run build

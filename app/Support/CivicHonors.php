@@ -125,4 +125,13 @@ class CivicHonors
         return $this->member->ward?->safeHubs?->pluck('name_bn')->filter()->take(3)->all()
             ?: ['Rabindra Sarobar Lake', 'Road 8/A Safe Kiosk', 'Satmasjid Community Hub'];
     }
+
+    /**
+     * The serial printed on the back of the physical pass,
+     * in the design's shape: MED-DH15-2024-0842-REV
+     */
+    public function reverseSerial(): string
+    {
+        return 'MED-DH15-'.now()->year.'-'.str_pad((string) $this->member->id, 4, '0', STR_PAD_LEFT).'-REV';
+    }
 }

@@ -131,11 +131,11 @@ class HandoverController extends Controller
             'micro_spot_decal' => $validated['micro_spot_decal'],
             'scheduled_at' => $validated['scheduled_at'],
             'verification_pin' => (string) random_int(100000, 999999),
-            'qr_auth_token' => hash('sha256', $listing->id.now()->timestamp.random_int()),
+            'qr_auth_token' => hash('sha256', $listing->id.now()->timestamp.random_int(1000, 9999)),
             'status' => 'scheduled',
         ]);
 
-        $listing->update(['claim_status' => 'claimed']);
+        $listing->update(['claim_status' => 'scheduled']);
 
         return redirect()
             ->route('handovers.pin', $handover)

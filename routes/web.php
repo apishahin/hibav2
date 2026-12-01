@@ -25,6 +25,15 @@ Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerifica
 
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 
+// Search & Advanced Filter catalog — search_and_advanced_filter_catalog_hiba
+Route::get('/catalog', [\App\Http\Controllers\CatalogController::class, 'index'])->name('catalog.index');
+
+// recipient_gift_claim_from_whatsapp_link — a forwarded link opens without an
+// account wall; claiming itself still asks for a (phone-free) account.
+Route::get('/g/{listing:slug}', [\App\Http\Controllers\ClaimController::class, 'show'])->name('claims.show');
+
+
+
 /*
 |--------------------------------------------------------------------------
 | Authentication (guests)
@@ -50,6 +59,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/give-an-item', [ListingController::class, 'store'])->name('listings.store');
 
     Route::post('/listings/{listing}/request', [RequestController::class, 'store'])->name('listings.request');
+
+    // One-tap claim from the WhatsApp link (recipient_gift_claim_from_whatsapp_link)
+    Route::post('/g/{listing:slug}/claim', [\App\Http\Controllers\ClaimController::class, 'store'])->name('claims.store');
 });
 
 /*
@@ -150,10 +162,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/civic-honors', [\App\Http\Controllers\CivicHonorsController::class, 'show'])->name('honors.show');
     Route::post('/civic-honors/claim', [\App\Http\Controllers\CivicHonorsController::class, 'claim'])->name('honors.claim');
     Route::get('/civic-honors/certificate', [\App\Http\Controllers\CivicHonorsController::class, 'certificate'])->name('honors.certificate');
+    // gold_community_pillar_milestone_civic_recognition
+    Route::get('/civic-honors/milestone', [\App\Http\Controllers\CivicHonorsController::class, 'milestone'])->name('honors.milestone');
+    // mediator_pass_card_reverse_civic_charter
+    Route::get('/civic-honors/card-reverse', [\App\Http\Controllers\CivicHonorsController::class, 'cardReverse'])->name('honors.card.reverse');
+
+
+    // Stage Inspector drawers — stage_detail_modal_screen_previews_handover_journey,
+    // stage_2_detail_modal_whatsapp_discovery_claim_hiba,
+    // stage_3_detail_modal_safe_handover_hub_map_hiba
+    Route::get('/handovers/{handover}/stage/{stage}', [\App\Http\Controllers\StageController::class, 'show'])->name('handovers.stage');
+    Route::post('/handovers/{handover}/stage/{stage}/advance', [\App\Http\Controllers\StageController::class, 'advance'])->name('handovers.stage.advance');
 
     // Handover journey map — handover_journey_map_complete_mutual_aid_flow
     Route::get('/handovers/{handover}/journey', [\App\Http\Controllers\JourneyController::class, 'show'])->name('handovers.journey');
     Route::get('/handovers/{handover}/protocol', [\App\Http\Controllers\JourneyController::class, 'protocol'])->name('handovers.protocol');
+
+    // Safe hub map — mediator_safe_handover_hub_map_dhanmondi
+    Route::get('/hubs/map', [\App\Http\Controllers\HubMapController::class, 'index'])->name('hubs.map');
 
     // Donor QR pass scan — screen from scan_donor_qr_code_rabindra_sarobar_table_4
     Route::get('/handovers/{handover}/scan', [\App\Http\Controllers\HandoverController::class, 'scan'])->name('handovers.scan');
