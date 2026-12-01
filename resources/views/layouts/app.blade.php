@@ -16,6 +16,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    @include('partials.theme-overrides')
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
 

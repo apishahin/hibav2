@@ -35,6 +35,11 @@ class Listing extends Model
         return $this->hasMany(Request::class);
     }
 
+    public function abuseReports(): HasMany
+    {
+        return $this->hasMany(AbuseReport::class);
+    }
+
     public function handover(): HasOne
     {
         return $this->hasOne(Handover::class);

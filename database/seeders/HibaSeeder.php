@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\AbuseReport;
+use App\Models\AdminSetting;
 use App\Models\Campaign;
 use App\Models\Category;
 use App\Models\GratitudeNote;
@@ -343,6 +345,60 @@ class HibaSeeder extends Seeder
                 'status' => 'scheduled',
             ]
         );
+
+        // ------------------------------------------------ abuse reports (admin queue)
+        $queueListings = Listing::orderBy('id')->take(6)->get();
+        $reportRows = [
+            ['RPT-4412', 'fake_listing', 'high', 'open', 'Photos look copied from a marketplace; same item posted three times under different names.'],
+            ['RPT-4408', 'no_show', 'medium', 'open', 'Donor did not arrive at the Dhanmondi hub; recipient waited 40 minutes.'],
+            ['RPT-4401', 'harassment', 'high', 'reviewing', 'Chat transcript shows repeated requests for the recipient phone number.'],
+            ['RPT-4396', 'unsafe_item', 'low', 'open', 'Used baby bottle listed without a note about the cracked teat.'],
+            ['RPT-4388', 'spam', 'medium', 'resolved', 'Duplicate of listing #3 — merged and removed from the feed.'],
+            ['RPT-4374', 'fake_listing', 'low', 'dismissed', 'Reporter mistook a legitimately re-listed item for a duplicate.'],
+        ];
+
+        foreach ($reportRows as $i => [$ref, $reason, $severity, $status, $detail]) {
+            AbuseReport::updateOrCreate(
+                ['reference' => $ref],
+                [
+                    'reporter_id' => $member->id,
+                    'reported_user_id' => $donorForHandover->id,
+                    'listing_id' => $queueListings[$i % max(1, $queueListings->count())]->id ?? null,
+                    'reason' => $reason,
+                    'severity' => $severity,
+                    'status' => $status,
+                    'detail' => $detail,
+                    'resolution_note' => $status === 'dismissed' ? 'No breach of conduct policy found.' : null,
+                    'handled_by' => in_array($status, ['resolved', 'dismissed'], true) ? 'Tariq Rahman' : null,
+                    'resolved_at' => in_array($status, ['resolved', 'dismissed'], true) ? now()->subDays($i) : null,
+                    'created_at' => now()->subDays($i + 1),
+                    'updated_at' => now()->subDays($i),
+                ]
+            );
+        }
+
+        // --------------------------------------------------- platform defaults set
+        foreach ([
+            'sms.provider' => 'sslwireless',
+            'sms.sender_id' => 'HIBA-HUB',
+            'sms.otp_length' => 6,
+            'sms.otp_ttl' => 5,
+            'sms.enabled' => true,
+            'courier.provider' => 'steadfast',
+            'courier.pickup_hub' => 'Dhanmondi Safe Hub',
+            'courier.auto_dispatch' => false,
+            'locale.default' => 'en',
+            'locale.secondary' => 'bn',
+            'locale.show_bilingual_hints' => true,
+            'general.platform_name' => 'Hiba',
+            'general.support_email' => 'hello@hiba.org',
+            'general.hub_name' => 'Dhaka City',
+            'general.handover_ttl' => 48,
+            'general.show_phone' => false,
+            'general.maintenance' => false,
+        ] as $k => $v) {
+            AdminSetting::firstOrCreate(['key' => $k], ['value' => $v, 'updated_by' => 'seeder']);
+        }
 
     }
 }

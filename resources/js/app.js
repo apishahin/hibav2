@@ -148,3 +148,219 @@ document.addEventListener('livewire:navigated', () => {
 
     render();
 })();
+
+/* --------------------------------------- Steward palette & token configurator
+ * Drives the Branding & Appearance screen that shipped in the design export.
+ * Every control the original mock-up had now writes into the real
+ * #paletteForm so "Save Palette Configuration" persists via the controller.
+ */
+(function initBrandingPalette() {
+    const form = document.getElementById('paletteForm');
+    if (!form) return;
+
+    const masterSwitch = document.getElementById('masterOverrideSwitch');
+    const toggleKnob = document.getElementById('toggleKnob');
+    const statusLabel = document.getElementById('toggleStatusLabel');
+    const enabledField = document.getElementById('overrideEnabledField');
+    const jsonPreview = document.getElementById('jsonPreview');
+
+    const tokenIds = [
+        'color_primary',
+        'color_primary_hover',
+        'color_primary_light',
+        'color_secondary',
+        'color_secondary_light',
+        'color_canvas',
+        'color_card',
+    ];
+
+    const defaults = {
+        color_primary: form.querySelector('#in_color_primary')?.defaultValue || '#0D725C',
+        color_primary_hover: form.querySelector('#in_color_primary_hover')?.defaultValue || '#095242',
+        color_primary_light: form.querySelector('#in_color_primary_light')?.defaultValue || '#E6F4F1',
+        color_secondary: form.querySelector('#in_color_secondary')?.defaultValue || '#D97706',
+        color_secondary_light: form.querySelector('#in_color_secondary_light')?.defaultValue || '#FEF3C7',
+        color_canvas: form.querySelector('#in_color_canvas')?.defaultValue || '#F8FAF9',
+        color_card: form.querySelector('#in_color_card')?.defaultValue || '#FFFFFF',
+    };
+
+    // The colour pickers in the markup use these ids.
+    const pickerMap = {
+        primaryColorPicker: 'color_primary',
+        primaryHoverColorPicker: 'color_primary_hover',
+        primaryLightColorPicker: 'color_primary_light',
+        secondaryColorPicker: 'color_secondary',
+        secondaryLightColorPicker: 'color_secondary_light',
+        canvasColorPicker: 'color_canvas',
+        cardSurfaceColorPicker: 'color_card',
+    };
+
+    function hex(id) {
+        const field = document.getElementById('in_' + id);
+        return field ? field.value : defaults[id];
+    }
+
+    function setToken(id, value) {
+        const field = document.getElementById('in_' + id);
+        if (field) field.value = value;
+
+        const text = document.getElementById('primaryColorInput');
+        if (text && id === 'color_primary') text.value = value;
+
+        const picker = Object.keys(pickerMap).find((key) => pickerMap[key] === id);
+        const pickerEl = picker ? document.getElementById(picker) : null;
+        if (pickerEl) pickerEl.value = value;
+
+        paint();
+    }
+
+    /* Live preview: repaint the sandbox with the selected tokens. */
+    function paint() {
+        const primary = hex('color_primary');
+
+        // The sandbox panel keeps the designed neutral surface — only the
+        // accents inside it follow the selected tokens.
+
+        document.querySelectorAll('#sandboxCanvas .bg-primary, #previewTagDot').forEach((el) => {
+            el.style.backgroundColor = primary;
+        });
+
+        const requestBtn = document.getElementById('previewBtnRequest');
+        if (requestBtn) requestBtn.style.backgroundColor = primary;
+
+        const thanksBtn = document.getElementById('previewBtnThanks');
+        if (thanksBtn) {
+            thanksBtn.style.backgroundColor = hex('color_secondary_light');
+            thanksBtn.style.color = hex('color_secondary');
+        }
+
+        const donorBadge = document.getElementById('previewDonorBadge');
+        if (donorBadge) donorBadge.style.backgroundColor = hex('color_secondary_light');
+
+        renderJson();
+    }
+
+    function renderJson() {
+        if (!jsonPreview) return;
+
+        const payload = {
+            theme_override_enabled: !!masterSwitch?.getAttribute('aria-checked')?.includes('true'),
+            palette_version: '2.4.0',
+            updated_by: form.dataset.updatedBy || 'steward',
+            active_tokens: Object.fromEntries(tokenIds.map((id) => [id, hex(id)])),
+        };
+
+        jsonPreview.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    /* Master enable/disable switch. */
+    function setEnabled(on) {
+        if (masterSwitch) {
+            masterSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+            masterSwitch.classList.toggle('bg-primary', on);
+            masterSwitch.classList.toggle('bg-surface-container-highest', !on);
+        }
+        if (toggleKnob) {
+            toggleKnob.classList.toggle('translate-x-5', on);
+            toggleKnob.classList.toggle('translate-x-0', !on);
+        }
+        if (statusLabel) statusLabel.textContent = on ? 'Enabled' : 'Disabled';
+        if (enabledField) {
+            enabledField.disabled = !on;
+            enabledField.value = '1';
+        }
+    }
+
+    masterSwitch?.addEventListener('click', () => {
+        setEnabled(masterSwitch.getAttribute('aria-checked') !== 'true');
+    });
+
+    /* Preset quick-starters -> real preset routes (session-scoped, then Save). */
+    document.querySelectorAll('.preset-card').forEach((card) => {
+        card.addEventListener('click', (event) => {
+            if (event.target.closest('button') || card.dataset.presetRoute === undefined) {
+                return;
+            }
+        });
+    });
+
+    document.querySelectorAll('.preset-card button').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const card = btn.closest('.preset-card');
+            if (!card) return;
+
+            const map = {
+                'data-preset-primary': 'color_primary',
+                'data-preset-hover': 'color_primary_hover',
+                'data-preset-light': 'color_primary_light',
+                'data-preset-secondary': 'color_secondary',
+                'data-preset-sec-container': 'color_secondary_light',
+            };
+
+            Object.entries(map).forEach(([attr, token]) => {
+                const value = card.getAttribute(attr);
+                if (value) setToken(token, value);
+            });
+
+            document.querySelectorAll('.preset-card').forEach((c) => c.classList.remove('active-preset'));
+            card.classList.add('active-preset');
+            setEnabled(true);
+        });
+    });
+
+    /* Fine-grained colour pickers. */
+    Object.entries(pickerMap).forEach(([pickerId, token]) => {
+        const el = document.getElementById(pickerId);
+        el?.addEventListener('input', (event) => {
+            setToken(token, event.target.value.toUpperCase());
+        });
+    });
+
+    /* "Use Default" checkboxes per token row. */
+    document.querySelectorAll('[id^="chkDefault"]').forEach((box) => {
+        const token = {
+            chkDefaultPrimary: 'color_primary',
+            chkDefaultHover: 'color_primary_hover',
+            chkDefaultPrimaryLight: 'color_primary_light',
+            chkDefaultSecondary: 'color_secondary',
+            chkDefaultSecondaryLight: 'color_secondary_light',
+            chkDefaultCanvas: 'color_canvas',
+            chkDefaultCard: 'color_card',
+        }[box.id];
+
+        if (!token) return;
+
+        box.addEventListener('change', () => {
+            if (box.checked) setToken(token, defaults[token]);
+        });
+    });
+
+    /* Copy the generated config to the clipboard. */
+    document.getElementById('btnCopyJson')?.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(jsonPreview?.textContent || '');
+            const label = document.getElementById('copyBtnLabel');
+            if (label) {
+                const original = label.textContent;
+                label.textContent = 'Copied';
+                setTimeout(() => { label.textContent = original; }, 1600);
+            }
+        } catch (err) {
+            /* clipboard blocked — leave the preview selectable */
+        }
+    });
+
+    /* Prime the screen with the saved state. */
+    tokenIds.forEach((id) => {
+        const picker = Object.keys(pickerMap).find((key) => pickerMap[key] === id);
+        const pickerEl = picker ? document.getElementById(picker) : null;
+        if (pickerEl) pickerEl.value = hex(id);
+    });
+
+    const primaryText = document.getElementById('primaryColorInput');
+    if (primaryText) primaryText.value = hex('color_primary');
+
+    setEnabled(masterSwitch?.getAttribute('aria-checked') === 'true');
+    paint();
+})();

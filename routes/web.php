@@ -72,8 +72,53 @@ Route::get('/safety', [SafetyController::class, 'index'])->name('safety.index');
 | Community stewards portal (built in the next delivery)
 |--------------------------------------------------------------------------
 */
-Route::get('/admin', fn () => view('pages.coming-soon', ['area' => 'Community Stewards Portal']))
-    ->name('admin.dashboard');
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/search', [\App\Http\Controllers\Admin\DashboardController::class, 'search'])->name('search');
+    Route::get('/analytics', [\App\Http\Controllers\Admin\DashboardController::class, 'analytics'])->name('analytics');
+    Route::get('/audits', [\App\Http\Controllers\Admin\DashboardController::class, 'audits'])->name('audits');
+
+    // Moderation & safety
+    Route::get('/listings-queue', [\App\Http\Controllers\Admin\ModerationController::class, 'listings'])->name('listings');
+    Route::post('/listings/{listing}/approve', [\App\Http\Controllers\Admin\ModerationController::class, 'approveListing'])->name('listings.approve');
+    Route::post('/listings/{listing}/unlist', [\App\Http\Controllers\Admin\ModerationController::class, 'unlistListing'])->name('listings.unlist');
+
+    Route::get('/abuse-reports', [\App\Http\Controllers\Admin\ModerationController::class, 'abuse'])->name('abuse');
+    Route::post('/abuse-reports/{report}', [\App\Http\Controllers\Admin\ModerationController::class, 'resolveAbuse'])->name('abuse.resolve');
+
+    Route::get('/verifications', [\App\Http\Controllers\Admin\ModerationController::class, 'verifications'])->name('verifications');
+    Route::post('/verifications/{user}/approve', [\App\Http\Controllers\Admin\ModerationController::class, 'verifyUser'])->name('verifications.approve');
+    Route::post('/verifications/{user}/revoke', [\App\Http\Controllers\Admin\ModerationController::class, 'unverifyUser'])->name('verifications.revoke');
+
+    // Community & growth
+    Route::get('/campaigns', [\App\Http\Controllers\Admin\ContentController::class, 'campaigns'])->name('campaigns');
+    Route::post('/campaigns/{campaign}/toggle', [\App\Http\Controllers\Admin\ContentController::class, 'toggleCampaign'])->name('campaigns.toggle');
+    Route::post('/campaigns/{campaign}/feature', [\App\Http\Controllers\Admin\ContentController::class, 'featureCampaign'])->name('campaigns.feature');
+
+    Route::get('/stories-wall', [\App\Http\Controllers\Admin\ContentController::class, 'stories'])->name('stories');
+    Route::post('/stories-wall/{note}/toggle', [\App\Http\Controllers\Admin\ContentController::class, 'toggleStory'])->name('stories.toggle');
+
+    Route::get('/users', [\App\Http\Controllers\Admin\UserAdminController::class, 'index'])->name('users');
+    Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateRole'])->name('users.role');
+    Route::post('/users/{user}/suspend', [\App\Http\Controllers\Admin\UserAdminController::class, 'toggleActive'])->name('users.suspend');
+
+    // Integrations
+    Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'sms'])->name('sms');
+    Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'saveSms'])->name('sms.save');
+    Route::get('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'courier'])->name('courier');
+    Route::post('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'saveCourier'])->name('courier.save');
+
+    // System settings
+    Route::get('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'edit'])->name('branding');
+    Route::post('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'update'])->name('branding.save');
+    Route::post('/branding-and-appearance/reset', [\App\Http\Controllers\Admin\BrandingController::class, 'reset'])->name('branding.reset');
+    Route::post('/branding-and-appearance/preset/{preset}', [\App\Http\Controllers\Admin\BrandingController::class, 'loadPreset'])->name('branding.preset');
+
+    Route::get('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'languages'])->name('languages');
+    Route::post('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'saveLanguages'])->name('languages.save');
+    Route::get('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'general'])->name('settings');
+    Route::post('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'saveGeneral'])->name('settings.save');
+});
 
 /*
 |--------------------------------------------------------------------------
