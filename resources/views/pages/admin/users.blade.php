@@ -3,7 +3,11 @@
 @section('title', 'Users · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_users_roles_with_sheet_phone_layout_admin_users --}}
+@include('pages.admin.partials.users-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Community & Growth', 'Users']"

@@ -3,7 +3,11 @@
 @section('title', 'Abuse Reports · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_abuse_reports_resolve_sheet_phone_layout_admin_abuse_reports --}}
+@include('pages.admin.partials.abuse-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Moderation & Safety', 'Abuse Reports']"

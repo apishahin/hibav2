@@ -3,7 +3,11 @@
 @section('title', 'Languages · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_languages_localization_phone_layout_admin_languages --}}
+@include('pages.admin.partials.languages-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['System Settings', 'Languages']"

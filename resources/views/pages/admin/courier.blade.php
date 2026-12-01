@@ -3,7 +3,11 @@
 @section('title', 'Courier APIs · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_courier_apis_with_rotate_key_sheet_phone_layout_admin_courier_apis --}}
+@include('pages.admin.partials.courier-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Integrations', 'Courier APIs']"

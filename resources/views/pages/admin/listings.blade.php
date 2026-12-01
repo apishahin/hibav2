@@ -3,7 +3,11 @@
 @section('title', 'Listings Queue · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_listings_queue_phone_layout_admin_listings_queue --}}
+@include('pages.admin.partials.listings-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Moderation & Safety', 'Listings Queue']"

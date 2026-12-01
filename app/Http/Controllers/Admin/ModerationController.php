@@ -65,8 +65,17 @@ class ModerationController extends Controller
     {
         $status = $request->query('status', 'open');
 
-        $reports = AbuseReport::with(['reporter', 'listing', 'reportedUser'])
-            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+        $q = trim((string) $request->query('q'));
+
+        $reports = AbuseReport::with(['reporter', 'listing.safeHub', 'reportedUser'])
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($inner) use ($q) {
+                    $inner->where('reference', 'like', "%{$q}%")
+                        ->orWhere('reason', 'like', "%{$q}%")
+                        ->orWhere('detail', 'like', "%{$q}%");
+                });
+            })
             ->orderByRaw("case severity when 'high' then 0 when 'medium' then 1 else 2 end")
             ->latest()
             ->paginate(12)

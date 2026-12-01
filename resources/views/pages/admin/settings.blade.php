@@ -3,7 +3,11 @@
 @section('title', 'General Settings · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — steward_general_settings_phone_layout_admin_general_settings --}}
+@include('pages.admin.partials.settings-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['System Settings', 'General Settings']"

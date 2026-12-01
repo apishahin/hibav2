@@ -115,16 +115,20 @@ Admin collapses into a drawer below 1024px (your decision); desktop stays as des
 | Design folder | Route | Status |
 |---|---|---|
 | `steward_dashboard_phone_layout_admin` | `GET /admin` | ✅ phone dashboard |
-| `steward_listings_queue_phone_layout_admin_listings_queue` | `GET /admin/listings-queue` | ◐ queue list on the phone shell (chips + approve/unlist) |
-| `steward_abuse_reports_resolve_sheet_phone_layout_admin_abuse_reports` | `GET /admin/abuse-reports` | ◐ report cards on the phone shell (resolve action) |
-| `steward_users_roles_with_sheet_phone_layout_admin_users` | `GET /admin/users` | ◐ member cards + role sheet on the phone shell |
-| `steward_general_settings_phone_layout_admin_general_settings` | `GET /admin/general-settings` | ◐ settings sections on the phone shell |
-| `steward_languages_localization_phone_layout_admin_languages` | `GET /admin/languages` | ◐ locale cards on the phone shell |
-| `steward_courier_apis_with_rotate_key_sheet_phone_layout_admin_courier_apis` | `GET /admin/courier-apis` | ◐ courier keys on the phone shell |
-| `steward_branding_appearance_phone_layout_admin_branding_and_appearance` | `GET /admin/branding-and-appearance` | ◐ palette presets on the phone shell |
+| `steward_listings_queue_phone_layout_admin_listings_queue` | `GET /admin/listings-queue` | ✅ `partials/listings-mobile.blade.php` — queue cards, status tags, approve/unlist |
+| `steward_abuse_reports_resolve_sheet_phone_layout_admin_abuse_reports` | `GET /admin/abuse-reports` | ✅ `partials/abuse-mobile.blade.php` — report cards + resolve bottom sheet |
+| `steward_users_roles_with_sheet_phone_layout_admin_users` | `GET /admin/users` | ✅ `partials/users-mobile.blade.php` — member cards + change-role sheet |
+| `steward_general_settings_phone_layout_admin_general_settings` | `GET /admin/general-settings` | ✅ `partials/settings-mobile.blade.php` — identity, careline, hub, handover TTL |
+| `steward_languages_localization_phone_layout_admin_languages` | `GET /admin/languages` | ✅ `partials/languages-mobile.blade.php` — locale cards + default/secondary |
+| `steward_courier_apis_with_rotate_key_sheet_phone_layout_admin_courier_apis` | `GET /admin/courier-apis` | ✅ `partials/courier-mobile.blade.php` — dispatch mode, hub, rotate key |
+| `steward_branding_appearance_phone_layout_admin_branding_and_appearance` | `GET /admin/branding-and-appearance` | ✅ `partials/branding-mobile.blade.php` — palette presets + live preview |
+| `sms_otp_gateway_settings` (companion to the settings phone set) | `GET /admin/sms-gateways` | ✅ `partials/sms-mobile.blade.php` — gateway, OTP policy, delivery log |
 
-The 8 phone layouts reuse the drawer shell, hub strip and bottom bar delivered with
-`steward_dashboard_mobile_steward_portal`; each screen's desktop layout is unchanged.
+The phone layouts reuse the drawer shell, hub strip and bottom bar delivered with
+`steward_dashboard_mobile_steward_portal`, plus the shared 5-pill strip in
+`components/admin/settings-tabs.blade.php` (General · Languages · SMS/OTP · Courier APIs ·
+Branding). Each page keeps its desktop markup inside `hidden lg:block`, so the pixel-faithful
+desktop screens are untouched; both halves read the same controller dataset.
 
 ---
 
@@ -138,7 +142,7 @@ The 8 phone layouts reuse the drawer shell, hub strip and bottom bar delivered w
 | — aliases kept for their DESIGN.md / screenshots | 3 |
 | Rendered as their own page / route | **50** |
 | Second state of an already-built page (◐/↔) | 15 |
-| Phone-layout variants of admin screens | 8 |
+| Phone-layout variants of admin screens | **8** (all built) |
 | Design-system / exporter artefacts (`dignified_mutual_aid`, `untitled_prototype`) | 2 |
 | **Unbuilt** | **0** |
 

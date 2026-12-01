@@ -3,7 +3,11 @@
 @section('title', 'Branding & Appearance · Steward Portal')
 
 @section('content')
-<div class="w-full px-space-xl py-space-xl"><div class="flex flex-col w-full">
+
+{{-- Phone layout — steward_branding_appearance_phone_layout_admin_branding_and_appearance --}}
+<div class="lg:hidden px-gutter-mobile pt-space-md">@include('pages.admin.partials.branding-mobile')</div>
+
+<div class="hidden lg:block w-full px-space-xl py-space-xl"><div class="flex flex-col w-full">
 <!-- Top Navigation & Action Header -->
 <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg mb-space-xl">
 <div>

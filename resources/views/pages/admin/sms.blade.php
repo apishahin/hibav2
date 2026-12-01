@@ -3,7 +3,11 @@
 @section('title', 'SMS / OTP Gateways · Hiba')
 
 @section('content')
-<div class="w-full">
+
+{{-- Phone layout — SMS / OTP companion to the steward settings batch --}}
+@include('pages.admin.partials.sms-mobile')
+
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Integrations', 'SMS/OTP Gateways']"
