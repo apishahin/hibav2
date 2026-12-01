@@ -1,20 +1,17 @@
-FEATURE C - ACTIVE MEDIATOR CARD + পাবলিক ভেরিফিকেশন
-=====================================================
+FEATURE D - HANDOVER JOURNEY MAP (৭ ধাপের পরিক্রমা)
+====================================================
 ৫টি ফাইল। কোনো migration নেই।
-
-গুরুত্বপূর্ণ: এটা আলাদা পেজ নয় — একই /civic-honors স্ক্রিনের
-"Mediator Card" ট্যাবের সম্পূর্ণ রূপ (ডিজাইনে হেডার, ট্যাব, ফুটার
-হুবহু একই ছিল)। শুধু নতুন যোগ হয়েছে পাবলিক ভেরিফিকেশন পেজ।
 
 নতুন রুট
 --------
-  /verify/mediator/{licence}   লগইন ছাড়াই কাজ করে (QR স্ক্যানের গন্তব্য)
+  /handovers/{id}/journey   ৭ ধাপের টাইমলাইন
+  /handovers/{id}/protocol  প্রিন্ট-রেডি প্রটোকল (PDF সেভ করা যাবে)
 
 ধাপ
 ---
   cd F:\xampp\htdocs\hibav2
-  git tag before-mediator
-  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-mediator-pass.zip" "F:\xampp\htdocs\hibav2"
+  git tag before-journey
+  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-journey-map.zip" "F:\xampp\htdocs\hibav2"
   php artisan db:seed --class=HibaSeeder
   npm run build
   php artisan view:clear
@@ -24,18 +21,23 @@ FEATURE C - ACTIVE MEDIATOR CARD + পাবলিক ভেরিফিকে�
 পরীক্ষা
 ------
   member@hiba.org / password
-  ১) /civic-honors -> "Mediator Card" ট্যাব
-     * ল্যানিয়ার্ড ক্লিপ, পাস সিরিয়াল, হলোগ্রাফিক ফয়েল, QR রো,
-       অনুমোদিত হাব, কিটের ৪টি দ্রব্য
-  ২) নিচের বাটন এখন "Claim & Dispatch Mediator Kit"
-  ৩) QR লিংকে ক্লিক -> /verify/mediator/HIB-MED-2024-DH15
-  ৪) নতুন ইনকগনিটো উইন্ডোতে (লগআউট অবস্থায়) সেই লিংক খুলুন
-     -> "Verified Hiba Mediator" দেখাবে, ফোন/ইমেইল কিছুই ফাঁস হবে না
-  ৫) একবার কিট ক্লেইম করার পরও বাটনটা কাজ করবে (অন্য কিট নেওয়া যাবে),
-     উপরে "confirmed + tracking" স্ট্রিপ দেখাবে
+  ১) /handovers/1/journey
+     * উপরে প্রগ্রেস: "4 of 7 stages completed" (scheduled থাকলে),
+       verified হলে 7 of 7
+     * Perspective পিল: Mediator চাপলে শুধু মধ্যস্থতাকারীর ধাপগুলো
+       উজ্জ্বল থাকবে, বাকিগুলো হালকা হবে
+     * Stage 3-এ হাবের ছবি, Stage 7-এ কৃতজ্ঞতার নোট (থাকলে)
+  ২) Stage 4-এর PIN: শুধু দাতা দেখতে পাবে। অন্য কেউ দেখলে
+     •••••• এবং "ask the donor" লেখা থাকবে
+  ৩) "Download Handover Protocol PDF" -> প্রিন্ট পেজ -> Save as PDF
+
+⚠ দ্রষ্টব্য
+----------
+  হ্যান্ডওভারের ৪ নম্বর ধাপের PIN আগের মতোই donorsonly।
+  এটা ইচ্ছাকৃত — যাচাই অর্থপূর্ণ থাকতে হবে।
 
 রোলব্যাক
 --------
-  git reset --hard before-mediator
+  git reset --hard before-journey
   php artisan view:clear
   npm run build

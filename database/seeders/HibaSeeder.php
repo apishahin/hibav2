@@ -65,13 +65,13 @@ class HibaSeeder extends Seeder
         // ---------------------------------------------------------------- users
         $donors = [
             ['name' => 'Tanvir Hasan', 'name_bn' => 'তানভীর হাসান', 'email' => 'tanvir@hiba.org', 'avatar_initial' => 'টি', 'area' => 'Mirpur 10', 'ward_id' => $mirpur->id, 'trust_label' => 'Top Giver ⭐ • 42 shared', 'gifts_given_count' => 42, 'karma_points' => 512, 'civic_tier' => 'Gold'],
-            ['name' => 'Nusrat Jahan', 'email' => 'nusrat@hiba.org', 'avatar_initial' => 'ন', 'area' => 'Dhanmondi 27', 'ward_id' => $dhanmondi->id, 'trust_label' => 'Verified Neighbor ✓ • 19 shared', 'gifts_given_count' => 19, 'karma_points' => 445, 'civic_tier' => 'Silver'],
-            ['name' => 'Mahmudul Haque', 'email' => 'mahmudul@hiba.org', 'avatar_initial' => 'ম', 'area' => 'Uttara Sector 7', 'trust_label' => 'Community Pillar 🏅 • 63 shared', 'gifts_given_count' => 63, 'karma_points' => 884, 'civic_tier' => 'Platinum'],
-            ['name' => 'Dr. Shahed Ali', 'email' => 'shahed@hiba.org', 'avatar_initial' => 'ডা', 'area' => 'Mohammadpur', 'trust_label' => 'Verified Neighbor ✓ • 8 shared', 'gifts_given_count' => 8, 'karma_points' => 210, 'civic_tier' => 'Silver'],
-            ['name' => 'Farzana Karim', 'email' => 'farzana@hiba.org', 'avatar_initial' => 'ফ', 'area' => 'Gulshan 1', 'trust_label' => 'Top Giver ⭐ • 27 shared', 'gifts_given_count' => 27, 'karma_points' => 398, 'civic_tier' => 'Gold'],
-            ['name' => 'Arif Chowdhury', 'email' => 'arif@hiba.org', 'avatar_initial' => 'আ', 'area' => 'Banani DOHS', 'trust_label' => 'Verified Neighbor ✓ • 14 shared', 'gifts_given_count' => 14, 'karma_points' => 254, 'civic_tier' => 'Silver'],
-            ['name' => 'Shakil Ahmed', 'email' => 'shakil@hiba.org', 'avatar_initial' => 'শ', 'area' => 'Rampura', 'trust_label' => 'Community Pillar 🏅 • 51 shared', 'gifts_given_count' => 51, 'karma_points' => 712, 'civic_tier' => 'Platinum'],
-            ['name' => 'Saiful Islam', 'email' => 'saiful@hiba.org', 'avatar_initial' => 'স', 'area' => 'Khilgaon', 'trust_label' => 'Verified Neighbor ✓ • 33 shared', 'gifts_given_count' => 33, 'karma_points' => 466, 'civic_tier' => 'Gold'],
+            ['name' => 'Nusrat Jahan', 'name_bn' => 'নুসরাত জাহান', 'email' => 'nusrat@hiba.org', 'avatar_initial' => 'ন', 'area' => 'Dhanmondi 27', 'ward_id' => $dhanmondi->id, 'trust_label' => 'Verified Neighbor ✓ • 19 shared', 'gifts_given_count' => 19, 'karma_points' => 445, 'civic_tier' => 'Silver'],
+            ['name' => 'Mahmudul Haque', 'name_bn' => 'মাহমুদুল হক', 'email' => 'mahmudul@hiba.org', 'avatar_initial' => 'ম', 'area' => 'Uttara Sector 7', 'trust_label' => 'Community Pillar 🏅 • 63 shared', 'gifts_given_count' => 63, 'karma_points' => 884, 'civic_tier' => 'Platinum'],
+            ['name' => 'Dr. Shahed Ali', 'name_bn' => 'ডা. শাহেদ আলী', 'email' => 'shahed@hiba.org', 'avatar_initial' => 'ডা', 'area' => 'Mohammadpur', 'trust_label' => 'Verified Neighbor ✓ • 8 shared', 'gifts_given_count' => 8, 'karma_points' => 210, 'civic_tier' => 'Silver'],
+            ['name' => 'Farzana Karim', 'name_bn' => 'ফারজানা করিম', 'email' => 'farzana@hiba.org', 'avatar_initial' => 'ফ', 'area' => 'Gulshan 1', 'trust_label' => 'Top Giver ⭐ • 27 shared', 'gifts_given_count' => 27, 'karma_points' => 398, 'civic_tier' => 'Gold'],
+            ['name' => 'Arif Chowdhury', 'name_bn' => 'আরিফ চৌধুরী', 'email' => 'arif@hiba.org', 'avatar_initial' => 'আ', 'area' => 'Banani DOHS', 'trust_label' => 'Verified Neighbor ✓ • 14 shared', 'gifts_given_count' => 14, 'karma_points' => 254, 'civic_tier' => 'Silver'],
+            ['name' => 'Shakil Ahmed', 'name_bn' => 'শাকিল আহমেদ', 'email' => 'shakil@hiba.org', 'avatar_initial' => 'শ', 'area' => 'Rampura', 'trust_label' => 'Community Pillar 🏅 • 51 shared', 'gifts_given_count' => 51, 'karma_points' => 712, 'civic_tier' => 'Platinum'],
+            ['name' => 'Saiful Islam', 'name_bn' => 'সাইফুল ইসলাম', 'email' => 'saiful@hiba.org', 'avatar_initial' => 'স', 'area' => 'Khilgaon', 'trust_label' => 'Verified Neighbor ✓ • 33 shared', 'gifts_given_count' => 33, 'karma_points' => 466, 'civic_tier' => 'Gold'],
         ];
 
         $giverModels = [];
@@ -103,7 +103,7 @@ class HibaSeeder extends Seeder
             'role' => 'member', 'email_verified_at' => now(),
         ]);
         $tahmid = User::updateOrCreate(['email' => 'tahmidur@hiba.org'], [
-            'name' => 'Tahmidur Rahman', 'password' => Hash::make('password'),
+            'name' => 'Tahmidur Rahman', 'name_bn' => 'তাহমিদুর রহমান', 'password' => Hash::make('password'),
             'avatar_initial' => 'T', 'area' => 'Shantinagar', 'role' => 'member',
             'email_verified_at' => now(),
         ]);
@@ -124,7 +124,7 @@ class HibaSeeder extends Seeder
         ]);
 
         User::updateOrCreate(['email' => 'steward@hiba.org'], [
-            'name' => 'Hiba Steward', 'password' => Hash::make('password'),
+            'name' => 'Hiba Steward', 'name_bn' => 'হীবা স্টুয়ার্ড', 'password' => Hash::make('password'),
             'role' => 'admin', 'email_verified_at' => now(), 'avatar_initial' => 'হ',
             'area' => 'Civic Hall', 'phone' => '01711000001', 'phone_proxy_token' => 'proxy_steward',
         ]);
@@ -404,7 +404,7 @@ class HibaSeeder extends Seeder
                 'recipient_id' => $member->id,
                 'mediator_id' => $donorForHandover->id,
                 'safe_hub_id' => $hub->id,
-                'micro_spot_decal' => '#04',
+                'micro_spot_decal' => '#4',
                 'scheduled_at' => now()->addMinutes(18),
                 'verification_pin' => '724910',
                 'qr_auth_token' => hash('sha256', 'hiba-handover-'.$handoverListing->id),
