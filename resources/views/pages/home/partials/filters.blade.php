@@ -1,0 +1,92 @@
+{{--
+    Sticky discovery filter bar. Markup and classes unchanged; each control now
+    submits a real GET query to the listings route instead of only toggling classes.
+--}}
+<section class="w-full bg-surface pt-space-lg pb-space-xs sticky top-20 z-30 backdrop-blur-lg bg-surface/95" id="discovery-feed">
+    <div class="max-w-[1280px] mx-auto px-margin flex flex-col gap-space-sm">
+
+        <!-- Category Pills Carousel -->
+        <div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs scrollbar-none">
+            @foreach($categories as $category)
+                @php $isActive = $activeCategory === $category->slug; @endphp
+                <a href="{{ route('listings.index', array_filter(array_merge(request()->except(['category','page']), ['category' => $category->slug === 'all' ? null : $category->slug]))) }}"
+                   class="category-pill {{ $isActive ? 'active' : '' }} shrink-0 px-space-md py-space-xs rounded-full font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm {{ $isActive ? 'bg-primary-container text-on-primary font-semibold' : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium' }}">
+                    <span>@if($category->glyph){{ $category->glyph }} @endif{{ $category->label }}</span>
+                    <span class="text-xs {{ $isActive ? 'bg-surface-container-lowest/20 text-on-primary' : 'text-on-surface-variant bg-surface-container-high' }} px-1.5 py-0.5 rounded-full font-mono">{{ number_format($category->display_count) }}</span>
+                </a>
+            @endforeach
+        </div>
+
+        <!-- Secondary Discovery Controls (Location, Condition, Handover Mode, Sort) -->
+        <form method="GET" action="{{ route('listings.index') }}" id="discoveryFilters" class="flex flex-wrap items-center justify-between gap-space-sm py-space-xs">
+            @if(request('search'))
+                <input type="hidden" name="search" value="{{ request('search') }}"/>
+            @endif
+            @if($activeCategory !== 'all')
+                <input type="hidden" name="category" value="{{ $activeCategory }}"/>
+            @endif
+
+            <div class="flex flex-wrap items-center gap-space-xs">
+
+                <!-- Area Selector -->
+                <div class="relative inline-flex items-center">
+                    <span class="material-symbols-outlined text-[18px] text-primary absolute left-3 pointer-events-none">pin_drop</span>
+                    <select name="area" onchange="this.form.submit()"
+                            class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm pl-9 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
+                        <option value="dhaka-all" @selected(request('area', 'dhaka-all') === 'dhaka-all')>Dhaka: All Thanas &amp; Wards</option>
+                        <option value="mirpur" @selected(request('area') === 'mirpur')>Mirpur (1, 2, 10, 11, DOHS)</option>
+                        <option value="dhanmondi" @selected(request('area') === 'dhanmondi')>Dhanmondi &amp; Mohammadpur</option>
+                        <option value="uttara" @selected(request('area') === 'uttara')>Uttara (Sectors 1-14)</option>
+                        <option value="gulshan" @selected(request('area') === 'gulshan')>Gulshan, Banani &amp; Baridhara</option>
+                        <option value="badda" @selected(request('area') === 'badda')>Badda, Rampura &amp; Khilgaon</option>
+                        <option value="chittagong" @selected(request('area') === 'chittagong')>Chittagong (Agrabad, Nasirabad)</option>
+                        <option value="sylhet" @selected(request('area') === 'sylhet')>Sylhet (Zindabazar, Amberkhana)</option>
+                    </select>
+                    <span class="material-symbols-outlined text-[16px] text-outline absolute right-2 pointer-events-none">expand_more</span>
+                </div>
+
+                <!-- Item Condition Filter -->
+                <div class="relative inline-flex items-center">
+                    <select name="condition" onchange="this.form.submit()"
+                            class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
+                        <option value="all" @selected(request('condition', 'all') === 'all')>Condition: Any</option>
+                        <option value="new" @selected(request('condition') === 'new')>Brand New (অব্যবহৃত)</option>
+                        <option value="gently-used" @selected(request('condition') === 'gently-used')>Gently Used (খুব ভালো)</option>
+                        <option value="functional" @selected(request('condition') === 'functional')>Functional / Works Well</option>
+                    </select>
+                    <span class="material-symbols-outlined text-[16px] text-outline absolute right-2 pointer-events-none">expand_more</span>
+                </div>
+
+                <!-- Handover Protocol Mode -->
+                <div class="relative inline-flex items-center">
+                    <select name="handover" onchange="this.form.submit()"
+                            class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
+                        <option value="all" @selected(request('handover', 'all') === 'all')>Handover: Any Method</option>
+                        <option value="pickup" @selected(request('handover') === 'pickup')>🤝 Safe In-Person Handover</option>
+                        <option value="courier" @selected(request('handover') === 'courier')>🚚 Verified Courier Supported</option>
+                    </select>
+                    <span class="material-symbols-outlined text-[16px] text-outline absolute right-2 pointer-events-none">expand_more</span>
+                </div>
+            </div>
+
+            <!-- Sort Control -->
+            <div class="flex items-center gap-space-xs ml-auto">
+                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium hidden sm:inline">Sort:</span>
+                <div class="relative inline-flex items-center">
+                    <select name="sort" onchange="this.form.submit()"
+                            class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer font-medium">
+                        <option value="nearest" @selected(request('sort') === 'nearest')>Nearest to Me (&lt; 3 km)</option>
+                        <option value="newest" @selected(request('sort') === 'newest')>Newly Listed First</option>
+                        <option value="expiring" @selected(request('sort') === 'expiring')>Expiring / Urgent Handover</option>
+                    </select>
+                    <span class="material-symbols-outlined text-[16px] text-outline absolute right-2 pointer-events-none">sort</span>
+                </div>
+            </div>
+
+            <noscript>
+                <button type="submit" class="px-space-md py-space-xs rounded-lg bg-primary-container text-on-primary font-label-sm">Apply filters</button>
+            </noscript>
+        </form>
+
+    </div>
+</section>

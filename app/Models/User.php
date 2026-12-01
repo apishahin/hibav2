@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name', 'email', 'password', 'ward_id', 'phone_proxy_token', 'karma_points',
+        'xp_points', 'civic_tier', 'dignity_score', 'gifts_given_count', 'duas_received_count',
+        'waste_diverted_kg', 'is_active_mediator', 'mediator_license_id', 'mediator_verified_at',
+        'role', 'avatar_initial', 'area', 'phone', 'bio', 'trust_label',
+    ];
+
+    protected $hidden = [
+        'password', 'remember_token', 'phone',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'mediator_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active_mediator' => 'boolean',
+            'waste_diverted_kg' => 'decimal:2',
+        ];
+    }
+
+    public function ward(): BelongsTo
+    {
+        return $this->belongsTo(Ward::class);
+    }
+
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(Request::class, 'requester_id');
+    }
+
+    public function receivedGratitude(): HasMany
+    {
+        return $this->hasMany(GratitudeNote::class, 'recipient_id');
+    }
+
+    public function authoredGratitude(): HasMany
+    {
+        return $this->hasMany(GratitudeNote::class, 'author_id');
+    }
+
+
+    public function hibaNotifications(): HasMany
+    {
+        return $this->hasMany(HibaNotification::class);
+    }
+
+    public function unreadNotificationsCount(): int
+    {
+        return $this->hibaNotifications()->where('is_read', false)->count();
+    }
+
+    public function conversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'giver_id')
+            ->orWhere('recipient_id', $this->id);
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
+    }
+
+    public function isSteward(): bool
+    {
+        return in_array($this->role, ['steward', 'admin', 'super_admin'], true);
+    }
+
+    /**
+     * The Bangla glyph rendered inside the circular avatar on gift cards.
+     * Falls back to the first letter of the name when no explicit glyph is set.
+     */
+    public function avatarGlyph(): string
+    {
+        if (filled($this->avatar_initial)) {
+            return $this->avatar_initial;
+        }
+
+        return mb_substr($this->name, 0, 1);
+    }
+
+    /**
+     * Trust line shown under a giver's name, e.g. "Top Giver ⭐ • 42 shared".
+     */
+    public function trustLine(): string
+    {
+        if (filled($this->trust_label)) {
+            return $this->trust_label;
+        }
+
+        return 'Verified Neighbor • '.$this->gifts_given_count.' shared';
+    }
+
+    public function xpPercent(): int
+    {
+        return max(0, min(100, (int) $this->xp_points));
+    }
+}

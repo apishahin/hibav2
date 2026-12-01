@@ -1,0 +1,31 @@
+# ---- Laravel / PHP -----------------------------------------------------------
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+.phpunit.cache
+.phpunit.result.cache
+/tests/_output
+.env
+.env.backup
+.env.production
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+*.swp
+**/.DS_Store
+
+# ---- SQLite database --------------------------------------------------------
+# The demo database is rebuilt on every machine with `php artisan migrate --seed`,
+# so it must not travel through git (and never carry real member data).
+/database/database.sqlite
+/database/database.sqlite-journal
+
+# ---- Windows housekeeping ---------------------------------------------------
+desktop.ini

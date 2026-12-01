@@ -1,0 +1,23 @@
+# Normalise text files in the repository, but check out Windows scripts with the
+# line endings CMD/PowerShell actually require. Without this, a .bat checked out
+# with LF endings fails with "The syntax of the command is incorrect".
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary assets must never be line-ending converted.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.otf  binary
+*.zip  binary
+*.sqlite binary
+*.phar binary
