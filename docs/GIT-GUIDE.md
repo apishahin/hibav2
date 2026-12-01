@@ -34,12 +34,20 @@
 
 **১.২ একবার এই ফোল্ডারটা push করুন**
 
-`F:\xampp\htdocs\hiba2` এ PowerShell খুলে (ফোল্ডারের ভেতরে, যেখানে `.git` আছে):
+`F:\xampp\htdocs\hibav2` এ PowerShell খুলে (ফোল্ডারের ভেতরে, যেখানে `.git` আছে):
 
 ```powershell
-git remote add origin https://github.com/<আপনার-ইউজারনেম>/hiba.git
-git push -u origin main
+powershell -ExecutionPolicy Bypass -File setup-git-remote.ps1
 ```
+
+এটি নিজেই রিমোট যোগ করবে, আপনার নাম-ইমেইল সেট করবে, GitHub-এ রিপো ফাঁকা কিনা দেখবে,
+সঠিক ব্রাঞ্চ (`main`) পুশ করবে। আপনার রিপো ইতিমধ্যে ফাঁকা, তাই এটাই যথেষ্ট।
+
+> **হাতে করতে চাইলে:**
+> ```powershell
+> git remote add origin https://github.com/apishahin/hibav2.git
+> git push -u origin main
+> ```
 
 প্রথমবার GitHub পাসওয়ার্ড চাইবে — পাসওয়ার্ড নয়, **Personal Access Token** লাগবে:
 GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) →
@@ -178,6 +186,99 @@ powershell -ExecutionPolicy Bypass -File update.ps1
 | ডেটা নতুন করে চাই | `refresh.ps1 -Fresh` — আগে ব্যাকআপ নেয় |
 
 > `update.ps1 -Backup` দিলে আপডেটের **আগে** ডেটাবেজ কপি হয়ে `storage\backups\` এ যাবে।
+
+---
+
+## ২.৫ আপনার ওয়ার্কফ্লো: প্যাচ → পরীক্ষা → পুশ (নতুন, সবচেয়ে গুরুত্বপূর্ণ)
+
+আপনি যা চেয়েছেন ঠিক সেটাই: **আগে লোকালে যুক্ত হবে, পরীক্ষা হবে, সফল হলেই গিটে যাবে।**
+আর কোনো ধাপে ভুল হলে এক কমান্ডে সর্বশেষ সফল অবস্থায় ফেরা যাবে।
+
+### ধাপ ১ — প্যাচ ফাইল রাখুন
+
+আমি যে `.patch` ফাইল দেব, সেটা ডাউনলোড করে রাখুন (যেমন `C:\Downloads\batch4.patch`)।
+
+### ধাপ ২ — প্রয়োগ করুন
+
+```powershell
+cd F:\xampp\htdocs\hibav2
+powershell -ExecutionPolicy Bypass -File apply-patch.ps1 -Patch C:\Downloads\batch4.patch
+```
+
+স্ক্রিপ্টটি ধাপে ধাপে এগুলো করবে — **আপনাকে কিছু মনে রাখতে হবে না:**
+
+| ধাপ | কী হয় | ব্যর্থ হলে |
+|---|---|---|
+| ১ | আপনার অসেভ কাজ থাকলে জিজ্ঞেস করে (stash করার সুযোগ দেয়) | কিছুই বদলায় না |
+| ২ | `patch/<সময়>` নামে আলাদা ব্রাঞ্চ বানায় | `main` স্পর্শই হয় না |
+| ৩ | ডেটাবেজ `..\hiba-backups\` এ ব্যাকআপ করে | — |
+| ৪ | প্যাচ লাগায় (`git apply --3way`) | সংঘাত হলে পরিষ্কারভাবে বলে, আধা-লাগা অবস্থায় ফেলে না |
+| ৫ | **প্রতিটি বদলানো PHP ফাইলের সিনট্যাক্স যাচাই** | ভুল থাকলে commit হবে না |
+| ৬ | দরকারমতো `composer install`, `migrate`, `npm run build` | — |
+| ৭ | **পুরো টেস্ট স্যুট চালায়** | ফেল করলে commit **হয় না** |
+| ৮ | সব ঠিক থাকলে commit করে | — |
+| ৯ | `-Push` দিলে প্যাচ ব্রাঞ্চ রিমোটে যায় | — |
+
+> **কেন ৫ নম্বর ধাপটা দরকার?** পরীক্ষায় ধরা পড়ল: একটা নতুন ফাইলে সিনট্যাক্স এরর ছিল,
+> কিন্তু কোনো টেস্ট সেই ফাইল স্পর্শ করেনি — তাই ৫১টি টেস্ট পাস হয়ে গিয়েছিল! এখন আলাদা
+> লিন্ট গেট আছে, সেটা এরর ধরে commit আটকে দেয়।
+
+### ধাপ ৩ — সফল হলে পুশ
+
+টেস্ট পাস করলে স্ক্রিপ্ট নিজেই commit করে দেয়। পুশ করতে `-Push` যোগ করুন:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File apply-patch.ps1 -Patch C:\Downloads\batch4.patch -Push
+```
+
+পুশ হয় **`patch/<সময়>` ব্রাঞ্চে**, `main` এ নয় — ইচ্ছাকৃত। GitHub-এ গিয়ে PR খুলে
+পরীক্ষা করে merge করুন। এতে `main` সবসময় কাজ করা অবস্থায় থাকে।
+
+সরাসরি main এ চাইলে (একা কাজ করলে ঠিক আছে):
+
+```powershell
+git checkout main
+git merge patch/20261201-061217
+git push
+```
+
+### ধাপ ৪ — কিছু ভুল হলে: এক কমান্ডে ফেরা
+
+```powershell
+powershell -ExecutionPolicy Bypass -File rollback.ps1
+```
+
+এটি `.last-patch` মার্কার পড়ে বুঝে নেয় কোন ব্রাঞ্চ থেকে প্যাচ শুরু হয়েছিল, তারপর
+**staged + unstaged সব মুছে** সেই ব্রাঞ্চে ফিরে যায়, প্যাচ ব্রাঞ্চ মুছে দেয়, ক্যাশ
+পরিষ্কার করে, অ্যাসেট আবার বানায় — অর্থাৎ অ্যাপ আবার চালু অবস্থায় ফিরে আসে।
+
+**মুছে ফেলার আগে সব সেভ হয়ে যায়** `..\hiba-backups\` এ:
+- `rollback-rescue-<সময়>.patch` — আপনার অসেভ কাজ
+- `database-before-rollback-<সময়>.sqlite` — ডেটাবেজ
+
+আরও গভীরে ফেরা:
+
+```powershell
+# সর্বশেষ commit বাতিল করে তার আগের অবস্থায়
+powershell -File rollback.ps1 -LastCommit
+
+# নির্দিষ্ট কোনো commit এ (git log --oneline থেকে হ্যাশ দেখে)
+powershell -File rollback.ps1 -Commit e62cead
+
+# ডেটাবেজও একসাথে ফিরিয়ে আনতে
+powershell -File rollback.ps1 -RestoreDb
+```
+
+### পুরো সাইকেলটা পরীক্ষা করা হয়েছে
+
+| যা পরীক্ষা করেছি | ফলাফল |
+|---|---|
+| ভালো প্যাচ | ব্রাঞ্চ → লিন্ট → বিল্ড → commit → push ✅ |
+| ভাঙা PHP সিনট্যাক্স | লিন্ট গেট আটকে দিয়েছে, commit হয়নি ✅ |
+| টেস্ট ফেল করা প্যাচ | ৫১টির মধ্যে ১টি ফেল → commit হয়নি ✅ |
+| rollback | একই commit, ০ dirty ফাইল, ভাঙা ফাইল নেই, অ্যাপ চলে ✅ |
+| rollback এর পর আবার ভালো প্যাচ | স্বাভাবিকভাবে কাজ করেছে ✅ |
+| `composer` PATH এ নেই | কাজ শুরুর **আগেই** স্পষ্ট বার্তা ✅ |
 
 ---
 
