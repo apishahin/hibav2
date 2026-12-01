@@ -15,8 +15,15 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+# Work on the folder the user is standing in, not on wherever the script file
+# happens to live. Falls back to the script's own folder when run from elsewhere.
+$Root = (Get-Location).Path
+if (-not (Test-Path (Join-Path $Root "artisan"))) {
+    $Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+}
 Set-Location $Root
+
+. (Join-Path $Root "lib/tools.ps1")
 
 Write-Host ""
 Write-Host "=== Hiba update ===" -ForegroundColor Cyan
@@ -80,7 +87,8 @@ $previousHash = if (Test-Path $lockHashFile) { Get-Content $lockHashFile } else 
 
 if ($currentHash -ne $previousHash) {
     Write-Host "composer.lock changed - installing PHP packages ..." -ForegroundColor Cyan
-    composer install --no-interaction --prefer-dist
+    $code = Invoke-Composer @("install", "--no-interaction", "--prefer-dist")
+if ($code -ne 0) { Write-Host "composer install failed" -ForegroundColor Red; exit 1 }
     $currentHash | Set-Content $lockHashFile
 } else {
     Write-Host "PHP packages already up to date." -ForegroundColor DarkGray
@@ -94,7 +102,8 @@ if (-not $SkipNpm) {
 
     if ($currentNpm -ne $previousNpm) {
         Write-Host "package-lock.json changed - installing JS packages ..." -ForegroundColor Cyan
-        npm install
+        $code = Invoke-Npm @("install")
+if ($code -ne 0) { Write-Host "npm install failed" -ForegroundColor Red; exit 1 }
         $currentNpm | Set-Content $npmHashFile
     } else {
         Write-Host "JS packages already up to date." -ForegroundColor DarkGray
@@ -103,22 +112,24 @@ if (-not $SkipNpm) {
 
 # --- 6. Database migrations ---------------------------------------------------
 Write-Host "Running migrations ..." -ForegroundColor Cyan
-php artisan migrate --force
+$code = Invoke-Php @("artisan", "migrate", "--force")
+if ($code -ne 0) { Write-Host "migrate failed" -ForegroundColor Red; exit 1 }
 
 # --- 7. Rebuild the front-end ------------------------------------------------
 if (-not $SkipNpm) {
     Write-Host "Building assets ..." -ForegroundColor Cyan
-    npm run build
+    $code = Invoke-Npm @("run", "build")
+if ($code -ne 0) { Write-Host "asset build failed" -ForegroundColor Red; exit 1 }
 }
 
 # --- 8. Clear every cache so new views/routes are picked up -------------------
 Write-Host "Clearing caches ..." -ForegroundColor Cyan
-php artisan optimize:clear
+Invoke-Php @("artisan", "optimize:clear") | Out-Null
 
 # --- 9. Prove it works -------------------------------------------------------
 Write-Host ""
 Write-Host "=== Update complete ===" -ForegroundColor Green
-php artisan --version
+Invoke-Php @("artisan", "--version")
 Write-Host ""
 Write-Host "Restart START-WINDOWS.bat if it was already running." -ForegroundColor Yellow
 Write-Host "Admin portal: http://127.0.0.1:8000/admin  (steward@hiba.org / password)"

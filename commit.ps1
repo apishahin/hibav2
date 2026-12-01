@@ -17,8 +17,15 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+# Work on the folder the user is standing in, not on wherever the script file
+# happens to live. Falls back to the script's own folder when run from elsewhere.
+$Root = (Get-Location).Path
+if (-not (Test-Path (Join-Path $Root "artisan"))) {
+    $Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+}
 Set-Location $Root
+
+. (Join-Path $Root "lib/tools.ps1")
 
 if (-not (Test-Path ".git")) {
     Write-Host "ERROR: .git not found - run 'git init' first (see docs/GIT-GUIDE.md)." -ForegroundColor Red

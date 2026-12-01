@@ -2,7 +2,7 @@
 #  backup-db.ps1 — copy the SQLite database somewhere safe.
 #
 #      powershell -ExecutionPolicy Bypass -File backup-db.ps1
-#      powershell -ExecutionPolicy Bypass -File backup-db.ps1 -Restore storage\backups\database-20261201-093000.sqlite
+#      powershell -ExecutionPolicy Bypass -File backup-db.ps1 -Restore ..\hiba-backups\database-20261201-093000.sqlite
 #
 #  Windows PowerShell 5.1 compatible.
 # =============================================================================
@@ -12,11 +12,18 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+# Work on the folder the user is standing in, not on wherever the script file
+# happens to live. Falls back to the script's own folder when run from elsewhere.
+$Root = (Get-Location).Path
+if (-not (Test-Path (Join-Path $Root "artisan"))) {
+    $Root = Split-Path -Parent $MyInvocation.MyCommand.Definition
+}
 Set-Location $Root
 
+. (Join-Path $Root "lib/tools.ps1")
+
 $db = "database\database.sqlite"
-$backupDir = "storage\backups"
+$backupDir = "..\hiba-backups"
 New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
 
 if ($Restore) {
