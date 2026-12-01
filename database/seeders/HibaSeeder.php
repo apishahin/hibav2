@@ -232,6 +232,57 @@ class HibaSeeder extends Seeder
             ],
         ];
 
+        // ------------------------------------- demo member's own gift history
+        // The persona card shows aggregate counters (13 shared, 28 duas). Those
+        // numbers stay as they are; these rows give the member real records so
+        // the profile tabs are not empty on a fresh `db:seed`.
+        $memberGifts = [
+            ['Winter Down Jacket (XL)', 'winter_warmth', 'Dhanmondi 8A', 'hb-842-901', 2, 'ad5692a549b0.jpg'],
+            ['NCTB Class 9-10 Textbook Set', 'books_study', 'Dhanmondi 9A', 'hb-842-902', 2, 'f9374d7adf60.jpg'],
+            ['Wooden Baby Crib', 'kids_baby', 'Dhanmondi 8A', 'hb-842-903', 2, '1e22519f30de.jpg'],
+        ];
+
+        foreach ($memberGifts as [$title, $category, $area, $slug, $weight, $photo]) {
+            Listing::updateOrCreate(['slug' => $slug], [
+                'user_id' => $member->id,
+                'safe_hub_id' => $hub->id,
+                'title' => $title,
+                'description' => 'Gently used, cleaned and ready to hand over to a neighbour.',
+                'category' => $category,
+                'condition' => 'gently_used',
+                'photo_paths' => ['/images/'.$photo],
+                'claim_status' => 'available',
+                'item_weight_kg' => $weight,
+                'area' => $area,
+                'area_key' => 'dhanmondi',
+                'distance_km' => 0.8,
+                'handover_mode' => 'pickup',
+                'badge_primary' => '100% FREE GIFT',
+                'duas_count' => 0,
+            ]);
+        }
+
+        $memberDuas = [
+            ['Arif Chowdhury', 'The jacket reached my father before the cold wave. You kept a promise we never even spoke about. Thank you, apa.', 'Warm Winter Jacket'],
+            ['Saiful Islam', 'My son studied his whole term with the textbooks you shared. May your home always be full of light.', 'Study Books Set'],
+        ];
+
+        foreach ($memberDuas as [$authorKey, $text, $credit]) {
+            GratitudeNote::updateOrCreate(
+                ['author_id' => $giverModels[$authorKey]->id, 'note_text' => $text],
+                [
+                    'recipient_id' => $member->id,
+                    'kindness_token' => 'beli_garland',
+                    'kindness_label' => 'Beli Garland',
+                    'is_public' => true,
+                    'author_initial' => $giverModels[$authorKey]->avatar_initial,
+                    'avatar_tone' => 'solid',
+                    'credit_line' => $credit,
+                    'stars' => 5,
+                ]
+            );
+        }
+
         foreach ($stories as $story) {
             GratitudeNote::updateOrCreate(
                 ['author_id' => $story['author']->id, 'note_text' => $story['text']],

@@ -1,0 +1,57 @@
+BATCH 4 - MEMBER PROFILE + MOBILE BOTTOM NAV
+============================================
+
+WHAT IS IN THIS ZIP (22 KB, 7 files)
+------------------------------------
+app/Http/Controllers/ProfileController.php        NEW
+app/Models/Listing.php                            + categoryLabel()
+database/seeders/HibaSeeder.php                   + demo gift history
+resources/views/layouts/app.blade.php             + bottom nav, mobile padding
+resources/views/pages/profile/show.blade.php      NEW
+resources/views/partials/mobile-nav.blade.php     NEW
+routes/web.php                                    + /profile route
+
+HOW TO APPLY (Windows PowerShell, one time)
+-------------------------------------------
+1) BACKUP FIRST (rollback point)
+   cd F:\xampp\htdocs
+   git clone hibav2 ..\hiba-backups\before-batch4
+   (or: cd hibav2 ; git tag before-batch4)
+
+2) COPY FILES - overwrite, keeping folders
+   Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-addon-batch4.zip" "F:\xampp\htdocs\hibav2"
+
+3) REBUILD EMPTY DIRECTORIES (the zip keeps them, this is just a check)
+   Test-Path F:\xampp\htdocs\hibav2\resources\views\pages\profile\show.blade.php   -> True
+
+4) CLEAR CACHE
+   cd F:\xampp\htdocs\hibav2
+   php artisan view:clear
+   php artisan config:clear
+
+5) ADD THE DEMO DATA (safe to re-run, uses updateOrCreate)
+   php artisan db:seed --class=HibaSeeder
+
+6) CHECK
+   php artisan serve
+   open http://127.0.0.1:8000/login
+   login: member@hiba.org / password
+   then open /profile  and /profile?tab=duas  and /profile?tab=alerts
+
+7) PUSH
+   powershell -ExecutionPolicy Bypass -File push-now.ps1
+
+ROLLBACK
+--------
+cd F:\xampp\htdocs\hibav2
+git reset --hard before-batch4
+php artisan view:clear
+(the old copy at ..\hiba-backups\before-batch4 is also usable)
+
+WHAT WAS VERIFIED
+-----------------
+- /profile, ?tab=duas, ?tab=alerts -> 200, no PHP errors
+- 0 horizontal overflow at 320 / 390 / 768 / 1024 / 1440 px
+- admin audit: 0 overflowing (sidebar drawer unchanged)
+- bottom nav hidden at >=1024px, visible below
+- theme verify script: OK

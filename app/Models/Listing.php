@@ -52,6 +52,16 @@ class Listing extends Model
         return $photos[0] ?? '/images/placeholder.jpg';
     }
 
+    /**
+     * Human label for the stored category slug ("winter_warmth" -> "Winter Warmth").
+     */
+    public function categoryLabel(): string
+    {
+        $label = \App\Models\Category::where('slug', $this->category)->value('label');
+
+        return $label ?? \Illuminate\Support\Str::headline((string) $this->category);
+    }
+
     public function isAvailable(): bool
     {
         return $this->claim_status === 'available';

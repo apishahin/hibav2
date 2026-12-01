@@ -22,13 +22,18 @@
 
     @include('partials.header')
 
-    <main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+    <main class="w-full pt-20 pb-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
         @yield('content')
     </main>
 
     @include('partials.footer')
 
     @include('partials.request-modal')
+
+    {{-- Mobile bottom navigation (hidden from lg upwards) --}}
+    @auth
+        @include('partials.mobile-nav')
+    @endauth
 
     @livewireScripts
     @stack('scripts')
