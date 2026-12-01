@@ -3,7 +3,11 @@
 @section('title', 'Steward Dashboard · Hiba')
 
 @section('content')
-<div class="w-full">
+{{-- ============ phone layout (design #44) ============ --}}
+@include('pages.admin.partials.dashboard-mobile')
+
+{{-- ============ desktop layout (unchanged) ============ --}}
+<div class="hidden lg:block w-full">
 
     <x-admin.page-header
         :trail="['Overview', 'Dashboard']"

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>Hiba Steward Portal</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-surface": "#111c2d", "on-background": "#111c2d", "tertiary-fixed-dim": "#ffb3b6", "on-tertiary": "#ffffff", "on-error": "#ffffff", "primary-fixed": "#9df3d7", "primary-container": "#0d725c", "inverse-on-surface": "#ecf1ff", "tertiary-container": "#ca003b", "surface-tint": "#006b56", "background": "#f9f9ff", "inverse-primary": "#81d7bc", "tertiary-fixed": "#ffdada", "on-secondary-container": "#663500", "on-secondary": "#ffffff", "secondary-fixed-dim": "#ffb77d", "on-primary-fixed": "#002018", "primary": "#005846", "on-surface-variant": "#3e4945", "surface": "#f9f9ff", "surface-dim": "#cfdaf2", "error": "#ba1a1a", "tertiary": "#9d002c", "primary-fixed-dim": "#81d7bc", "on-secondary-fixed": "#2f1500", "on-tertiary-fixed-variant": "#920028", "surface-container-high": "#dee8ff", "on-primary-fixed-variant": "#005140", "inverse-surface": "#263143", "on-tertiary-fixed": "#40000c", "error-container": "#ffdad6", "surface-variant": "#d8e3fb", "on-error-container": "#93000a", "secondary": "#904d00", "surface-bright": "#f9f9ff", "surface-container": "#e7eeff", "outline-variant": "#bec9c3", "secondary-fixed": "#ffdcc3", "surface-container-highest": "#d8e3fb", "on-secondary-fixed-variant": "#6e3900", "on-primary-container": "#9df3d7", "on-tertiary-container": "#ffdada", "secondary-container": "#fe932c", "surface-container-lowest": "#ffffff", "surface-container-low": "#f0f3ff", "outline": "#6e7a75", "on-primary": "#ffffff" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin-mobile": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-2xl": "3rem", "space-xl": "2rem", "gutter": "1.5rem", "space-md": "1rem", "space-lg": "1.5rem", "gutter-mobile": "1rem", "margin": "2rem" }, fontFamily: { "display-lg-mobile": ["Inter"], "headline-sm": ["Inter"], "title-sm": ["Inter"], "bilingual-hint": ["Inter"], "label-lg": ["Inter"], "headline-lg": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "headline-md": ["Inter"], "headline-lg-mobile": ["Inter"], "label-sm": ["Inter"], "display-lg": ["Inter"], "label-md": ["Inter"] }, fontSize: { "display-lg-mobile": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-sm": ["20px", { lineHeight: "28px", letterSpacing: "-0.005em", fontWeight: "600" }], "title-sm": ["16px", { lineHeight: "24px", fontWeight: "600" }], "bilingual-hint": ["12px", { lineHeight: "16px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }], "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.015em", fontWeight: "600" }], "body-md": ["15px", { lineHeight: "24px", fontWeight: "400" }], "body-sm": ["13px", { lineHeight: "20px", fontWeight: "400" }], "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }], "title-md": ["18px", { lineHeight: "26px", fontWeight: "600" }], "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-lg-mobile": ["26px", { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" }], "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" }], "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "500" }] } } } };</script><style>@layer base { html, body { width: 100%; margin: 0; padding: 0; min-height: 100vh; background-color: #f9f9ff; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } } .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24; display: inline-block; vertical-align: middle; } #drawer-toggle:checked ~ #drawer-menu { transform: translateX(0); } #drawer-toggle:checked ~ #drawer-backdrop { opacity: 1; pointer-events: auto; }</style></head><body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><input aria-hidden="true" class="sr-only" id="drawer-toggle" type="checkbox"/><div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out" id="drawer-backdrop" onclick="document.getElementById('drawer-toggle').checked = false;"></div><aside class="fixed inset-y-0 left-0 z-50 w-[84%] max-w-[340px] bg-surface-container-lowest shadow-[0_20px_25px_-5px_rgba(15,23,42,0.12)] -translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between overflow-hidden" id="drawer-menu"><div class="flex flex-col h-full"><div class="bg-primary text-on-primary px-space-md pt-space-lg pb-space-md flex flex-col gap-space-sm"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-sm"><span class="material-symbols-outlined text-[22px]">volunteer_activism</span></div><span class="font-title-md text-title-md tracking-tight text-on-primary">Hiba Portal</span></div><label aria-label="Close Menu" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-primary hover:bg-white/10 active:bg-white/20 cursor-pointer" for="drawer-toggle"><span class="material-symbols-outlined">close</span></label></div><div class="flex items-center justify-between mt-space-xs"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-primary-fixed animate-pulse"></span><span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider font-semibold">Super Admin Session</span></div><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-white/15 text-on-primary">v2.4.1</span></div></div><div class="flex-1 overflow-y-auto px-space-md py-space-md space-y-space-md"><div class="space-y-1"><div class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-xs py-1">Overview</div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="steward-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-lg text-label-lg flex-1">Dashboard</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="analytics" href="#"><span class="material-symbols-outlined text-[20px]">query_stats</span><span class="font-label-lg text-label-lg flex-1">Analytics</span></a></div><div class="space-y-1"><div class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-xs py-1">Moderation &amp; Safety</div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="listings-queue" href="#"><span class="material-symbols-outlined text-[20px]">checklist_rtl</span><span class="font-label-lg text-label-lg flex-1">Listings Queue</span><span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">3</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="abuse-reports" href="#"><span class="material-symbols-outlined text-[20px]">flag</span><span class="font-label-lg text-label-lg flex-1">Abuse Reports</span><span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-container text-on-tertiary font-semibold">4</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="verifications" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="font-label-lg text-label-lg flex-1">Verifications</span></a></div><div class="space-y-1"><div class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-xs py-1">Community &amp; Growth</div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="campaigns" href="#"><span class="material-symbols-outlined text-[20px]">campaign</span><span class="font-label-lg text-label-lg flex-1">Campaigns</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="stories-wall" href="#"><span class="material-symbols-outlined text-[20px]">auto_stories</span><span class="font-label-lg text-label-lg flex-1">Stories Wall</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="users-directory" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-label-lg text-label-lg flex-1">Users</span></a></div><div class="space-y-1"><div class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-xs py-1">Integrations</div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="courier-apis" href="#"><span class="material-symbols-outlined text-[20px]">local_shipping</span><span class="font-label-lg text-label-lg flex-1">Courier APIs</span></a><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="sms-gateways" href="#"><span class="material-symbols-outlined text-[20px]">sms</span><span class="font-label-lg text-label-lg flex-1">SMS / OTP Gateways</span></a></div><div class="space-y-1"><div class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-space-xs py-1">System Settings</div><a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-lg text-label-lg flex-1">General &amp; Branding</span></a></div></div><div class="p-space-md bg-surface-container-low"><div class="rounded-xl bg-surface-container-lowest p-space-sm shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-start gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary shrink-0"><span class="material-symbols-outlined text-[18px]">shield_lock</span></div><div class="flex flex-col min-w-0"><span class="font-label-sm text-label-sm font-semibold text-on-surface truncate">Safe Handover OTP v2</span><span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>Active Protocol · Multi-Factor</span></div></div></div></div></aside><header class="fixed top-0 inset-x-0 z-40 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] pt-safe"><div class="h-16 px-space-md flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-xs"><label aria-label="Open Navigation Menu" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors cursor-pointer" for="drawer-toggle"><span class="material-symbols-outlined text-[26px]">menu</span></label><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-title-sm text-title-sm text-on-surface leading-tight font-bold tracking-tight truncate">Steward Dashboard</span><div class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span><span class="font-label-sm text-[10px] leading-none uppercase font-bold tracking-wider">Live</span></div></div><span class="font-bilingual-hint text-[11px] text-on-surface-variant leading-none">Super Admin Portal</span></div></div><div class="flex items-center gap-space-xs"><a aria-label="Search portal" class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-path="admin-search" href="#"><span class="material-symbols-outlined text-[22px]">search</span></a><div class="relative flex items-center justify-center ml-0.5"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-fixed ring-2 ring-surface"></span></div></div></div></header><main class="flex flex-col relative w-full pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full pb-24">
+<!-- Top Greeting & Filter Pill -->
+<div class="px-space-md pt-space-md pb-space-sm flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Dhaka Operational Hub</span>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm shadow-sm active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[15px] text-primary">calendar_today</span>
+<span>Today · All Wards</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</button>
+</div>
+<div class="mt-1">
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface tracking-tight">Steward dashboard</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ward &amp; civic mutual aid operations · ঢাকা অঞ্চল</p>
+</div>
+</div>
+<!-- Primary Moderation Queue Action Banner -->
+<div class="px-space-md mt-space-xs">
+<a class="group relative flex items-center justify-between p-space-md rounded-xl bg-primary text-on-primary shadow-md overflow-hidden active:scale-[0.99] transition-all" data-path="listings-queue" href="#">
+<div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-primary-container/40 pointer-events-none blur-xl"></div>
+<div class="flex items-center gap-space-sm z-10">
+<div class="w-11 h-11 rounded-lg bg-surface-container-lowest/15 flex items-center justify-center shrink-0 text-on-primary">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-primary font-bold">Open moderation queue</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold shadow-sm">
+              4 pending
+            </span>
+</div>
+<span class="font-body-sm text-body-sm text-primary-fixed-dim">2 safety alerts require steward action</span>
+</div>
+</div>
+<div class="w-9 h-9 rounded-full bg-surface-container-lowest/20 flex items-center justify-center text-on-primary shrink-0 z-10 group-hover:translate-x-0.5 transition-transform">
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</div>
+</a>
+</div>
+<!-- KPI Strip (Horizontal Momentum Scroll) -->
+<div class="mt-space-lg">
+<div class="px-space-md flex items-center justify-between mb-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold tracking-tight">System Pulse</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">Real-time sync</span>
+</div>
+<div class="flex items-center gap-space-sm overflow-x-auto px-space-md py-1 no-scrollbar -mx-0 scroll-smooth snap-x snap-mandatory" style="-webkit-overflow-scrolling: touch; scrollbar-width: none;">
+<!-- KPI 1 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Listings</span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">11</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">Live listings</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Community</span>
+<span class="w-2.5 h-2.5 rounded-full bg-surface-tint"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">14</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">Members</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Handovers</span>
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">0</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">Verified today</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Safety</span>
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-secondary font-bold leading-none">4</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-secondary font-medium mt-0.5">Open reports</span>
+</div>
+</div>
+<!-- KPI 5 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Kindness</span>
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">5</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">Gratitude notes</span>
+</div>
+</div>
+<!-- KPI 6 -->
+<div class="snap-start min-w-[128px] p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col justify-between shrink-0">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Civic Drive</span>
+<span class="w-2.5 h-2.5 rounded-full bg-primary-fixed-dim"></span>
+</div>
+<div class="mt-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-none">1</span>
+<span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">Active campaign</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Needs Attention Section -->
+<div class="px-space-md mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Needs attention</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
+          4 items
+        </span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" data-path="listings-queue" href="#">
+        View all
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<!-- Rows Stack -->
+<div class="flex flex-col gap-2">
+<!-- Row 1: High priority alert -->
+<a class="flex items-center gap-space-sm p-3.5 rounded-xl bg-surface-container-lowest shadow-sm active:bg-surface-container-low transition-colors min-h-[56px]" data-path="abuse-reports" href="#">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">security_update_warning</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Potential commercial resale attempt</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary shrink-0"></span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Listing #842 · Dhanmondi 15 · 12m ago</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">chevron_right</span>
+</a>
+<!-- Row 2: Clock / review pending -->
+<a class="flex items-center gap-space-sm p-3.5 rounded-xl bg-surface-container-lowest shadow-sm active:bg-surface-container-low transition-colors min-h-[56px]" data-path="listings-queue" href="#">
+<div class="w-10 h-10 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Pediatric Nebulizer approval pending</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Listing #845 · Mirpur 10 · 24m ago</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">chevron_right</span>
+</a>
+<!-- Row 3: User dispute -->
+<a class="flex items-center gap-space-sm p-3.5 rounded-xl bg-surface-container-lowest shadow-sm active:bg-surface-container-low transition-colors min-h-[56px]" data-path="abuse-reports" href="#">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">person_alert</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">Unresponsive donor at Safe Hub Table #4</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Dispute #109 · Rabindra Sarobar · 1h ago</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">chevron_right</span>
+</a>
+<!-- Row 4: ID verification -->
+<a class="flex items-center gap-space-sm p-3.5 rounded-xl bg-surface-container-lowest shadow-sm active:bg-surface-container-low transition-colors min-h-[56px]" data-path="verifications" href="#">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold truncate">New Mediator application: Dr. Kamal</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Verification · Uttara Sector 7 · 2h ago</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0">chevron_right</span>
+</a>
+</div>
+</div>
+<!-- Campaign Momentum Card -->
+<div class="px-space-md mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Campaign momentum</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed/80 text-on-primary-fixed-variant font-label-sm text-label-sm font-bold">
+        Active
+      </span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shrink-0">
+<span class="material-symbols-outlined text-[24px]">ac_unit</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h2 class="font-title-sm text-title-sm text-on-surface font-bold leading-tight line-clamp-1">Winter Warmth &amp; Blankets for Mirpur Slum</h2>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">মিরপুর বসতি শীতকালীন সহায়তা কর্মসূচি</span>
+</div>
+</div>
+<!-- Visual Image Anchor -->
+<div class="w-full h-28 rounded-xl overflow-hidden relative">
+<img class="w-full h-full object-cover" data-alt="Warm, compassionate mutual aid volunteers in colorful scarves distributing thick wool blankets and warm thermal packages to community families in a Dhaka neighborhood at sunset, golden warm cinematic lighting, respectful dignified documentary style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2_N-8SgHhxRx_haUgYdTRWuerQFvZ8eZ5rxs0WNP0zPNq8P0cLjFuI9R8tbAXmWLTgnnlreSA7zGBokMmR9YPdVIwjIV98_ObfRtvybflMtRLobawiRjVl7i3I0U_zmiWLzosd6sk9TSdyKQi9KLXqe8PnXAdHTlPjntBF3tF5SQhGMyMcwPSObF0VATZCx6zMrPu1gNyWYD6x8FtmcNIj4mvuNc_Sb4c49mhxfIJ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-2.5">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-sm text-label-sm font-bold">
+            Target: Mirpur Ward 11
+          </span>
+</div>
+</div>
+<!-- Key Stats Row -->
+<div class="flex flex-col gap-1.5 mt-1">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-bold">৳ 38,500 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">raised</span></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">68% reached</span>
+</div>
+<div class="flex items-center justify-between font-body-sm text-body-sm text-on-surface-variant">
+<span>50 blankets pledged</span>
+<span>Goal: 100 blankets</span>
+</div>
+<!-- Progress Bar -->
+<div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden mt-1">
+<div class="h-full rounded-full bg-primary" style="width: 68%;"></div>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="flex items-center justify-between pt-space-xs mt-1">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">schedule</span>
+<span class="font-label-sm text-label-sm font-medium">4 days remaining</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" data-path="campaigns" href="#">
+          Manage campaign
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Recent Handovers Section -->
+<div class="px-space-md mt-space-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-bold">Recent handovers</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Safe Hub OTP Protocol</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" data-path="listings-queue" href="#">
+        History
+        <span class="material-symbols-outlined text-[16px]">history</span>
+</a>
+</div>
+<!-- Handovers List -->
+<div class="flex flex-col gap-2">
+<!-- Handover 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-1.5">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">HSC Science Books Set</span>
+<div class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+<span class="font-medium text-on-surface">Nusrat J.</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+<span class="font-medium text-on-surface">Tanvir A.</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-primary-fixed/80 text-on-primary-fixed font-label-sm text-[11px] font-bold shrink-0">
+            Completed (PIN 724916)
+          </span>
+</div>
+<div class="flex items-center justify-between pt-1 font-bilingual-hint text-bilingual-hint text-outline">
+<span>Safe Table #2 · Dhanmondi</span>
+<span>18m ago</span>
+</div>
+</div>
+<!-- Handover 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-1.5">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Solid Mahogany Study Desk</span>
+<div class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+<span class="font-medium text-on-surface">Ahmed U.</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+<span class="font-medium text-on-surface">Rahima B.</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-[11px] font-bold shrink-0">
+            Scheduled today 4:30 PM
+          </span>
+</div>
+<div class="flex items-center justify-between pt-1 font-bilingual-hint text-bilingual-hint text-outline">
+<span>Curbside Pickup · Banani DOHS</span>
+<span>Courier van assigned</span>
+</div>
+</div>
+<!-- Handover 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-1.5">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Folding Wheelchair</span>
+<div class="flex items-center gap-1 font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+<span class="font-medium text-on-surface">Rafiqul I.</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+<span class="font-medium text-on-surface">Selina K.</span>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-[11px] font-bold shrink-0">
+            Mediator verified
+          </span>
+</div>
+<div class="flex items-center justify-between pt-1 font-bilingual-hint text-bilingual-hint text-outline">
+<span>Uttara Health Hub Table #1</span>
+<span>Verified by Dr. Kamal</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Health Footer Note -->
+<div class="px-space-md mt-space-lg mb-space-md">
+<div class="p-space-md rounded-2xl bg-surface-container-low flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Civic Safety Mesh is optimal</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">All 8 Safe Hub exchange points online with active mediators</span>
+</div>
+</div>
+</div>
+</div></main><nav class="fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-bold"><div class="flex justify-around items-center h-16 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 transition-colors text-primary font-bold" data-path="steward-dashboard" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-[11px]">Dashboard</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="listings-queue" href="#"><span class="material-symbols-outlined text-[22px]">inbox</span><span class="font-label-sm text-[11px]">Queue</span><span class="absolute top-1 right-3.5 w-4 h-4 rounded-full bg-secondary text-on-secondary font-label-sm text-[9px] flex items-center justify-center font-bold">3</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant hover:text-on-surface transition-colors relative" data-path="abuse-reports" href="#"><span class="material-symbols-outlined text-[22px]">security</span><span class="font-label-sm text-[11px]">Safety</span><span class="absolute top-1 right-3.5 w-4 h-4 rounded-full bg-tertiary text-on-tertiary font-label-sm text-[9px] flex items-center justify-center font-bold">4</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="verifications" href="#"><span class="material-symbols-outlined text-[22px]">badge</span><span class="font-label-sm text-[11px]">Verifications</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-w-[64px] h-12 text-on-surface-variant hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-label-sm text-[11px]">Settings</span></a></div></nav></body></html>

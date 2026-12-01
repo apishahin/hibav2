@@ -41,6 +41,14 @@
 
             <a @if($current === 'stories.index') aria-current="page" @endif
                class="{{ $navBase }} {{ $current === 'stories.index' ? $navActive : $navIdle }}"
+               data-path="community-wishlist" href="{{ route('wishlist.index') }}">Community Wishlist</a>
+
+            <a @if($current === 'safety.centre') aria-current="page" @endif
+               class="{{ $navBase }} {{ $current === 'safety.centre' ? $navActive : $navIdle }}"
+               data-path="safety-centre" href="{{ route('safety.centre') }}">Safety</a>
+
+            <a @if($current === 'stories.index') aria-current="page" @endif
+               class="{{ $navBase }} {{ $current === 'stories.index' ? $navActive : $navIdle }}"
                data-path="stories-and-gratitude" href="{{ route('stories.index') }}">Stories &amp; Gratitude</a>
 
             <a @if($current === 'campaigns.index') aria-current="page" @endif

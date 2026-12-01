@@ -71,7 +71,25 @@ Route::middleware('auth')->group(function () {
 */
 Route::get('/give-an-item', [ListingController::class, 'create'])->name('listings.create');
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->middleware('auth')->name('listings.edit');
+Route::post('/listings/{listing}/edit', [ListingController::class, 'update'])->middleware('auth')->name('listings.update');
+Route::post('/listings/{listing}/toggle', [ListingController::class, 'toggle'])->middleware('auth')->name('listings.toggle');
+Route::post('/listings/{listing}/mark-given', [ListingController::class, 'markGiven'])->middleware('auth')->name('listings.mark-given');
 Route::post('/listings/{listing}/thanks', [ListingController::class, 'thank'])->name('listings.thanks');
+
+/*
+|--------------------------------------------------------------------------
+| Account recovery — forgot_reset_password_request_hiba,
+| reset_password_verify_otp_set_password_hiba
+|--------------------------------------------------------------------------
+*/
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password/otp', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendOtp'])->name('password.otp');
+    Route::post('/forgot-password/link', [\App\Http\Controllers\Auth\PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [\App\Http\Controllers\Auth\PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [\App\Http\Controllers\Auth\PasswordResetController::class, 'reset'])->name('password.update');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -83,6 +101,22 @@ Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 Route::get('/impact', [ImpactController::class, 'index'])->name('impact.index');
 Route::get('/safety', [SafetyController::class, 'index'])->name('safety.index');
+
+// Civic Safety & Dignity Hub — safety_centre_safety_hiba
+Route::get('/safety/centre', [SafetyController::class, 'centre'])->name('safety.centre');
+
+// Confidential incident reporting — member_safety_incident_report_flow_hiba.
+// Left open to guests too: a neighbour who is not signed in must still be able
+// to flag a violation without first handing over their identity.
+Route::get('/safety/report', [\App\Http\Controllers\SafetyReportController::class, 'create'])->name('safety.report');
+Route::post('/safety/report', [\App\Http\Controllers\SafetyReportController::class, 'store'])->name('safety.report.store');
+Route::get('/safety/report/{report}/received', [\App\Http\Controllers\SafetyReportController::class, 'received'])->name('safety.report.received');
+
+// Dignity orientation — onboarding_dignity_orientation_flow_welcome_hiba
+Route::get('/welcome', [\App\Http\Controllers\OrientationController::class, 'index'])->name('onboarding.index');
+
+// Community wishlist / dignified demand — community_wishlist_requests_hiba
+Route::get('/community-wishlist', [\App\Http\Controllers\WishlistController::class, 'index'])->name('wishlist.index');
 
 /*
 |--------------------------------------------------------------------------
@@ -150,6 +184,27 @@ Route::middleware('auth')->group(function () {
     // Member profile - the "Account" tab of the mobile bottom nav.
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
 
+    // Civic persona & privacy — user_profile_account_settings_responsive_hiba
+    Route::get('/profile/account', [\App\Http\Controllers\ProfileController::class, 'account'])->name('profile.account');
+    Route::post('/profile/account', [\App\Http\Controllers\ProfileController::class, 'updateAccount'])->name('profile.account.save');
+    Route::post('/profile/account/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword'])->name('profile.account.password');
+
+    // Handover desk: my requests, claims and handovers —
+    // manage_requests_claims_handovers_hiba
+    Route::get('/requests', [\App\Http\Controllers\RequestController::class, 'index'])->name('requests.index');
+    Route::post('/requests/{giftRequest}/withdraw', [\App\Http\Controllers\RequestController::class, 'withdraw'])->name('requests.withdraw');
+    Route::post('/requests/{giftRequest}/approve', [\App\Http\Controllers\RequestController::class, 'approve'])->name('requests.approve');
+    Route::post('/requests/{giftRequest}/decline', [\App\Http\Controllers\RequestController::class, 'decline'])->name('requests.decline');
+
+    // Saved gifts — saved_gifts_bookmarks_saved_hiba
+    Route::get('/saved', [\App\Http\Controllers\SavedGiftController::class, 'index'])->name('saved.index');
+    Route::post('/saved/{listing}', [\App\Http\Controllers\SavedGiftController::class, 'store'])->name('saved.store');
+    Route::delete('/saved/{listing}', [\App\Http\Controllers\SavedGiftController::class, 'destroy'])->name('saved.destroy');
+    Route::post('/saved-alerts', [\App\Http\Controllers\SavedGiftController::class, 'toggleAlerts'])->name('saved.alerts');
+
+    // Orientation ward step (signed-in members only)
+    Route::post('/welcome/ward', [\App\Http\Controllers\OrientationController::class, 'saveWard'])->name('onboarding.ward');
+
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/clear', [\App\Http\Controllers\NotificationController::class, 'clear'])->name('notifications.clear');
     Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
@@ -157,6 +212,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/handovers/{handover}/pin', [\App\Http\Controllers\HandoverController::class, 'pin'])->name('handovers.pin');
     Route::post('/handovers/{handover}/verify', [\App\Http\Controllers\HandoverController::class, 'verify'])->name('handovers.verify');
     Route::get('/handovers/{handover}/complete', [\App\Http\Controllers\HandoverController::class, 'success'])->name('handovers.success');
+
+    // মিডিয়েটর ডেস্ক — mediator_desk_handover_control_hiba
+    Route::get('/mediator-desk', [\App\Http\Controllers\MediatorDeskController::class, 'index'])->name('mediator.desk');
+    Route::post('/mediator-desk/verify', [\App\Http\Controllers\MediatorDeskController::class, 'verify'])->name('mediator.desk.verify');
 
     // Civic Honors & Mediator Kit — civic_certificate_handover_mediator_card_modal
     Route::get('/civic-honors', [\App\Http\Controllers\CivicHonorsController::class, 'show'])->name('honors.show');
@@ -192,3 +251,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'schedule'])->name('handovers.schedule');
     Route::post('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'store'])->name('handovers.store');
 });
+
+

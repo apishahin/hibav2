@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"outline":"#6e7a75","on-error":"#ffffff","on-background":"#111c2d","on-surface-variant":"#3e4945","inverse-on-surface":"#ecf1ff","surface-variant":"#d8e3fb","tertiary-fixed-dim":"#ffb3b6","outline-variant":"#bec9c3","surface-container-highest":"#d8e3fb","surface":"#f9f9ff","on-secondary-container":"#663500","surface-tint":"#006b56","on-primary-fixed-variant":"#005140","on-tertiary-container":"#ffdada","secondary-fixed":"#ffdcc3","inverse-primary":"#81d7bc","error-container":"#ffdad6","primary-fixed":"#9df3d7","surface-container-high":"#dee8ff","secondary-container":"#fe932c","surface-container-low":"#f0f3ff","on-primary-fixed":"#002018","surface-container-lowest":"#ffffff","on-primary-container":"#9df3d7","on-secondary":"#ffffff","primary-container":"#0d725c","error":"#ba1a1a","on-tertiary":"#ffffff","surface-dim":"#cfdaf2","tertiary-fixed":"#ffdada","tertiary-container":"#ca003b","on-secondary-fixed":"#2f1500","surface-bright":"#f9f9ff","on-tertiary-fixed-variant":"#920028","on-surface":"#111c2d","on-primary":"#ffffff","on-error-container":"#93000a","primary":"#005846","background":"#f9f9ff","inverse-surface":"#263143","tertiary":"#9d002c","secondary-fixed-dim":"#ffb77d","primary-fixed-dim":"#81d7bc","surface-container":"#e7eeff","secondary":"#904d00","on-tertiary-fixed":"#40000c","on-secondary-fixed-variant":"#6e3900"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-mobile":"1rem","gutter":"1.5rem","space-2xl":"3rem","margin":"2rem","gutter-mobile":"1rem","space-lg":"1.5rem","space-sm":"0.5rem","space-xs":"0.25rem","space-xl":"2rem","space-md":"1rem"},"fontFamily":{"title-sm":["Inter"],"label-md":["Inter"],"headline-lg":["Inter"],"headline-sm":["Inter"],"display-lg-mobile":["Inter"],"body-lg":["Inter"],"body-sm":["Inter"],"headline-md":["Inter"],"label-sm":["Inter"],"bilingual-hint":["Inter"],"label-lg":["Inter"],"body-md":["Inter"],"display-lg":["Inter"],"title-md":["Inter"],"headline-lg-mobile":["Inter"]},"fontSize":{"title-sm":["16px",{"lineHeight":"24px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"600"}],"display-lg-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"bilingual-hint":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"title-md":["18px",{"lineHeight":"26px","fontWeight":"600"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-title-sm"><span class="material-symbols-outlined">volunteer_activism</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-primary leading-tight">Hiba · হীবা</span><span class="font-bilingual-hint text-bilingual-hint text-outline leading-none">Dignified Giving</span></div></div><nav class="hidden lg:flex items-center gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="dashboard" href="#">Dashboard</a><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="browse-items" href="#">Browse Items</a><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="wishlist" href="#">Wishlist</a><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="campaigns" href="#">Campaigns</a><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="stories-and-dua" href="#">Stories & Dua</a><a class="px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg font-label-lg text-label-lg transition-colors" data-path="impact" href="#">Impact</a></nav><div class="flex items-center gap-4"><a class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-on-primary-fixed-variant transition-colors" data-path="give-an-item" href="#"><span class="material-symbols-outlined text-[18px]">add</span>Offer Gift</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-space-xl"><div class="flex flex-col w-full gap-space-xl">
+<!-- Breadcrumb & Top Command Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-md border-b-0">
+<div class="flex flex-col gap-1 min-w-0">
+<nav class="flex items-center gap-2 text-outline font-label-md text-label-md">
+<a class="hover:text-primary transition-colors" href="#">ড্যাশবোর্ড (Dashboard)</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">আমার উপহারসমূহ (My Gifts)</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-semibold truncate">#HB-8429</span>
+</nav>
+<div class="flex flex-wrap items-center gap-3 mt-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+          উপহার পরিচালনা ও সম্পাদনা
+        </h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span>সক্রিয় · ৪টি অনুরোধ অপেক্ষমাণ (Active · 4 Claims Pending)</span>
+</span>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">
+        Edit listing details, refine pickup coordinates, and review neighbor requests respectfully.
+      </p>
+</div>
+<!-- Live Listing Lifecycle Switcher -->
+<div class="flex items-center gap-2 self-start md:self-auto bg-surface-container-low p-1.5 rounded-xl shadow-sm">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors" id="pauseListingBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+<span>সাময়িক স্থগিত (Pause)</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-secondary font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors" id="markGivenBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">task_alt</span>
+<span>অফলাইনে হস্তান্তরিত (Mark Given)</span>
+</button>
+</div>
+</div>
+<!-- Main Grid Layout (Asymmetric 8/4 Bento Style) -->
+<form class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl" id="editGiftForm" onsubmit="event.preventDefault();">
+<!-- Left Column: Main Form Fields (8 Cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-xl">
+<!-- Section 1: মূল উপহারের তথ্য (Core Details) -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-6">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">inventory_2</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">মূল উপহারের তথ্য</h2>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">Core Item Overview & Specifications</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider px-2.5 py-1 bg-surface-container rounded-md">Section 01</span>
+</div>
+<div class="flex flex-col gap-4">
+<!-- Title Input -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="giftTitle">
+<span>উপহারের শিরোনাম (Gift Title) <span class="text-tertiary">*</span></span>
+<span class="font-label-sm text-label-sm text-outline">সর্বোচ্চ ৬০ অক্ষর</span>
+</label>
+<input class="w-full px-4 py-2.5 rounded-lg bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm placeholder:text-outline/60" id="giftTitle" placeholder="e.g. Children's Wheelchair, Chemistry Books" required="" type="text" value="পোর্টেবল মেশ নেবুলাইজার (Portable Mesh Nebulizer Kit)"/>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">স্পষ্ট নাম দিন যাতে গ্রহীতা সহজেই চিকিৎসা বা প্রাত্যহিক প্রয়োজন বুঝতে পারেন।</p>
+</div>
+<!-- Category Selection -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="giftCategory">
+                ক্যাটাগরি (Category) <span class="text-tertiary">*</span>
+</label>
+<div class="relative">
+<select class="w-full appearance-none px-4 py-2.5 rounded-lg bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm pr-10" id="giftCategory">
+<option selected="" value="healthcare">জরুরি স্বাস্থ্য সহায়তা (Healthcare & Medical)</option>
+<option value="children">শিশু ও মাতৃত্বকালীন যত্ন (Baby & Maternity)</option>
+<option value="education">বই ও শিক্ষাসামগ্রী (Books & Study Aids)</option>
+<option value="appliances">গৃহস্থালি সরঞ্জাম (Home Appliances)</option>
+<option value="clothing">মর্যাদাপূর্ণ পোশাক (Dignified Clothing)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="itemOriginalValue">
+                আনুমানিক সমমূল্য (Reference Value - Hidden)
+              </label>
+<div class="relative">
+<input class="w-full px-4 py-2.5 rounded-lg bg-surface-container text-on-surface-variant font-body-md text-body-md shadow-sm cursor-not-allowed" id="itemOriginalValue" readonly="" type="text" value="৳ ৩,২০০ (Estimated Free Gift)"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline text-[20px]">lock</span>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">হীবা-তে কোনো প্রকার আর্থিক লেনদেন সম্পূর্ণ নিষিদ্ধ।</p>
+</div>
+</div>
+<!-- Condition Visual Selector -->
+<div class="flex flex-col gap-2 pt-2">
+<label class="font-label-lg text-label-lg text-on-surface">
+              আইটেমের বর্তমান অবস্থা (Item Condition State) <span class="text-tertiary">*</span>
+</label>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Condition 1 -->
+<label class="cursor-pointer">
+<input class="peer sr-only" name="itemCondition" type="radio" value="brand_new"/>
+<div class="h-full p-4 rounded-xl bg-surface peer-checked:bg-primary-container peer-checked:text-on-primary-container transition-all flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+<span class="font-label-sm text-label-sm font-bold opacity-80">10/10</span>
+</div>
+<span class="font-title-sm text-title-sm leading-tight">একেবারে নতুন (Brand New)</span>
+<span class="font-bilingual-hint text-bilingual-hint opacity-80">সিলবদ্ধ বা অব্যবহৃত বক্সসহ</span>
+</div>
+</label>
+<!-- Condition 2 (Selected) -->
+<label class="cursor-pointer">
+<input checked="" class="peer sr-only" name="itemCondition" type="radio" value="like_new"/>
+<div class="h-full p-4 rounded-xl bg-surface peer-checked:bg-primary-container peer-checked:text-on-primary-container transition-all flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span class="font-label-sm text-label-sm font-bold opacity-80">9.5/10</span>
+</div>
+<span class="font-title-sm text-title-sm leading-tight">নতুনের মতো (Like New)</span>
+<span class="font-bilingual-hint text-bilingual-hint opacity-80">জীবাণুমুক্ত, ত্রুটিহীন ও পূর্ণাঙ্গ</span>
+</div>
+</label>
+<!-- Condition 3 -->
+<label class="cursor-pointer">
+<input class="peer sr-only" name="itemCondition" type="radio" value="gently_used"/>
+<div class="h-full p-4 rounded-xl bg-surface peer-checked:bg-primary-container peer-checked:text-on-primary-container transition-all flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-[20px]">published_with_changes</span>
+<span class="font-label-sm text-label-sm font-bold opacity-80">8.0/10</span>
+</div>
+<span class="font-title-sm text-title-sm leading-tight">সতর্ক ব্যবহৃত (Gently Used)</span>
+<span class="font-bilingual-hint text-bilingual-hint opacity-80">সম্পূর্ণ কার্যক্ষম, হালকা দাগ</span>
+</div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: ছবি ও প্রমাণাদি ব্যবস্থাপনা (Photo Management) -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-6">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-variant flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">photo_library</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">ছবি ও প্রমাণাদি ব্যবস্থাপনা</h2>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">Visual Verification & Authentic Product Photographs (Max 5)</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider px-2.5 py-1 bg-surface-container rounded-md">Section 02</span>
+</div>
+<!-- Gallery Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<!-- Photo 1: Primary Cover -->
+<div class="relative group rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-sm">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Close up sharp studio product photograph of a modern portable ultrasonic mesh nebulizer medical kit on a soft emerald background, pristine condition, hygienic, warm daylight photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq5aaTxs2XBusC8ai3u-rP6ZccNr-oPtvA9eZIgLS1g1O8KTTIRqu5_xVkCqxTanfK06JBrUI00DOEBg2fz9wt-5w5d0_w08VCf-XvPHzunb_gN35fHrpHc-z7gL9iX-AhBbzCmwKc5eXJqCGrcFjIMOQUyNEVj2iN0J93vNc7qcEP_nsRfhwAF4-EhXrtFbY43u92JFCoyBE4YBa8fAYaACbK5O57lF0mJUbn7SAF"/>
+<div class="absolute top-2 left-2 bg-primary text-on-primary text-label-sm font-label-sm px-2 py-0.5 rounded-full shadow-sm">
+              কভার ছবি (Cover)
+            </div>
+<div class="absolute inset-0 bg-on-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+<button class="w-8 h-8 rounded-full bg-surface-container-lowest text-tertiary flex items-center justify-center hover:bg-surface transition-colors shadow-sm" title="মুছে ফেলুন" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Photo 2: Accessories & Mask -->
+<div class="relative group rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-sm">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Sanitized clean pediatric breathing mask and medicine cup attachments neatly laid out on a linen surface in soft neutral natural light, certified clean medical accessories" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwC5t3tqUab8NqTkGIwW-AlzvkpS8yNc8FsnP8AWjsEQ1QiUBy41F51wrFTlgwWHVPwRW0XaMqKKDeoTJWkvsW0rXTW86-m-nMBBIBHfVNwJjTdmTY2a-UrjpdSAWADeH0Pj6S5o3rsvomIKrJqHN4T32d392Qpm9gvbd1fzlZfYp-itvGun33fqeyV8XFpJdaqEabgDJN7pPRXWar0qppcKf1RqpGh35LQ3b5D2kd"/>
+<div class="absolute inset-0 bg-on-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface text-label-sm font-label-sm hover:bg-surface transition-colors shadow-sm" title="কভার ছবি করুন" type="button">
+                কভার করুন
+              </button>
+<button class="w-8 h-8 rounded-full bg-surface-container-lowest text-tertiary flex items-center justify-center hover:bg-surface transition-colors shadow-sm" title="মুছে ফেলুন" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Photo 3: Power & Operation Test -->
+<div class="relative group rounded-xl overflow-hidden aspect-[4/3] bg-surface-container-high shadow-sm">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="The portable medical nebulizer powered on emitting a delicate clean cool water vapor aerosol mist in ambient room lighting showing full active operation" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcem-ZxcO7j3NI51LuG41sW_guAg5VQTEWgTHGiIkXI-njRKtLuFryJtMcQLCqFyZhH9qhEyMwksVyy5fNkcozk6BPiYmZ3dh87hxmOR1GTkYg-stsPQg3HTRNsbaH6bruDgAd4rMz-_UYRjdMxtCzbyM_I1DU26eaayUe__eJqHdObiL678sx3ANpTJMVci-CzUK0nYqJYTILr1Vmv-hIPoikEWFPkkYWNrvAMfNJ"/>
+<div class="absolute inset-0 bg-on-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface text-label-sm font-label-sm hover:bg-surface transition-colors shadow-sm" title="কভার ছবি করুন" type="button">
+                কভার করুন
+              </button>
+<button class="w-8 h-8 rounded-full bg-surface-container-lowest text-tertiary flex items-center justify-center hover:bg-surface transition-colors shadow-sm" title="মুছে ফেলুন" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Upload Dropzone Slot -->
+<label class="cursor-pointer border-2 border-dashed border-outline/30 hover:border-primary rounded-xl aspect-[4/3] flex flex-col items-center justify-center gap-1.5 p-3 text-center bg-surface hover:bg-surface-container-low transition-colors group">
+<input accept="image/*" class="hidden" multiple="" type="file"/>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">add_a_photo</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-medium leading-none">নতুন ছবি যোগ</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">JPG/PNG < 5MB</span>
+</label>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">
+          * মেডিকেল ডিভাইসের ক্ষেত্রে কার্যক্ষমতা ও জীবাণুমুক্ত অবস্থার আসল ছবি আপলোড করা আবশ্যক।
+        </p>
+</section>
+<!-- Section 3: দাতার আন্তরিক বার্তা ও ব্যবহারের পরামর্শ -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-6">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined">chat_bubble</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">দাতার আন্তরিক বার্তা ও পরামর্শ</h2>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">Personal Encouragement, Usage Tips & Hygiene Guidance</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider px-2.5 py-1 bg-surface-container rounded-md">Section 03</span>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="donorNote">
+<span>গ্রহীতার প্রতি সদয় বার্তা (Message to Recipient)</span>
+<span class="font-label-sm text-label-sm text-outline">উষ্ণ ও মানবিক বার্তা পারস্পরিক শ্রদ্ধা বাড়ায়</span>
+</label>
+<textarea class="w-full p-4 rounded-xl bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm placeholder:text-outline/60 leading-relaxed" id="donorNote" placeholder="আপনার উপহারটি কীভাবে অন্য প্রতিবেশীর উপকারে আসতে পারে তা সংক্ষেপে লিখুন..." rows="4">আমাদের ছোট বাচ্চার ঋতু পরিবর্তনকালীন শ্বাসকষ্ট সম্পূর্ণ নিরাময়ের পর এই নেবুলাইজারটি পরম যত্নে সংরক্ষণ করা হয়েছে। ডিভাইসটি মেডিকেল স্পিরিট দিয়ে সম্পূর্ণ জীবাণুমুক্ত করা। যেকোনো সাধারণ ইউএসবি কেবল বা এএ ব্যাটারিতে নিশ্চিন্তে চলবে। যার জরুরি প্রয়োজন, তিনি কোনো দ্বিধা ছাড়াই অনুরোধ পাঠাতে পারেন। দোয়া রাখবেন।</textarea>
+<div class="flex items-center gap-2 mt-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">volunteer_activism</span>
+<span class="font-label-sm text-label-sm">মর্যাদাপূর্ণ নাগরিক বিনিময় কোনো দান নয়, এটি ভালোবাসার পারস্পরিক সান্নিধ্য।</span>
+</div>
+</div>
+</section>
+<!-- Section 4: নিরাপদ হস্তান্তর ও সেফ হাব পছন্দ (Handover Preference & Safe Hub) -->
+<section class="bg-surface-container-lowest rounded-2xl p-6 lg:p-8 shadow-sm flex flex-col gap-6">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">verified_user</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">নিরাপদ হস্তান্তর ও সেফ হাব পছন্দ</h2>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">Neighborhood Civic Safe Point, Pickup Schedule & Privacy Guard</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider px-2.5 py-1 bg-surface-container rounded-md">Section 04</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Safe Hub Selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="safeHubSelect">
+              নির্ধারিত সেফ এক্সচেঞ্জ হাব (Verified Safe Hub) <span class="text-tertiary">*</span>
+</label>
+<div class="relative">
+<select class="w-full appearance-none px-4 py-2.5 rounded-lg bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm pr-10" id="safeHubSelect">
+<option selected="" value="hub_dhanmondi_lake">ধানমন্ডি ১৫ নং ওয়ার্ড · রবীন্দ্র সরোবর প্যাভিলিয়ন টেবিল #৪</option>
+<option value="hub_lalmatia_library">লালমাটিয়া বি-ব্লক কমিউনিটি পাঠাগার হাব</option>
+<option value="hub_kalabagan_club">কলাবাগান ক্রীড়া চক্র সংলগ্ন হেল্প ডেস্ক</option>
+<option value="hub_custom_doorstep">বাসার নিচতলা সিকিউরিটি ডেস্ক (Direct Doorstep Concierge)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline pointer-events-none text-[20px]">location_on</span>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">সিসিটিভি ও ভলান্টিয়ার সুরক্ষিত এলাকা অগ্রাধিকার পায়।</p>
+</div>
+<!-- Pickup Time Slot -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-lg text-label-lg text-on-surface" for="timeSlot">
+              সুবিধাজনক সময় স্লট (Preferred Handover Times)
+            </label>
+<div class="relative">
+<input class="w-full px-4 py-2.5 rounded-lg bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:bg-surface-container-lowest shadow-sm" id="timeSlot" type="text" value="বিকেল ৪:৩০ - সন্ধ্যা ৬:৩০ (দিনের আলোতে / Daylight)"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-outline pointer-events-none text-[20px]">schedule</span>
+</div>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">উভয়ের নিরাপত্তার সুবিধার্থে দিনের আলো সুপারিশ করা হয়।</p>
+</div>
+</div>
+<!-- Safe Point Interactive Mini-Map Representation -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-medium">হাব ভৌগোলিক অবস্থান (Geo-Safe Anchor)</span>
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span> ভেরিফাইড হাব
+            </span>
+</div>
+<div class="w-full h-44 rounded-xl bg-cover bg-center relative overflow-hidden shadow-sm flex items-end p-4" data-location="Rabindra Sarobar Dhanmondi Dhaka" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCFrnObS6uUKRT0NQFgEiUbxrHZI9Jmb3Q8NJWYzGB7oyB1RZXM2fnfCNfQBpHYmIX-QQOhwGbYSM42qxIccsXDY_wIGcEMxgy_GDvBJNa5cPV_-qrgFeMFXlAY4uSkxYgzI2H5lH0_rwnVW5CVhLvDf_9gIioisnx8v8FJbuOvcma5Biu1nINl-JDykZgZioyBK8TCFycO1d2SYKXGgKtiIgt7ldUnv7e98clr41Cl');">
+<div class="bg-surface/90 backdrop-blur-md px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">local_activity</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ধানমন্ডি রবীন্দ্র সরোবর হাব</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">প্যাভিলিয়ন ডেস্ক ৪ · ওয়ার্ড ১৫</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 6-Digit OTP Handover Feature Highlight -->
+<div class="bg-surface-container-low rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined">pin</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">সিকিউর ওটিপি প্রটেকশন (Confidential 6-Digit OTP)</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">আপনার ফোন নম্বর সম্পূর্ণ অপ্রকাশিত থাকবে। হস্তান্তর সম্পন্ন হবে ডিজিটাল ওয়ান-টাইম পিনে।</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 font-mono font-bold text-title-md text-primary bg-surface-container-lowest px-4 py-2 rounded-lg shadow-sm">
+<span>•</span><span>•</span><span>•</span><span>-</span><span>•</span><span>•</span><span>•</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Stats, Dignity Reminder, Action Bar & Danger Zone (4 Cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-xl">
+<!-- Primary Save Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex flex-col gap-4 sticky top-20">
+<div class="flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">পরিবর্তন অনুমোদন</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">Save & Propagate Updates (PUT/PATCH)</span>
+</div>
+<div class="flex flex-col gap-2.5 pt-2">
+<button class="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-on-primary-fixed-variant transition-all shadow-md active:scale-[0.99]" id="saveChangesBtn" type="submit">
+<span class="material-symbols-outlined text-[20px]">save</span>
+<span>আপডেট সংরক্ষণ করুন (Save Changes)</span>
+</button>
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">draft</span>
+<span>খসড়া হিসেবে রাখুন (Save Draft)</span>
+</button>
+<a class="w-full flex items-center justify-center py-2 text-center text-outline hover:text-on-surface font-label-md text-label-md transition-colors" href="#">
+            বাতিল করুন (Discard Changes)
+          </a>
+</div>
+<div class="pt-2 border-t-0 flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>সর্বশেষ আপডেট: আজ দুপুর ২:১৪</span>
+<span class="flex items-center gap-1 text-primary"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span> সিঙ্কড</span>
+</div>
+</div>
+<!-- Item Stats & Engagement Bento -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">monitoring</span>
+<h3 class="font-title-sm text-title-sm text-on-surface">আগ্রহ ও পারফরম্যান্স</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Live Insight</span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-xl bg-surface-container-low flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">৩১০</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">মোট দেখা হয়েছে (Views)</span>
+</div>
+<div class="p-3.5 rounded-xl bg-secondary-fixed flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-on-secondary-fixed font-bold">৪টি</span>
+<span class="font-label-sm text-label-sm text-on-secondary-fixed-variant">আবেদন জমা (Claims)</span>
+</div>
+</div>
+<!-- Inline Engagement Mini Bar Sparkline -->
+<div class="flex flex-col gap-2 pt-1">
+<div class="flex justify-between items-center text-label-sm font-label-sm text-outline">
+<span>সাপ্তাহিক ট্র্যাকিং</span>
+<span class="text-primary font-medium">৮৮% ইতিবাচক অনুনাদ</span>
+</div>
+<div class="h-2 w-full bg-surface-container rounded-full overflow-hidden flex">
+<div class="bg-primary h-full w-[72%] rounded-full"></div>
+<div class="bg-secondary h-full w-[16%] ml-1 rounded-full"></div>
+</div>
+<div class="flex items-center gap-1.5 font-bilingual-hint text-bilingual-hint text-outline mt-1">
+<span class="material-symbols-outlined text-[14px]">timer</span>
+<span>গড় রেসপন্স সময়: ১২ মিনিট</span>
+</div>
+</div>
+<!-- Neighbor Applications Preview Link -->
+<div class="pt-2">
+<a class="w-full flex items-center justify-between p-3 rounded-xl bg-surface hover:bg-surface-container-high transition-colors text-on-surface" href="#">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">diversity_1</span>
+<div class="flex flex-col text-left">
+<span class="font-label-md text-label-md font-semibold">আবেদনকারী তালিকা দেখুন</span>
+<span class="font-bilingual-hint text-bilingual-hint text-outline">৪ জন প্রতিবেশীর বার্তা পর্যালোচনা</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Dignity First Reminder -->
+<div class="bg-primary-container text-on-primary-container rounded-2xl p-6 shadow-sm flex flex-col gap-3 relative overflow-hidden">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+<h3 class="font-title-sm text-title-sm font-bold">ডিগনিটি পলিসি (Dignity First)</h3>
+</div>
+<p class="font-body-sm text-body-sm leading-relaxed text-on-primary-container/90">
+          হীবা-তে কোনো অবস্থাতেই উপহারের বিনিময়ে অর্থ, উপঢৌকন বা গ্রহীতার কোনো ব্যক্তিগত তথ্যের অপব্যবহার সমর্থন করা হয় না। হস্তান্তরের সময় সর্বদা পারস্পরিক শ্রদ্ধা ও সম্মান বজায় রাখুন।
+        </p>
+<span class="font-bilingual-hint text-bilingual-hint text-on-primary-container/70">
+          Peer-to-peer solidarity with zero shame and complete dignity.
+        </span>
+</div>
+<!-- Danger Zone: Permanent Deletion -->
+<div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+<h3 class="font-title-sm text-title-sm font-semibold">বিপদজনক অঞ্চল (Danger Zone)</h3>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+          লিস্টিংটি মুছে ফেললে ৪টি অপেক্ষমাণ অনুরোধের আবেদনকারীদের কাছে স্বয়ংক্রিয় বাতিলের সম্মানজনক বার্তা চলে যাবে। এটি আর পুনরুদ্ধার করা যাবে না।
+        </p>
+<div class="flex items-center gap-2.5 pt-1">
+<input class="w-4 h-4 rounded text-tertiary focus:ring-0 accent-tertiary cursor-pointer" id="confirmDelete" type="checkbox"/>
+<label class="font-label-sm text-label-sm text-on-surface cursor-pointer select-none" for="confirmDelete">
+            আমি আবেদন বাতিল ও তথ্য অপসারণে সম্মত
+          </label>
+</div>
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-lg text-label-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-tertiary hover:text-on-tertiary" disabled="" id="deleteListingBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>লিস্টিং মুছে ফেলুন (Delete Listing)</span>
+</button>
+</div>
+</div>
+</form>
+<!-- Interactive Feedback Toast Container (DOM ready) -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none" id="saveToast">
+<div class="bg-inverse-surface text-inverse-on-surface px-5 py-3 rounded-xl shadow-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed text-[22px]">check_circle</span>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-semibold">সফলভাবে সংরক্ষিত (Saved Successfully)</span>
+<span class="font-bilingual-hint text-bilingual-hint opacity-80">লিস্টিং #HB-8429 আপডেট সম্পন্ন হয়েছে।</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Micro-interactions for form management & dignity UX
+  document.addEventListener('DOMContentLoaded', () => {
+    const confirmDelete = document.getElementById('confirmDelete');
+    const deleteBtn = document.getElementById('deleteListingBtn');
+    const saveBtn = document.getElementById('saveChangesBtn');
+    const saveToast = document.getElementById('saveToast');
+    const pauseBtn = document.getElementById('pauseListingBtn');
+
+    // Danger zone unlock toggle
+    if (confirmDelete && deleteBtn) {
+      confirmDelete.addEventListener('change', (e) => {
+        deleteBtn.disabled = !e.target.checked;
+      });
+
+      deleteBtn.addEventListener('click', () => {
+        if (!deleteBtn.disabled) {
+          if (confirm('আপনি কি নিশ্চিতভাবে এই উপহারের লিস্টিংটি মুছে ফেলতে চান?')) {
+            alert('লিস্টিং #HB-8429 সফলভাবে মুছে ফেলা হয়েছে।');
+            window.location.href = '#';
+          }
+        }
+      });
+    }
+
+    // Save Changes Toast Trigger Simulation
+    if (saveBtn && saveToast) {
+      saveBtn.addEventListener('click', () => {
+        saveToast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+        saveToast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          saveToast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+          saveToast.classList.remove('translate-y-0', 'opacity-100');
+        }, 3200);
+      });
+    }
+
+    // Pause toggle
+    if (pauseBtn) {
+      let isPaused = false;
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        if (isPaused) {
+          pauseBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">play_circle</span><span>পুনরায় সক্রিয় (Resume)</span>';
+          pauseBtn.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        } else {
+          pauseBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">pause_circle</span><span>সাময়িক স্থগিত (Pause)</span>';
+          pauseBtn.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+        }
+      });
+    }
+  });
+</script></div></main><footer class="w-full bg-surface-container-low py-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-6"><div class="flex flex-col gap-1 text-center md:text-left"><div class="flex items-center justify-center md:justify-start gap-2 text-primary font-title-sm text-title-sm"><span class="material-symbols-outlined text-[20px]">favorite</span><span>Hiba Community Mutual Aid</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">Promoting peer-to-peer solidarity, zero-waste giving, and community dignity across neighborhoods.</p><span class="font-bilingual-hint text-bilingual-hint text-outline">পারস্পরিক সহযোগিতা ও মর্যাদাপূর্ণ নাগরিক সেবা</span></div><div class="flex items-center gap-6 font-label-md text-label-md text-on-surface-variant"><a class="hover:text-primary transition-colors" href="#">Civic Charter</a><a class="hover:text-primary transition-colors" href="#">Safety & OTP Handover</a><a class="hover:text-primary transition-colors" href="#">Mediator Support</a><a class="hover:text-primary transition-colors" href="#">Neighborhood Hubs</a></div></div></footer></body></html>

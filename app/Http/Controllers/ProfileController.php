@@ -6,7 +6,10 @@ use App\Models\GratitudeNote;
 use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\User;
+use App\Models\Ward;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -66,6 +69,93 @@ class ProfileController extends Controller
             'ward' => $user->ward,
             'tab' => $request->query('tab', 'gifts'),
         ]);
+    }
+
+    /**
+     * "ব্যক্তিগত তথ্য ও ছদ্মনাম (Civic Persona & Privacy)" —
+     * user_profile_account_settings_responsive_hiba.
+     *
+     * One page, three blocks: the civic persona (display name, ward + safe hub,
+     * privacy-safe phone), the reciprocal ledger (gifts given / received /
+     * wished) and the security block (password change).
+     */
+    public function account(Request $request): View
+    {
+        $user = $request->user();
+
+        $given = Listing::where('user_id', $user->id)->count();
+        $received = Handover::where('recipient_id', $user->id)->where('status', 'verified')->count();
+        $wished = \App\Models\Request::where('requester_id', $user->id)->count();
+
+        return view('pages.profile.account', [
+            'member' => $user,
+            'wards' => Ward::with('safeHubs')->orderBy('name_en')->get(),
+            'personaOptions' => $this->personaOptions($user),
+            'ward' => $user->ward,
+            'ledger' => [
+                'given' => max($given, (int) $user->gifts_given_count),
+                'received' => $received,
+                'wished' => $wished,
+                'karma' => (int) $user->karma_points,
+                'tier' => $user->civic_tier ?: 'Level 1 Neighbour',
+            ],
+            'tab' => $request->query('tab', 'persona'),
+        ]);
+    }
+
+    /** Save the persona / ward / phone block. */
+    public function updateAccount(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'area' => ['nullable', 'string', 'max:60'],
+            'ward_id' => ['nullable', 'exists:wards,id'],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        $user->update($validated);
+
+        return redirect()
+            ->route('profile.account')
+            ->with('status', 'আপনার নাগরিক পরিচয় ও ওয়ার্ড হালনাগাদ করা হয়েছে।');
+    }
+
+    /** The password & security block. */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'min:8', Rule::notIn(['password', '12345678'])],
+        ]);
+
+        $request->user()->update(['password' => $validated['password']]);
+
+        return redirect()
+            ->route('profile.account', ['tab' => 'security'])
+            ->with('status', 'পাসওয়ার্ড পরিবর্তন সম্পন্ন হয়েছে।');
+    }
+
+    /**
+     * The four dignified display personas the design offers. Saved
+     * descriptors already stored on the member are always offered too, so a
+     * custom persona is never silently dropped.
+     */
+    private function personaOptions(User $user): array
+    {
+        $presets = [
+            'ধানমন্ডি বৃক্ষ (Dhanmondi Brikkho)',
+            'সবুজ ছায়া (Sobuj Chhaya)',
+            'নগর বন্ধু (Nogor Bondhu)',
+            'আলো ছড়াই (Alo Chhorai)',
+        ];
+
+        if ($user->trust_label && ! in_array($user->trust_label, $presets, true)) {
+            $presets[] = $user->trust_label;
+        }
+
+        return $presets;
     }
 
     /**

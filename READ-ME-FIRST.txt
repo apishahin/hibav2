@@ -1,62 +1,39 @@
-READ ME FIRST — design #43 "Mediated Chat & Pass" (the phone version of the accepted handover)
-==============================================================================================
+Hiba — catch-up patch (third zip)
+=================================
 
-WHAT THIS PATCH ADDS
-  The mobile screen from the attached code-3.html export: one phone screen, two views
-  behind a segmented tab —
-      * Live chat      (mediated thread: donor bubble, mediator notice, your bubble)
-      * Handover pass  (OTP card, hub card with CCTV note, pledge, Reschedule / Mediator desk)
-  inside a pinned messenger shell: app bar ("Mediated Chat & Pass" + Mediated badge),
-  item/hub card with a "Pass code" jump, the two tabs, quick-reply chips, composer.
+WHY THIS ZIP EXISTS
+--------------------
+hiba-steward-mobile.zip (design #44) and hiba-design-batch-2.zip both carried a
+whole TRACEABILITY.md. Applied in that order, the older file would overwrite the
+newer one — the design #44 row would come back as the "44 folders / 36 pages"
+version and you would silently lose the 72-folder map.
 
-  ROUTES ARE UNCHANGED. The shell takes over BELOW 1024px on the existing route:
-      GET  /handovers/{handover}/exchange             -> chat view
-      GET  /handovers/{handover}/exchange?tab=pass    -> pass view
-      POST /handovers/{handover}/exchange             -> composer (comes back on the tab you were on)
-  From 1024px up NOTHING changes: the desktop #42 screen still renders exactly as before.
+This zip puts the project straight onto the newest state, so you do not have to
+apply the two older zips at all:
 
-DOES IT NEED `php artisan migrate`?  **NO.**
-  No new tables or columns. (The earlier #42 patch still needs its single migration.)
+  • TRACEABILITY.md  — the newest version (72 design folders, sections A-F)
+  • README.md        — newest, now including the apply / rollback / push recipe
+  • design-archive/  — the design #44 record (steward phone layout) plus
+                       DESIGN-ARCHIVE-INDEX.md refreshed to all 87 folders
+  • hiba-apply-latest.cmd — one click: pull main from GitHub, migrate, build,
+                       clear caches, restore your local edits
+
+IS A DATABASE MIGRATION REQUIRED?  YES — the second batch adds two migrations.
+  The script runs `php artisan migrate --force` for you.
+  (If your database already has both, migrate simply reports "Nothing to migrate".)
 
 APPLY (Windows, from F:\xampp\htdocs\hibav2)
-  1. Copy this patch's files over the project — the folder paths already match.
-  2. npm run build        <- REQUIRED. Two arbitrary breakpoint variants
-                             (max-[359px]:, min-[360px]:, max-[400px]:) only exist
-                             in the compiled CSS after a Tailwind build.
-  3. php artisan view:clear
-  4. Open http://localhost/hibav2/public/handovers/1/exchange with the window under
-     1024px (or in devtools device mode) as member@hiba.org / password.
-     Donor nusrat@hiba.org sees PIN 724–910 on the pass tab; the recipient sees •••–•••.
+--------------------------------------------
+1) Expand-Archive -Path %USERPROFILE%\Downloads\hiba-catch-up.zip -DestinationPath . -Force
+2) powershell -ExecutionPolicy Bypass -File .\commit.ps1
+3) powershell -ExecutionPolicy Bypass -File .\push-now.ps1
 
-ROLLBACK — one command
-  git reset --hard before-mediated-base        (if the patch is already a commit: before-mediated)
-  php artisan view:clear && npm run build
+Or just double-click hiba-apply-latest.cmd — it pulls main, runs the migrations,
+builds the assets and clears the caches in one go, then prints the last five commits.
 
-FILES IN THIS PATCH
-  resources/views/pages/handovers/_mediated_chat_pass.blade.php   NEW — the phone shell
-  resources/views/pages/handovers/exchange.blade.php              desktop wrapped in hidden lg:block + tab JS + masked QR
-  resources/views/layouts/app.blade.php                            @section('app-shell') -> no site footer / bottom bar
-  app/Http/Controllers/ExchangeController.php                      tab, roleLabel, isMediator, mediator may post, own-handover fallback
-  TRACEABILITY.md                                                  design #43 row (43 folders / 35 pages / 7 variants)
-  design-archive/mediated_chat_pass_mobile_hiba/…                  the design folder (code.html, screens, DESIGN.md)
-  design-archive/DESIGN-ARCHIVE-INDEX.md                           archive index (43 folders)
+ROLLBACK
+--------
+git reset --hard HEAD~1                # undo the catch-up commit only
+git reset --hard backup-before-patch   # undo the whole patch (if you tagged it)
 
-BEHAVIOUR NOTES
-  • The composer dock is pinned to the bottom of the viewport and only the active view
-    scrolls, so the thread can never hide behind the input bar.
-  • This route opts out of the site footer and the standard mobile bottom nav — a
-    messenger cannot carry two bottom bars. Desktop keeps the footer.
-  • Quick chips FILL the composer (the design's insertQuickReply), voice/photo buttons
-    show the design's toasts, Send posts for real and returns to the same tab.
-  • The recipient's QR sheet is masked too (the sheet was printing the donor's code to
-    the recipient); the donor's sheet still shows 724–910 / #WSH-0002-VERIFIED.
-  • Opening someone else's /handovers/{id}/exchange now falls back to your own nearest
-    handover instead of a 403 page. Someone with no handover at all still gets 403.
-
-VERIFIED BEFORE PACKAGING (sandbox, port 8130)
-  • 320 / 360 / 390 / 768 / 1024 / 1440: no horizontal overflow; dock bottom == viewport bottom
-  • tab switch both ways · quick chip -> composer · send posts (thread grows) · tab kept
-    after a pass-tab send · QR sheet opens · no JS errors
-  • donor pass shows 724–910, recipient shows •••–••• (pass card AND QR sheet)
-  • 1440: phone shell display:none, two-column grid display:grid, footer present
-  • member audit at 320/390/768 including /handovers/1/exchange: 0 overflowing; smoke.sh clean
+FILES: TRACEABILITY.md, README.md, design-archive/*, hiba-apply-latest.cmd

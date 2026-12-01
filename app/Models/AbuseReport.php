@@ -43,6 +43,16 @@ class AbuseReport extends Model
         ][$this->reason] ?? ucfirst(str_replace('_', ' ', $this->reason));
     }
 
+    /** Plain-language severity line used on the member's report receipt. */
+    public function severityLabel(): string
+    {
+        return match ($this->severity) {
+            'high', 'critical' => 'High severity',
+            'medium' => 'Medium severity',
+            default => 'Low severity',
+        };
+    }
+
     /** Chip styling pulled from the existing badge tones used across the app. */
     public function severityTone(): string
     {

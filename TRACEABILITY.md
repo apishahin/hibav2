@@ -1,6 +1,6 @@
 # Hiba · Design → Route traceability
 
-Every screen from the 43-folder design export, mapped to the page that renders it.
+Every screen from the 72-folder design archive, mapped to the page that renders it.
 Generated against the live route table, so a route listed here is a route that exists.
 
 Legend: **✅ built** · **↔ merged** (design's own modal/tab state, built inside its parent screen) · **◐ variant** (a second state of a screen already built)
@@ -80,8 +80,51 @@ Legend: **✅ built** · **↔ merged** (design's own modal/tab state, built ins
 | System (branding, languages, settings) | ✔ `/admin/branding-and-appearance`, `/admin/languages`, `/admin/general-settings` |
 | `branding_optional_color_palettes_super_admin_1` | ✔ `/admin/branding-and-appearance` preset 1 |
 | `branding_optional_color_palettes_super_admin_2` | ✔ same page, preset 2 |
+| `steward_dashboard_mobile_steward_portal` | `GET /admin` (below lg) | ✅ steward phone shell: drawer, hub strip, bottom bar, mobile dashboard |
 
 Admin collapses into a drawer below 1024px (your decision); desktop stays as designed.
+
+## E. Second design batch — saved gifts, requests, safety, account, errors
+
+| Design folder | Route | Status |
+|---|---|---|
+| `saved_gifts_bookmarks_saved_hiba` | `GET /saved` | ✅ Saved gifts (private list, alert switch) |
+| `manage_requests_claims_handovers_hiba` | `GET /requests` | ✅ Handover desk (outgoing + incoming claims) |
+| `safety_centre_safety_hiba` | `GET /safety/centre` | ✅ Civic Safety & Dignity Hub |
+| `member_safety_incident_report_flow_hiba` | `GET/POST /safety/report` · `GET /safety/report/{id}/received` | ✅ Confidential report + receipt |
+| `onboarding_dignity_orientation_flow_welcome_hiba` | `GET /welcome?step=1..3` · `POST /welcome/ward` | ✅ Three-step dignity orientation |
+| `user_profile_account_settings_responsive_hiba` | `GET/POST /profile/account` · `POST …/password` | ✅ Civic persona & privacy |
+| `community_wishlist_requests_hiba` | `GET /community-wishlist` | ✅ Community wishlist |
+| `error_404_hiba` | any missing URL | ✅ 404 |
+| `error_403_hiba` | any authorization failure | ✅ 403 |
+| `error_500_hiba` | exceptions (incl. 419) | ✅ 500 / 419 |
+| `forgot_reset_password_request_hiba` | `GET /forgot-password` · `POST /forgot-password/otp` · `…/link` | ✅ Recover account |
+| `reset_password_verify_otp_set_password_hiba` | `GET /reset-password/{token}` · `POST /reset-password` | ✅ OTP + new password |
+| `edit_manage_gift_listing_listings_id_edit_hiba` | `GET/POST /listings/{id}/edit` · `POST …/toggle` · `…/mark-given` | ✅ Manage & edit a gift |
+| `mediator_desk_handover_control_hiba` | `GET /mediator-desk` · `POST /mediator-desk/verify` | ✅ Mediator desk (mediator/admin only) |
+| `listing_detail_with_wired_request_modal_report_hiba` | `GET /listings/{id}` | ◐ detail page: request modal now posts, report link wired |
+| `post_a_dignified_wish_modal_requests_create_hiba` | `GET /community-wishlist` | ◐ wish composer entry point (CTA + empty state) |
+| `wish_post_confirmation_live_tracking_hiba` | `GET /requests` | ◐ confirmation/tracking state of a posted wish |
+| `donor_wish_match_notification_acceptance_hiba` | `GET /notifications` | ◐ match alert shown in the member's alerts |
+| `live_coordination_chat_handover_schedule_confirmation_hiba` | `GET /handovers/{id}/exchange` | ◐ schedule-confirmation state of the exchange screen |
+| `live_coordination_chat_handover_pass_mobile_pwa` | `GET /handovers/{id}/exchange?tab=pass` | ◐ phone pass view |
+| `search_advanced_filter_catalog_hiba` | `GET /catalog` | ✅ (replaces the stale `search_and_advanced_filter_catalog_hiba` duplicate) |
+
+## F. Steward phone layouts (admin shell, below lg)
+
+| Design folder | Route | Status |
+|---|---|---|
+| `steward_dashboard_phone_layout_admin` | `GET /admin` | ✅ phone dashboard |
+| `steward_listings_queue_phone_layout_admin_listings_queue` | `GET /admin/listings-queue` | ◐ queue list on the phone shell (chips + approve/unlist) |
+| `steward_abuse_reports_resolve_sheet_phone_layout_admin_abuse_reports` | `GET /admin/abuse-reports` | ◐ report cards on the phone shell (resolve action) |
+| `steward_users_roles_with_sheet_phone_layout_admin_users` | `GET /admin/users` | ◐ member cards + role sheet on the phone shell |
+| `steward_general_settings_phone_layout_admin_general_settings` | `GET /admin/general-settings` | ◐ settings sections on the phone shell |
+| `steward_languages_localization_phone_layout_admin_languages` | `GET /admin/languages` | ◐ locale cards on the phone shell |
+| `steward_courier_apis_with_rotate_key_sheet_phone_layout_admin_courier_apis` | `GET /admin/courier-apis` | ◐ courier keys on the phone shell |
+| `steward_branding_appearance_phone_layout_admin_branding_and_appearance` | `GET /admin/branding-and-appearance` | ◐ palette presets on the phone shell |
+
+The 8 phone layouts reuse the drawer shell, hub strip and bottom bar delivered with
+`steward_dashboard_mobile_steward_portal`; each screen's desktop layout is unchanged.
 
 ---
 
@@ -89,11 +132,14 @@ Admin collapses into a drawer below 1024px (your decision); desktop stays as des
 
 | | Count |
 |---|---|
-| Design folders in the export | 43 |
-| Rendered as their own page | **35** |
-| Second state of an already-built page (◐/↔) | 7 |
-| `dignified_mutual_aid` (design system, not a screen) | 1 |
-| `untitled_prototype` (exporter artefact, no screen) | 1 |
+| Design folders in the archive | **72** |
+| — original export | 41 |
+| — second export batch (new screens) | 28 |
+| — aliases kept for their DESIGN.md / screenshots | 3 |
+| Rendered as their own page / route | **50** |
+| Second state of an already-built page (◐/↔) | 15 |
+| Phone-layout variants of admin screens | 8 |
+| Design-system / exporter artefacts (`dignified_mutual_aid`, `untitled_prototype`) | 2 |
 | **Unbuilt** | **0** |
 
 Nothing from the export is left unbuilt. Where a design folder was a modal or a second
@@ -105,4 +151,9 @@ tab of an existing screen, it was built *inside* that screen — not duplicated 
 
 `POST /listings/{listing}/request`, `POST /listings/{listing}/thanks`, `POST /notifications/*`,
 `POST /messages/{conversation}`, `POST /civic-honors/claim`, `POST /handovers/{id}/stage/{n}/advance`,
-`GET /handovers/{id}/protocol`, `POST /logout`, `GET /up` — these carry the forms behind the screens.
+`GET /handovers/{id}/protocol`, `POST /logout`, `GET /up`,
+`POST /saved/{listing}` · `DELETE /saved/{listing}` · `POST /saved-alerts`,
+`POST /requests/{id}/withdraw|approve|decline`, `POST /safety/report`,
+`GET /forgot-password` · `POST /forgot-password/otp|link` · `GET|POST /reset-password`,
+`POST /listings/{id}/toggle|mark-given`, `POST /mediator-desk/verify` — these carry the
+forms behind the screens.

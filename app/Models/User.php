@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasMany(Request::class, 'requester_id');
     }
 
+    public function savedGifts(): HasMany
+    {
+        return $this->hasMany(SavedGift::class);
+    }
+
     public function receivedGratitude(): HasMany
     {
         return $this->hasMany(GratitudeNote::class, 'recipient_id');

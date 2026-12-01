@@ -1,0 +1,234 @@
+{{--
+    উপহার পরিচালনা ও সম্পাদনা — edit_manage_gift_listing_listings_id_edit_hiba.
+
+    Header (listing id + live claim count + pause / mark-given actions) →
+    Section 01 core item overview → Section 02 pickup coordinates + visibility →
+    the neighbour claims panel. All fields post to the same controller action;
+    the claim actions reuse the handover desk endpoints (approve / decline).
+--}}
+@extends('layouts.app')
+
+@section('title', 'উপহার পরিচালনা ও সম্পাদনা · ' . $listing->title . ' · Hiba')
+
+@section('content')
+@php
+    $block = 'rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg flex flex-col gap-space-sm';
+    $label = 'font-label-md text-label-md text-on-surface font-semibold';
+    $field = 'w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface text-body-md focus:outline-none focus:ring-2 focus:ring-primary/25 placeholder:text-outline';
+    $hint = 'font-bilingual-hint text-[11px] text-on-surface-variant';
+    $pending = $claims->where('status', 'pending')->count();
+    $paused = $listing->claim_status === 'paused';
+@endphp
+
+<div class="flex flex-col w-full">
+    <div class="max-w-[1080px] w-full mx-auto px-gutter-mobile lg:px-margin py-space-xl flex flex-col gap-space-md">
+
+        {{-- Breadcrumb --}}
+        <nav class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md flex-wrap min-w-0">
+            <a href="{{ route('dashboard') }}" class="hover:text-primary flex items-center gap-1 shrink-0">
+                <span class="material-symbols-outlined text-[16px]">grid_view</span> ড্যাশবোর্ড
+            </a>
+            <span class="material-symbols-outlined text-[14px] shrink-0">chevron_right</span>
+            <a href="{{ route('dashboard') }}" class="hover:text-primary truncate">আমার উপহারসমূহ</a>
+            <span class="material-symbols-outlined text-[14px] shrink-0">chevron_right</span>
+            <span class="text-primary font-semibold font-mono shrink-0">#HB-{{ str_pad((string) $listing->id, 4, '0', STR_PAD_LEFT) }}</span>
+        </nav>
+
+        {{-- Header --}}
+        <section class="relative overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg">
+            <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-primary-fixed/30 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $paused ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-primary-fixed text-on-primary-fixed' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $paused ? 'bg-secondary' : 'bg-primary' }}"></span>
+                            {{ $paused ? 'সাময়িক স্থগিত' : 'সক্রিয়' }}
+                        </span>
+                        <span class="font-label-sm text-label-sm text-on-surface-variant">{{ $pending }}টি অনুরোধ অপেক্ষমাণ ({{ $pending }} Claims Pending)</span>
+                    </div>
+                    <h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight mt-1">উপহার পরিচালনা ও সম্পাদনা</h1>
+                    <p class="{{ $hint }} mt-0.5">Edit listing details, refine pickup coordinates, and review neighbor requests respectfully.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <form method="POST" action="{{ route('listings.toggle', $listing) }}">
+                        @csrf
+                        <input type="hidden" name="pause" value="{{ $paused ? 0 : 1 }}"/>
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">
+                            <span class="material-symbols-outlined text-[16px]">{{ $paused ? 'play_circle' : 'pause_circle' }}</span>
+                            {{ $paused ? 'পুনরায় প্রকাশ' : 'সাময়িক স্থগিত (Pause)' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ route('listings.mark-given', $listing) }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                            <span class="material-symbols-outlined text-[16px]">task_alt</span> অফলাইনে হস্তান্তরিত (Mark Given)
+                        </button>
+                    </form>
+                    <a href="{{ route('listings.show', $listing) }}" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container">
+                        <span class="material-symbols-outlined text-[16px]">open_in_new</span> পাবলিক পেজ
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {{-- Section 01 --}}
+        <form method="POST" action="{{ route('listings.update', $listing) }}" class="flex flex-col gap-space-md">
+            @csrf
+
+            <section class="{{ $block }}">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">Section 01</span>
+                    <h2 class="font-title-sm text-title-sm text-on-surface font-bold flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px] text-primary">inventory_2</span> মূল উপহারের তথ্য
+                    </h2>
+                </div>
+                <p class="{{ $hint }}">Core Item Overview &amp; Specifications</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                    <div class="sm:col-span-2 flex flex-col gap-1">
+                        <label for="title" class="{{ $label }}">উপহারের শিরোনাম (Gift Title) *</label>
+                        <input id="title" name="title" required maxlength="120" value="{{ old('title', $listing->title) }}" class="{{ $field }}"/>
+                        <p class="{{ $hint }}">সর্বোচ্চ ১২০ অক্ষর — স্পষ্ট নাম দিন যাতে গ্রহীতা সহজেই চিকিৎসা বা প্রাত্যহিক প্রয়োজন বুঝতে পারেন।</p>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label for="category" class="{{ $label }}">ক্যাটাগরি (Category) *</label>
+                        <div class="relative">
+                            <select id="category" name="category" required class="w-full h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25">
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->slug }}" @selected(old('category', $listing->category) === $category->slug)>
+                                        {{ $category->glyph }} {{ $category->label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label for="condition" class="{{ $label }}">অবস্থা (Condition) *</label>
+                        <div class="relative">
+                            <select id="condition" name="condition" required class="w-full h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25">
+                                @foreach(['new' => 'নতুন (New)', 'gently-used' => 'সামান্য ব্যবহৃত (Gently used)', 'functional' => 'কার্যকর (Functional)'] as $value => $text)
+                                    <option value="{{ $value }}" @selected(old('condition', str_replace('_', '-', $listing->condition)) === $value)>{{ $text }}</option>
+                                @endforeach
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2 flex flex-col gap-1">
+                        <label for="description" class="{{ $label }}">উপহারের বিবরণ (Description) *</label>
+                        <textarea id="description" name="description" rows="5" required maxlength="1000"
+                                  class="w-full rounded-lg bg-surface-container-low text-on-surface text-body-md p-3 focus:outline-none focus:ring-2 focus:ring-primary/25"
+                                  placeholder="আকার, ব্যবহারের অবস্থা, কী কী সাথে থাকছে...">{{ old('description', $listing->description) }}</textarea>
+                        <p class="{{ $hint }}">মর্যাদাপূর্ণ ভাষায় লিখুন — প্রয়োজনের গল্প নয়, উপহারের তথ্য।</p>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Section 02 --}}
+            <section class="{{ $block }}">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">Section 02</span>
+                    <h2 class="font-title-sm text-title-sm text-on-surface font-bold flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px] text-primary">location_on</span> হস্তান্তরের স্থান ও পদ্ধতি
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                    <div class="flex flex-col gap-1">
+                        <label for="safe_hub_id" class="{{ $label }}">সেফ হাব (Safe Hub) *</label>
+                        <div class="relative">
+                            <select id="safe_hub_id" name="safe_hub_id" required class="w-full h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25">
+                                @foreach($hubs as $hub)
+                                    <option value="{{ $hub->id }}" @selected((int) old('safe_hub_id', $listing->safe_hub_id) === $hub->id)>
+                                        {{ $hub->name_en }}{{ $hub->ward ? ' • '.$hub->ward->name_en : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+                        </div>
+                        <p class="{{ $hint }}">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label for="area" class="{{ $label }}">এলাকা (Area) *</label>
+                        <input id="area" name="area" required maxlength="80" value="{{ old('area', $listing->area) }}" class="{{ $field }}"/>
+                    </div>
+
+                    <div class="sm:col-span-2 flex flex-col gap-1.5">
+                        <span class="{{ $label }}">হস্তান্তরের মাধ্যম (Handover Mode) *</span>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach(['pickup' => 'নিজে এসে নেবেন (Safe pickup)', 'courier' => 'কুরিয়ার (Civic courier)'] as $value => $text)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="handover_mode" value="{{ $value }}" class="peer sr-only" @checked(old('handover_mode', $listing->handover_mode) === $value)/>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md peer-checked:bg-primary peer-checked:text-on-primary transition-colors">
+                                        <span class="material-symbols-outlined text-[15px]">{{ $value === 'courier' ? 'local_shipping' : 'storefront' }}</span> {{ $text }}
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-space-xs">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[14px]">visibility</span> পাবলিক তালিকায় দৃশ্যমান • {{ $listing->listedAgo() }} থেকে
+                    </span>
+                    <button type="submit" class="inline-flex items-center gap-2 px-space-md py-space-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">
+                        <span class="material-symbols-outlined text-[18px]">save</span> পরিবর্তন সংরক্ষণ করুন
+                    </button>
+                </div>
+            </section>
+        </form>
+
+        {{-- Claims --}}
+        <section class="{{ $block }}">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="font-title-sm text-title-sm text-on-surface font-bold flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px] text-primary">manage_accounts</span> এই উপহারের অনুরোধসমূহ
+                </h2>
+                <a href="{{ route('requests.index') }}" class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold">
+                    পুরো ডেস্ক <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+            </div>
+
+            @forelse($claims as $claim)
+                @php $requester = $claim->requester; @endphp
+                <article class="flex flex-col gap-2 p-space-sm rounded-xl bg-surface-container-low">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-bold text-xs shrink-0">{{ $requester?->avatarGlyph() ?? 'স' }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-label-lg text-label-lg text-on-surface font-semibold truncate">সুহৃদ প্রতিবেশী (পরিচয় সুরক্ষিত)</p>
+                            <p class="{{ $hint }} truncate">ডিগনিটি স্কোর {{ $requester?->dignity_score ?? 90 }}% • {{ $requester?->area ?? 'ঢাকা' }} • {{ $claim->created_at->diffForHumans(short: true) }}</p>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded-full font-label-sm text-label-sm {{ $claim->status === 'pending' ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-primary-fixed text-on-primary-fixed' }}">{{ ucfirst($claim->status) }}</span>
+                    </div>
+                    @if($claim->message)
+                        <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">“{{ \Illuminate\Support\Str::limit($claim->message, 200) }}”</p>
+                    @endif
+                    @if($claim->status === 'pending')
+                        <div class="flex flex-wrap gap-2">
+                            <form method="POST" action="{{ route('requests.approve', $claim) }}">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                                    <span class="material-symbols-outlined text-[15px]">done_all</span> অনুমোদন ও শিডিউল
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('requests.decline', $claim) }}">
+                                @csrf
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-error-container hover:text-on-error-container">
+                                    <span class="material-symbols-outlined text-[15px]">volunteer_activism</span> বিনম্র ক্ষমা
+                                </button>
+                            </form>
+                        </div>
+                    @endif
+                </article>
+            @empty
+                <p class="{{ $hint }}">এখনও কোনো প্রতিবেশী আবেদন করেননি।</p>
+            @endforelse
+        </section>
+    </div>
+</div>
+@endsection

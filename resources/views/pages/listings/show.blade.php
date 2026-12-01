@@ -100,9 +100,19 @@
 <span class="material-symbols-outlined text-[18px]">link</span>
 <span>Copy Clean Link</span>
 </button>
-<button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-tertiary transition-all flex items-center justify-center" title="Bookmark Gift" type="button">
-<span class="material-symbols-outlined text-[20px]">favorite_border</span>
-</button>
+@auth
+<form method="POST" action="{{ route(\App\Models\SavedGift::where('listing_id', $listing->id)->where('user_id', auth()->id())->exists() ? 'saved.destroy' : 'saved.store', $listing) }}">
+    @csrf
+    @if(\App\Models\SavedGift::where('listing_id', $listing->id)->where('user_id', auth()->id())->exists()) @method('DELETE') @endif
+    <button class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-tertiary transition-all flex items-center justify-center" title="Bookmark Gift" type="submit">
+        <span class="material-symbols-outlined text-[20px]">{{ \App\Models\SavedGift::where('listing_id', $listing->id)->where('user_id', auth()->id())->exists() ? 'favorite' : 'favorite_border' }}</span>
+    </button>
+</form>
+@else
+<a class="p-2 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-tertiary transition-all flex items-center justify-center" title="Bookmark Gift" href="{{ route('login') }}">
+    <span class="material-symbols-outlined text-[20px]">favorite_border</span>
+</a>
+@endauth
 </div>
 </div>
 </header>
@@ -282,10 +292,11 @@
 <a class="text-primary hover:underline flex items-center gap-0.5" href="#">
                 Read Peer Charter <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
-<button class="text-outline hover:text-error transition-colors flex items-center gap-0.5" type="button">
+<a href="{{ route('safety.report', ['target' => 'listing', 'listing' => $listing->id]) }}"
+   class="text-outline hover:text-error transition-colors flex items-center gap-0.5">
 <span class="material-symbols-outlined text-[14px]">flag</span>
                 Report Suspicious Request
-              </button>
+              </a>
 </div>
 </div>
 </div>
@@ -347,6 +358,62 @@
               </button>
 </div>
 </div>
+{{-- Dignified request CTA — the only path that actually files a request.
+     Own gift → manage link, already requested → status, otherwise the modal. --}}
+@php
+    $viewer = auth()->user();
+    $isOwner = $viewer && $listing->user_id === $viewer->id;
+    $myRequest = $viewer ? \App\Models\Request::where('listing_id', $listing->id)->where('requester_id', $viewer->id)->first() : null;
+    $isSaved = $viewer ? \App\Models\SavedGift::where('listing_id', $listing->id)->where('user_id', $viewer->id)->exists() : false;
+    $requestCount = \App\Models\Request::where('listing_id', $listing->id)->whereIn('status', ['pending', 'approved'])->count();
+@endphp
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container-low">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+        <p class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px] text-primary">volunteer_activism</span>
+            {{ $requestCount }} neighbors requested
+        </p>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+            <span class="material-symbols-outlined text-[13px]">lock</span> ৬-ডিজিট OTP হস্তান্তর
+        </span>
+    </div>
+
+    @if($isOwner)
+        <a href="{{ route('requests.index') }}"
+           class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">
+            <span class="material-symbols-outlined text-[18px]">inbox</span> এই উপহারের আবেদনসমূহ দেখুন
+        </a>
+    @elseif($myRequest)
+        <a href="{{ route('requests.index') }}"
+           class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface font-label-lg text-label-lg">
+            <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
+            আপনার আবেদন {{ $myRequest->status === 'approved' ? 'অনুমোদিত — হস্তান্তর নির্ধারিত' : ucfirst($myRequest->status) }}
+        </a>
+    @elseif($listing->isAvailable())
+        <button type="button"
+                onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($listing->giver?->name ?? 'প্রতিবেশী'), @js($listing->area))"
+                class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary transition-all shadow-md">
+            <span class="material-symbols-outlined text-[18px]">handshake</span>
+            মর্যাদাপূর্ণ আবেদন করুন (Request this gift)
+        </button>
+    @else
+        <p class="w-full text-center px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg">
+            এই উপহারটি ইতিমধ্যে অন্য একজন প্রতিবেশী গ্রহণ করেছেন
+        </p>
+    @endif
+
+    @auth
+        <form method="POST" action="{{ route($isSaved ? 'saved.destroy' : 'saved.store', $listing) }}" class="w-full">
+            @csrf
+            @if($isSaved) @method('DELETE') @endif
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm">
+                <span class="material-symbols-outlined text-[16px]">{{ $isSaved ? 'bookmark' : 'bookmark_border' }}</span>
+                {{ $isSaved ? 'সংরক্ষিত তালিকা থেকে সরান' : 'সংরক্ষিত উপহারে যোগ করুন' }}
+            </button>
+        </form>
+    @endauth
+</div>
+
 <!-- VIEW A: DONOR PERSPECTIVE (Displays the 6-Digit Cryptographic OTP) -->
 <div class="flex flex-col gap-space-md transition-all duration-300" id="donor-otp-panel">
 <div class="flex flex-col items-center text-center p-space-md rounded-xl bg-surface-container-low gap-space-sm">

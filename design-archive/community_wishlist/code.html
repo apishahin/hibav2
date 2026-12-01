@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Hiba (হীবা) - Dignified Community Mutual Aid Platform</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"error":"#ba1a1a","error-container":"#ffdad6","surface-container":"#e7eeff","surface-dim":"#cfdaf2","on-primary-fixed-variant":"#005140","surface":"#f9f9ff","surface-container-low":"#f0f3ff","outline-variant":"#bec9c3","on-tertiary-fixed-variant":"#920028","on-background":"#111c2d","surface-container-highest":"#d8e3fb","tertiary-fixed":"#ffdada","inverse-on-surface":"#ecf1ff","on-error":"#ffffff","outline":"#6e7a75","tertiary-fixed-dim":"#ffb3b6","surface-container-high":"#dee8ff","surface-container-lowest":"#ffffff","secondary":"#904d00","on-secondary":"#ffffff","on-tertiary-container":"#ffdada","primary-fixed-dim":"#81d7bc","on-primary-fixed":"#002018","on-primary-container":"#9df3d7","inverse-primary":"#81d7bc","on-primary":"#ffffff","on-error-container":"#93000a","on-surface-variant":"#3e4945","primary":"#005846","on-surface":"#111c2d","on-secondary-fixed":"#2f1500","primary-fixed":"#9df3d7","tertiary":"#9d002c","on-tertiary":"#ffffff","surface-bright":"#f9f9ff","secondary-fixed":"#ffdcc3","on-secondary-container":"#663500","secondary-fixed-dim":"#ffb77d","on-tertiary-fixed":"#40000c","surface-tint":"#006b56","surface-variant":"#d8e3fb","on-secondary-fixed-variant":"#6e3900","inverse-surface":"#263143","secondary-container":"#fe932c","primary-container":"#0d725c","background":"#f9f9ff","tertiary-container":"#ca003b"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-lg":"1.5rem","gutter":"1.5rem","margin-mobile":"1rem","space-2xl":"3rem","gutter-mobile":"1rem","margin":"2rem","space-xs":"0.25rem","space-md":"1rem","space-xl":"2rem","space-sm":"0.5rem"},fontFamily:{"bilingual-hint":["Inter"],"body-lg":["Inter"],"headline-lg-mobile":["Inter"],"headline-sm":["Inter"],"label-sm":["Inter"],"body-sm":["Inter"],"title-md":["Inter"],"label-lg":["Inter"],"title-sm":["Inter"],"display-lg":["Inter"],"display-lg-mobile":["Inter"],"body-md":["Inter"],"label-md":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"]},fontSize:{"bilingual-hint":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.02em","fontWeight":"500"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"title-md":["18px",{"lineHeight":"26px","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"title-sm":["16px",{"lineHeight":"24px","fontWeight":"600"}],"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"700"}],"display-lg-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm group focus:outline-none" data-path="browse-items" href="#"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">হী</div><div class="flex flex-col"><div class="flex items-baseline gap-1"><span class="font-headline-sm text-headline-sm text-primary tracking-tight font-bold">Hiba</span><span class="font-title-sm text-title-sm text-secondary font-semibold">(হীবা)</span></div><span class="font-label-sm text-label-sm text-on-surface-variant leading-none">Dignified Mutual Aid</span></div></a></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary font-label-lg rounded-full px-space-md py-space-xs"><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="browse-items" href="#">Browse Items</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="stories-and-gratitude" href="#">Stories &amp; Gratitude</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="campaigns" href="#">Campaigns</a><a class="px-space-md py-space-xs rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="impact" href="#">Impact</a><a aria-current="page" class="transition-colors bg-primary-container text-on-primary font-label-lg rounded-full px-space-md py-space-xs" data-path="community-wishlist" href="#">Community Wishlist</a></nav><div class="flex items-center gap-space-sm"><div class="inline-flex items-center p-0.5 rounded-full bg-surface-container-low"><button class="px-space-sm py-1 rounded-full font-label-sm text-label-sm bg-surface-container-lowest text-primary shadow-[0_1px_4px_rgba(0,0,0,0.04)] font-medium focus:outline-none" type="button">EN</button><button class="px-space-sm py-1 rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" type="button">বাংলা</button></div><a class="hidden sm:inline-flex items-center gap-1.5 px-space-md py-space-sm bg-primary-container text-on-primary font-label-lg text-label-lg rounded-lg shadow-[0_2px_4px_rgba(15,23,42,0.03)] hover:opacity-95 transition-opacity" data-path="give-or-request" href="#"><span>+ Post a Wish / উপহার দিন</span></a><a class="focus:outline-none pl-space-xs" data-path="user-profile" href="#"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></a></div></div></header><main class="w-full pt-20 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Ambient Banner & Header Section -->
+<section class="relative w-full bg-surface-container-low/70 overflow-hidden pb-space-2xl">
+<!-- Subtle Ambient Graphic Blobs -->
+<div class="absolute -top-24 -right-16 w-96 h-96 bg-primary-fixed/40 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 -left-20 w-80 h-80 bg-secondary-fixed/50 rounded-full blur-3xl pointer-events-none"></div>
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-space-xl">
+<!-- Breadcrumb & Dignity Chip -->
+<div class="flex flex-wrap items-center gap-space-sm pb-space-md">
+<span class="inline-flex items-center gap-1.5 px-space-md py-1 rounded-full bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+          মর্যাদাপূর্ণ নাগরিক চাহিদা ও উইশলিস্ট
+          <span class="text-on-surface-variant font-normal">| DIGNIFIED MUTUAL AID</span>
+</span>
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+          ১০০% পরিচয় ও সম্মান সুরক্ষিত
+        </span>
+</div>
+<!-- Main Headline & Narrative Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<h1 class="font-display-lg text-display-lg text-on-surface tracking-tight leading-tight">
+            প্রয়োজন প্রকাশে কোনো লজ্জা নেই — <br class="hidden sm:inline"/>
+<span class="text-primary-container">প্রতিবেশীই প্রতিবেশীর সবচেয়ে বড় ভরসা</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
+            সম্পূর্ণ পরিচয় সুরক্ষিত ও ১০০% মর্যাদাপূর্ণ ব্যবস্থা। আপনার ঘরে বা সন্তানের জন্য যা প্রয়োজন তা নিঃসঙ্কোচে জানান; পাড়ার সহমর্মী প্রতিবেশীরা তা উপহার ও পারস্পরিক সহযোগিতার মাধ্যমে পৌঁছে দেবেন। কোনো দান নয়, এটি আমাদের নাগরিক অধিকার ও ভ্রাতৃত্ব।
+          </p>
+<!-- Interactive Action Buttons -->
+<div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+<button class="inline-flex items-center gap-2 px-space-lg py-space-sm bg-primary-container text-on-primary font-title-sm text-title-sm rounded-xl shadow-md hover:bg-primary transition-all duration-200 hover:shadow-lg focus:outline-none" onclick="document.getElementById('post-wish-modal').classList.remove('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+              + নতুন উইশলিস্ট / চাহিদা পোস্ট করুন
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-on-primary font-label-sm text-label-sm">৬০ সেকেন্ড ফর্ম</span>
+</button>
+<button class="inline-flex items-center gap-2 px-space-md py-space-sm bg-surface-container-lowest text-primary font-title-sm text-title-sm rounded-xl shadow-sm hover:bg-surface-container transition-colors focus:outline-none" onclick="document.getElementById('dignity-charter-modal').classList.remove('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary">handshake</span>
+              আমি কীভাবে উপহার দিয়ে উইশ পূরণ করব?
+            </button>
+</div>
+</div>
+<!-- Telemetry & Live Trust Metric Card -->
+<div class="lg:col-span-4 flex flex-col justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">লাইভ উইশ ট্র্যাকার</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ধানমন্ডি জোন</span>
+</div>
+<!-- Micro Stats Strip -->
+<div class="grid grid-cols-2 gap-space-sm py-space-sm">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-display-lg text-[28px] text-primary leading-none font-bold">৩৯টি</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant pt-1">সক্রিয় চাহিদা অপেক্ষা করছে</span>
+</div>
+<div class="p-space-sm rounded-xl bg-secondary-fixed/30 flex flex-col">
+<span class="font-display-lg text-[28px] text-secondary leading-none font-bold">৮৪%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant pt-1">উইশ ৭২ ঘণ্টার মধ্যে পূরণ</span>
+</div>
+</div>
+<div class="pt-space-xs flex flex-col gap-1.5 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span>গড় হস্তান্তর সময়: <strong>২৪ ঘণ্টা</strong></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span>নিরাপদ হাব হস্তান্তর • <strong>০ টাকা ও নিঃশর্ত উপহার</strong></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Filter & Search Command Strip -->
+<section class="w-full bg-surface-container-lowest shadow-sm sticky top-20 z-40">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-md flex flex-col gap-space-md">
+<!-- Search Input + Ward Select Row -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
+<!-- Search Bar -->
+<div class="md:col-span-7 relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px]">search</span>
+<input class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" id="wish-search-input" placeholder="নির্দিষ্ট কোনো চাহিদা বা জিনিস খুঁজছেন? যেমন: নেবুলাইজার, হুইলচেয়ার, এসএসসি গাইড, বেবি বাস্কেট..." type="text"/>
+<button class="absolute right-2 px-2.5 py-1 text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm rounded-md hover:bg-surface-container" type="button">
+            মুছুন
+          </button>
+</div>
+<!-- Ward Hub Dropdown -->
+<div class="md:col-span-3 relative">
+<div class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md cursor-pointer">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+<span class="truncate">ধানমন্ডি ১৫ ও সংলগ্ন এলাকা (সক্রিয়)</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">expand_more</span>
+</div>
+</div>
+<!-- Urgency Switch -->
+<div class="md:col-span-2 flex justify-end">
+<button class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-lg text-label-lg hover:bg-tertiary-fixed-dim transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">emergency</span>
+            জরুরি চাহিদা (২৪ ঘণ্টা)
+          </button>
+</div>
+</div>
+<!-- Quick Category Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 text-nowrap scrollbar-none">
+<button class="px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-sm flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[15px]">apps</span>
+          সব চাহিদা (৩৯)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-tertiary">medical_services</span>
+          জরুরি মেডিকেল ও স্বাস্থ্য (৯)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-secondary">menu_book</span>
+          শিক্ষা ও পাঠ্যবই (১২)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-primary">child_care</span>
+          শিশু ও নবজাতক যত্ন (৮)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-on-surface">ac_unit</span>
+          শীতবস্ত্র ও কম্বল (৬)
+        </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px] text-on-surface">kitchen</span>
+          গৃহস্থালি সরঞ্জাম (৪)
+        </button>
+</div>
+</div>
+</section>
+<!-- Main Content Layout (Sidebar + Request Cards Grid) -->
+<main class="w-full max-w-[1280px] mx-auto px-margin-mobile lg:px-margin py-space-xl">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- LEFT COLUMN: Dignity Charter & Detailed Filter Control (3.5 Cols) -->
+<aside class="lg:col-span-4 flex flex-col gap-space-lg lg:sticky lg:top-48">
+<!-- Dignity Guarantee Box -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-md flex flex-col gap-space-sm relative overflow-hidden">
+<div class="w-1.5 h-full bg-primary-container absolute left-0 top-0"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<h3 class="font-title-md text-title-md text-on-surface font-semibold">হীবা মর্যাদার অঙ্গীকার</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            কোনো গ্রহীতার ফোন নম্বর, বাসার পূর্ণ ঠিকানা কিংবা পারিবারিক তথ্য জনসম্মুখে প্রকাশ করা হয় না। 
+            সব হ্যান্ডওভার আমাদের নির্ধারিত <strong>দিনের আলোয় পরিচালিত পাবলিক সেফ হাবে</strong> (যেমন: রবীন্দ্র সরোবর প্যাভিলিয়ন টেবিল ৪) ৬-ডিজিট কোডের মাধ্যমে নিঃশব্দে ও শ্রদ্ধার সাথে সম্পন্ন হয়।
+          </p>
+<div class="pt-2 flex items-center justify-between text-primary font-label-md text-label-md font-semibold cursor-pointer hover:underline">
+<span>কমিউনিটি স্টুয়ার্ড নিরাপত্তা নির্দেশিকা</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</div>
+</div>
+<!-- Filter Accordion Group -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">ফিল্টার নিয়ন্ত্রণ</span>
+<button class="text-primary font-label-sm text-label-sm hover:underline" type="button">সব রিসেট</button>
+</div>
+<!-- Urgency Level Filter -->
+<div class="flex flex-col gap-space-xs pt-1">
+<span class="font-label-md text-label-md text-on-surface font-medium">চাহিদার জরুরি মাত্রা</span>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+<span>অত্যন্ত জরুরি (Within 24 Hours)</span>
+<span class="ml-auto text-label-sm bg-tertiary-fixed text-on-tertiary-fixed-variant px-1.5 py-0.5 rounded-full">৭</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+<span>চলতি সপ্তাহ (This Week)</span>
+<span class="ml-auto text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">১৯</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+<span>স্বাভাবিক ও নমনীয় (Flexible)</span>
+<span class="ml-auto text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">১৩</span>
+</label>
+</div>
+<!-- Verification Filter -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-medium">যাচাইকরণ অবস্থা</span>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+<span>সিভিক মিডিয়েটর দ্বারা প্রত্যয়িত</span>
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
+<input class="w-4 h-4 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+<span>পাড়ার প্রতিবেশী দ্বারা সরাসরি সুপারিশ</span>
+</label>
+</div>
+<!-- Handover Safe Hub Area Checkboxes -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-medium">হস্তান্তর হাব (Safe Hub Point)</span>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>রবীন্দ্র সরোবর প্যাভিলিয়ন হাব</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>সুলতানা কামাল কমপ্লেক্স গেট ২</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>ঝিগাতলা বাসস্ট্যান্ড সিটি বুথ</span>
+</label>
+<label class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant cursor-pointer">
+<input class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>শংকর প্লাজা ফ্রন্ট ডেস্ক</span>
+</label>
+</div>
+</div>
+<!-- Callout Banner: Have Unused Items? -->
+<div class="p-space-lg rounded-2xl bg-secondary-fixed/30 shadow-sm flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">inventory_2</span>
+</div>
+<h4 class="font-title-sm text-title-sm text-on-surface font-semibold">আপনার আলমিরায় কি অব্যবহৃত জিনিস অলস পড়ে আছে?</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            কোনো বই, ছোট হয়ে যাওয়া বেবি কার্ট বা পুরনো নেবুলাইজার অন্য কারো জীবনের গভীর সংকট দূর করতে পারে।
+          </p>
+<button class="mt-1 px-space-md py-2 rounded-xl bg-secondary text-on-secondary font-label-lg text-label-lg hover:opacity-95 transition-opacity text-center shadow-sm" type="button">
+            আমার অপ্রয়োজনীয় জিনিস তালিকাভুক্ত করুন
+          </button>
+</div>
+</aside>
+<!-- RIGHT COLUMN: Active Wish Cards Grid (8 Cols) -->
+<section class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- Results Bar: Count, Active Tags & Sort Option -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-2xl shadow-sm">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">
+              ফলাফল: <span class="text-primary font-bold">৩৯টি</span> সক্রিয় উইশ
+            </span>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+                ওয়ার্ড ১৫ (ধানমন্ডি)
+                <span class="material-symbols-outlined text-[12px] cursor-pointer hover:text-on-surface">close</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+                অপূর্ণ চাহিদা
+                <span class="material-symbols-outlined text-[12px] cursor-pointer hover:text-on-surface">close</span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-end sm:self-auto">
+<span class="font-label-sm text-label-sm text-on-surface-variant">সাজান:</span>
+<select class="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
+<option>সর্বাধিক জরুরি (Most Urgent)</option>
+<option>নতুনতম উইশ (Newest First)</option>
+<option>নিকটবর্তী হাব (Nearest Hub)</option>
+</select>
+</div>
+</div>
+<!-- Grid of Dignified Wish Cards -->
+<div class="flex flex-col gap-space-md">
+<!-- CARD 1: Urgent Medical Mesh Nebulizer -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-tertiary-container absolute left-0 top-0"></div>
+<!-- Card Header: Urgency & Guardian Chips -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">alarm</span>
+                  জরুরি স্বাস্থ্য • ২৪ ঘণ্টার মধ্যে প্রয়োজন
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  ওয়ার্ড ১৫ • ধানমন্ডি
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">১ ঘণ্টা আগে পোস্ট করা হয়েছে</span>
+</div>
+<!-- Title & Narrative -->
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                পোর্টেবল নেবুলাইজার মেশিন (Portable Mesh Nebulizer)
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “আমার আড়াই বছরের শিশুর শীতকালীন তীব্র শ্বাসকষ্ট ও ঠান্ডার সমস্যার জন্য ডাক্তারের পরামর্শে একটি নেবুলাইজার জরুরি প্রয়োজন। কিছুদিন ব্যবহারের পর সযত্নে আবার অন্য কারো উপকারের জন্য প্ল্যাটফর্মে ফেরত দিয়ে দেব।”
+              </p>
+</div>
+<!-- Logistics & Handover Badge -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> মা (পরিচয় সুরক্ষিত) • বিশ্বস্ত প্রতিবেশী স্কোর ৯৮%
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> রবীন্দ্র সরোবর প্যাভিলিয়ন (টেবিল ৪)
+                </span>
+</div>
+</div>
+<!-- Actions Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">pin</span>
+                  ৬-ডিজিট ওটিপি কোড দিয়ে হ্যান্ডওভার হবে
+                </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="পরিবারে বা হোয়াটসঅ্যাপে শেয়ার করুন" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('পোর্টেবল নেবুলাইজার মেশিন', 'মা (ওয়ার্ড ১৫)', 'রবীন্দ্র সরোবর প্যাভিলিয়ন')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+<!-- CARD 2: Education / SSC 2025 Test Papers -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-secondary-container absolute left-0 top-0"></div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">school</span>
+                  শিক্ষা ও পাঠ্যপুস্তক • এসএসসি ২৫
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">
+                  মিডিয়েটর দ্বারা ভেরিফাইড
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">৩ ঘণ্টা আগে পোস্ট করা হয়েছে</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                এসএসসি ২০২৫ বিজ্ঞান বিভাগের টেস্ট পেপার ও গাইড বই
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “মেধাবী শিক্ষার্থীর আসন্ন এসএসসি পরীক্ষার প্রস্তুতির জন্য পদার্থবিজ্ঞান, রসায়ন ও উচ্চতর গণিতের টেস্ট পেপার বা মেড ইজি প্রয়োজন। কারো গত বছরের বা পুরোনো কপি থাকলে দিলে পড়াশোনায় অশেষ উপকার হতো।”
+              </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> পাড়া শিক্ষার্থী প্রতিনিধি • ওয়ার্ড ১৪
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> ধানমন্ডি লেক এম্ফিথিয়েটার গেট ৩
+                </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                বইয়ের কোনো পাতা ছেঁড়া না থাকলে পড়তে সুবিধা হবে
+              </span>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('এসএসসি ২০২৫ টেস্ট পেপার', 'শিক্ষার্থী প্রতিনিধি', 'ধানমন্ডি লেক এম্ফিথিয়েটার')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+<!-- CARD 3: Baby Care Moses Basket -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-primary-fixed-dim absolute left-0 top-0"></div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">child_care</span>
+                  শিশু সামগ্রী • চলতি সপ্তাহ
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  ছদ্মনাম সংরক্ষিত
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">৫ ঘণ্টা আগে</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                নবজাতকের জন্য বেবি স্লিপিং বাস্কেট বা মোসেস বাস্কেট
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “আমাদের ছোট পরিবারের সদ্য ভূমিষ্ঠ নতুন অতিথির জন্য পরিষ্কার ও ভালো কন্ডিশনের একটি বেবি বাস্কেট প্রয়োজন। ৩-৪ মাস যত্নসহকারে ব্যবহারের পর প্ল্যাটফর্মেই অন্য আরেকজন নতুন মায়ের জন্য উপহার হিসেবে হস্তান্তর করব।”
+              </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> নতুন অভিভাবক (পরিচয় সুরক্ষিত) • শংকর
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> রবীন্দ্র সরোবর টেবিল ৪
+                </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-secondary font-medium">
+                পরবর্তীতে প্ল্যাটফর্মে রি-সার্কুলেশন নিশ্চিত করার প্রতিশ্রুতিবদ্ধ
+              </span>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('বেবি স্লিপিং বাস্কেট', 'নতুন অভিভাবক', 'রবীন্দ্র সরোবর')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+<!-- CARD 4: Mobility & Elderly Walker -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-tertiary-container absolute left-0 top-0"></div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">elderly</span>
+                  পুনর্বাসন ও গতিশীলতা • জরুরি
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">
+                  মিডিয়েটর তদারকি
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">৬ ঘণ্টা আগে</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                বয়স্কদের হাঁটার ফোল্ডিং ওয়াকার (Elderly Walking Frame)
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “স্ট্রোক-পরবর্তী ফিজিওথেরাপি চলাকালে একজন বয়োজ্যেষ্ঠ দাদুর হাঁটার সহায়তায় ফোল্ডিং মেটাল ওয়াকার অত্যন্ত প্রয়োজন। কারো ঘরে অপ্রয়োজনীয় ওয়াকার থাকলে আমাদের জানিয়ে সহায়তা করুন।”
+              </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> পরিবার সদস্য • ওয়ার্ড ১৫ ধানমন্ডি
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> সুলতানা কামাল মহিলা কমপ্লেক্স গেট ২
+                </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                হুইলচেয়ার বা ওয়াকার যে-কোনো একটি হলেই উপকার হবে
+              </span>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('ফোল্ডিং ওয়াকার', 'পরিবার সদস্য', 'সুলতানা কামাল গেট ২')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+<!-- CARD 5: Winter Warmth Shawl -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-secondary-fixed absolute left-0 top-0"></div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">ac_unit</span>
+                  শীতবস্ত্র • পাড়ার সম্মিলিত উদ্যোগ
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  ঝিগাতলা জোন
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">আজ সকাল ৯:৩০</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                বয়স্ক মহিলার জন্য হালকা গরম শাল বা কার্ডিগান (সাইজ L/XL)
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “শীতের হিমেল বাতাসে রাতে রক্ষা পেতে পরিষ্কার ও ভালো অবস্থার একটি উলের শাল বা মোটা কার্ডিগান প্রয়োজন। আপনার পরিচ্ছন্ন অতিরিক্ত শাল থাকলে দিতে পারেন।”
+              </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> প্রতিবেশী ফোরাম সমন্বয়ক
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> ঝিগাতলা বাসস্ট্যান্ড সংলগ্ন নিরাপদ বুথ
+                </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                ধোয়া ও পরিচ্ছন্ন পোশাক হস্তান্তরের অনুরোধ
+              </span>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('গরম শাল বা কার্ডিগান', 'প্রতিবেশী ফোরাম', 'ঝিগাতলা বুথ')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+<!-- CARD 6: Vocational / Sewing Machine -->
+<article class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow flex flex-col gap-space-sm relative overflow-hidden group">
+<div class="w-1.5 h-full bg-primary-container absolute left-0 top-0"></div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">work</span>
+                  দক্ষতা ও জীবিকা • দীর্ঘমেয়াদি প্রভাব
+                </span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  কমিউনিটি স্টুয়ার্ড ভেরিফাইড
+                </span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">গতকাল</span>
+</div>
+<div class="flex flex-col gap-1">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold group-hover:text-primary transition-colors">
+                ম্যানুয়াল সেলাই মেশিন বা ফুট-প্যাডেল মেশিন
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                “ঘরে বসে দর্জির কাজ করে নিজের পায়ে দাঁড়ানোর চেষ্টা করছেন এলাকার একজন কর্মঠ বোন। সচল একটি ব্যবহৃত সেলাই মেশিন উপহার হিসেবে পেলে পরিবারটি স্বাবলম্বী হতে পারবে।”
+              </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm py-space-xs bg-surface-container-low/60 p-space-sm rounded-xl">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>আবেদনকারী:</strong> নারী উন্নয়ন টিম সমন্বয়ক • ধানমন্ডি
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">storefront</span>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>পছন্দের হস্তান্তর হাব:</strong> রবীন্দ্র সরোবর প্যাভিলিয়ন হাব
+                </span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-primary font-semibold">
+                স্বাবলম্বিতা তৈরি করার প্রত্যক্ষ সুযোগ
+              </span>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</button>
+<button class="px-space-lg py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all flex items-center gap-1.5" onclick="openFulfillModal('ম্যানুয়াল সেলাই মেশিন', 'নারী উন্নয়ন সমন্বয়ক', 'রবীন্দ্র সরোবর প্যাভিলিয়ন')" type="button">
+<span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+                  আমার কাছে আছে — উপহার দেব
+                </button>
+</div>
+</div>
+</article>
+</div>
+<!-- Pagination / Load More Feed Button -->
+<div class="flex items-center justify-center pt-space-md">
+<button class="inline-flex items-center gap-2 px-space-xl py-space-sm rounded-xl bg-surface-container text-primary font-title-sm text-title-sm hover:bg-surface-container-high transition-colors shadow-sm" type="button">
+<span>আরো ৩৩টি উইশলিস্ট দেখুন</span>
+<span class="material-symbols-outlined text-[18px]">expand_more</span>
+</button>
+</div>
+</section>
+</div>
+</main>
+<!-- Fulfilled Wishlist Stories ("ভালোবাসার স্মারক ও সম্প্রতি পূরণকৃত উইশ") -->
+<section class="w-full bg-surface-container-low/70 py-space-2xl mt-space-xl">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-secondary font-label-lg text-label-lg font-semibold">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+            প্রতিবেশী সংহতির বাস্তব প্রমাণ
+          </div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-bold">সম্প্রতি পূরণকৃত উইশ ও ভালোবাসার স্মারক</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">লজ্জাহীন আন্তরিকতা ও উদারতা কীভাবে আমাদের শহরকে পরিবারে রূপান্তর করছে।</p>
+</div>
+<a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:underline" data-path="stories-and-gratitude" href="#">
+<span>সব কৃতজ্ঞতা ও দোয়া পত্র পড়ুন</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- Fulfilled Cards Carousel / Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Story 1: Stroller -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                হস্তান্তর সম্পন্ন
+              </span>
+<span>গতকাল বিকাল ৫:১৫</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold pt-1">
+              হালকা ওজনের বেবি স্ট্রলার
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic">
+              “সাদিয়া আপা রবীন্দ্র সরোবর হাবে এসে নিজের সন্তানের ব্যবহৃত স্ট্রলারটি ধুয়ে-মুছে সুবাসিত ব্যাগে উপহার দিয়ে গেছেন। আমরা ভীষণ আবেগাপ্লুত।”
+            </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>উপহারদাতা: <strong>সাদিয়া আপা (ধানমন্ডি ৭/এ)</strong></span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">০ টাকা • ১০০% শুভেচ্ছা</span>
+</div>
+</div>
+<!-- Story 2: Oximeter -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                হস্তান্তর সম্পন্ন
+              </span>
+<span>২ দিন আগে</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold pt-1">
+              ডিজিটাল পালস অক্সিমিটার
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic">
+              “বৃদ্ধ মায়ের হঠাৎ অক্সিজেন ড্রপ করায় তাৎক্ষণিক দরকার ছিল। ডা. তানভীর ভাই মাত্র ২ ঘণ্টার নোটিশে সুলতানা কামাল হাবে এসে দিয়ে যান।”
+            </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>উপহারদাতা: <strong>ডা. তানভীর (মোহাম্মদপুর)</strong></span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">০ টাকা • ১০০% শুভেচ্ছা</span>
+</div>
+</div>
+<!-- Story 3: Grammar Book -->
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm justify-between">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1 text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                হস্তান্তর সম্পন্ন
+              </span>
+<span>৩ দিন আগে</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold pt-1">
+              উচ্চ মাধ্যমিক ইংরেজি ব্যাকরণ বই
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic">
+              “শাহরিয়ার ভাই নিজে এসে বইয়ের সাথে কিছু প্রয়োজনীয় হ্যান্ডনোটও দিয়েছেন। প্রতিবেশীদের এমন মানসিকতাই এই শহরের আসল শক্তি।”
+            </p>
+</div>
+<div class="pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>উপহারদাতা: <strong>শাহরিয়ার আহমেদ (শংকর)</strong></span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">০ টাকা • ১০০% শুভেচ্ছা</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bottom CTA Dignified Banner (3-step Teaser) -->
+<section class="w-full bg-surface py-space-2xl">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<div class="p-space-2xl rounded-3xl bg-primary-container text-on-primary shadow-xl relative overflow-hidden flex flex-col gap-space-xl">
+<div class="absolute -right-10 -bottom-10 w-96 h-96 bg-primary/20 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-col gap-space-sm max-w-2xl">
+<span class="inline-flex items-center gap-1.5 px-space-md py-1 rounded-full bg-white/15 text-primary-fixed font-label-md text-label-md w-max">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+            মর্যাদাপূর্ণ নাগরিক অধিকার
+          </span>
+<h2 class="font-headline-lg text-headline-lg font-bold leading-tight">
+            আপনার কি কোনো কিছু প্রয়োজন? পরিচয় গোপন রেখে নির্দ্বিধায় উইশ জানান
+          </h2>
+<p class="font-body-lg text-body-lg text-on-primary-container">
+            লজ্জা নয় — এটি নাগরিক পারস্পরিক ভালোবাসার স্বাভাবিক আদান-প্রদান। সমাজ টিকে থাকে একে অপরের প্রয়োজনে পাশে দাঁড়িয়ে।
+          </p>
+</div>
+<!-- 3-Step Flow Demonstration Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-md rounded-2xl bg-white/10 backdrop-blur-md flex flex-col gap-1.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary font-bold text-center flex items-center justify-center font-title-sm">১</div>
+<h4 class="font-title-sm text-title-sm font-semibold pt-1">চাহিদা লিখুন</h4>
+<p class="font-body-sm text-body-sm text-on-primary-container leading-relaxed">
+              আপনার যা প্রয়োজন তা সংক্ষেপে লিখুন। নাম ও ফোন নম্বর গোপন থাকবে।
+            </p>
+</div>
+<div class="p-space-md rounded-2xl bg-white/10 backdrop-blur-md flex flex-col gap-1.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary font-bold text-center flex items-center justify-center font-title-sm">২</div>
+<h4 class="font-title-sm text-title-sm font-semibold pt-1">মিডিয়েটর ভেরিফিকেশন</h4>
+<p class="font-body-sm text-body-sm text-on-primary-container leading-relaxed">
+              পাড়া সমন্বয়ক চাহিদাটি পর্যালোচনা করে সুরক্ষিতভাবে প্ল্যাটফর্মে অনুমোদন করবেন।
+            </p>
+</div>
+<div class="p-space-md rounded-2xl bg-white/10 backdrop-blur-md flex flex-col gap-1.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest text-primary font-bold text-center flex items-center justify-center font-title-sm">৩</div>
+<h4 class="font-title-sm text-title-sm font-semibold pt-1">সেফ হাবে বুঝে নিন</h4>
+<p class="font-body-sm text-body-sm text-on-primary-container leading-relaxed">
+              প্রতিবেশী উপহার দিলে কোড দিয়ে নির্ধারিত হাবে গিয়ে স্বাচ্ছন্দ্যে নিয়ে আসুন।
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-md pt-space-xs">
+<button class="px-space-xl py-space-sm bg-surface-container-lowest text-primary font-title-sm text-title-sm rounded-xl hover:bg-surface-container transition-colors shadow-lg" onclick="document.getElementById('post-wish-modal').classList.remove('hidden')" type="button">
+            + আমার জন্য একটি উইশলিস্ট তৈরি করুন
+          </button>
+<span class="font-label-md text-label-md text-primary-fixed">কোনো রেজিস্ট্রেশন ফি বা চার্জ নেই</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Modal 1: Post a Wish (60s Form) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-sm hidden" id="post-wish-modal">
+<div class="w-full max-w-xl bg-surface-container-lowest rounded-3xl p-space-xl shadow-2xl flex flex-col gap-space-md max-h-[921px] overflow-y-auto">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center font-headline-sm">হী</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">নতুন উইশলিস্ট বা চাহিদা প্রকাশ করুন</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">১০০% মর্যাদা ও পরিচয় সুরক্ষিত ব্যবস্থা</p>
+</div>
+</div>
+<button class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface" onclick="document.getElementById('post-wish-modal').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<form class="flex flex-col gap-space-md" onsubmit="handleWishSubmit(event)">
+<!-- Item Name -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-semibold">আপনার কী প্রয়োজন? (আইটেমের নাম)</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" placeholder="যেমন: নবজাতকের জামাকাপড়, রক্তচাপ মাপার মেশিন, এসকেটর..." required="" type="text"/>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">নির্দিষ্ট ব্র্যান্ড বা মডেল থাকলে উল্লেখ করুন।</span>
+</div>
+<!-- Category -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-semibold">চাহিদার ধরণ / বিভাগ</label>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+<option>জরুরি মেডিকেল ও স্বাস্থ্য</option>
+<option>শিক্ষা ও পাঠ্যপুস্তক</option>
+<option>শিশু ও নবজাতক সামগ্রী</option>
+<option>শীতবস্ত্র ও কম্বল</option>
+<option>গৃহস্থালি সরঞ্জাম</option>
+<option>অন্যান্য প্রয়োজন</option>
+</select>
+</div>
+<!-- Description & Dignity context -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-semibold">প্রয়োজনের বিবরণ ও প্রেক্ষাপট</label>
+<textarea class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" placeholder="কিছু কথা লিখুন যাতে প্রতিবেশীরা বুঝতে পারেন কীভাবে সাহায্যটি আপনার উপকারে আসবে..." required="" rows="3"></textarea>
+</div>
+<!-- Safe Hub Selection -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface font-semibold">পছন্দের হস্তান্তর হাব (Safe Public Hub)</label>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+<option>রবীন্দ্র সরোবর প্যাভিলিয়ন (টেবিল #৪) — ধানমন্ডি</option>
+<option>সুলতানা কামাল মহিলা ক্রীড়া কমপ্লেক্স গেট ২</option>
+<option>ধানমন্ডি লেক এম্ফিথিয়েটার গেট ৩</option>
+<option>ঝিগাতলা বাসস্ট্যান্ড সিটি বুথ</option>
+</select>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">দিনের আলোয় পরিচালিত পাবলিক বুথে ওটিপি দিয়ে পণ্য হস্তান্তর হবে।</span>
+</div>
+<!-- Guarded Identity Toggle -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">shield</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">ছদ্মনাম ও পরিচয় গোপন রাখুন</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">পাবলিক বোর্ডে শুধুমাত্র 'প্রতিবেশী (ওয়ার্ড ১৫)' প্রদর্শিত হবে</span>
+</div>
+</div>
+<input checked="" class="w-5 h-5 rounded text-primary focus:ring-0 accent-primary" type="checkbox"/>
+</div>
+<!-- Submit Buttons -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg" onclick="document.getElementById('post-wish-modal').classList.add('hidden')" type="button">
+            বাতিল
+          </button>
+<button class="px-space-lg py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl hover:bg-primary transition-colors shadow-sm" type="submit">
+            উইশ প্রকাশ করুন (নিরাপদ)
+          </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Interactive Modal 2: Fulfill / Gift Item Modal -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-sm hidden" id="fulfill-modal">
+<div class="w-full max-w-lg bg-surface-container-lowest rounded-3xl p-space-xl shadow-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-2">
+<span class="w-9 h-9 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
+</span>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">উপহার দেওয়ার প্রস্তাব পাঠান</h3>
+<span class="font-label-md text-label-md text-primary font-semibold" id="fulfill-item-name">পোর্টেবল নেবুলাইজার মেশিন</span>
+</div>
+</div>
+<button class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface" onclick="document.getElementById('fulfill-modal').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>গ্রহীতা: <strong id="fulfill-requester">মা (ওয়ার্ড ১৫)</strong></span>
+<span>হাব: <strong id="fulfill-hub">রবীন্দ্র সরোবর প্যাভিলিয়ন</strong></span>
+</div>
+<p class="font-label-sm text-label-sm text-secondary pt-1">
+          এটি একটি নিঃশর্ত উপহার। কোনো প্রকার টাকা বা আর্থিক বিনিময় নিষিদ্ধ।
+        </p>
+</div>
+<div class="flex flex-col gap-space-sm">
+<label class="font-label-md text-label-md text-on-surface font-semibold">আইটেমটির বর্তমান অবস্থা ও মন্তব্য লিখুন</label>
+<textarea class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary" placeholder="যেমন: মেশিনটি পুরোপুরি চালু ও সচল রয়েছে, সাথে দুটি নতুন মাস্ক যুক্ত করে দেওয়া হবে..." rows="3"></textarea>
+</div>
+<!-- 6-digit OTP Handover Explanation Box -->
+<div class="flex items-start gap-2.5 p-space-sm rounded-xl bg-primary-fixed/30 text-on-primary-fixed">
+<span class="material-symbols-outlined text-[20px] text-primary pt-0.5">pin</span>
+<p class="font-body-sm text-body-sm leading-tight">
+          গ্রহীতা প্রস্তাব গ্রহণ করলে আপনাকে একটি ৬-ডিজিটের নিরাপদ হস্তান্তর কোড প্রদান করা হবে। নির্ধারিত হাবে কোডটি মিলিয়ে হ্যান্ডওভার সম্পন্ন করবেন।
+        </p>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg" onclick="document.getElementById('fulfill-modal').classList.add('hidden')" type="button">
+          বাতিল
+        </button>
+<button class="px-space-lg py-2.5 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl hover:bg-primary transition-colors shadow-sm" onclick="confirmFulfillment()" type="button">
+          উপহার প্রস্তাব নিশ্চিত করুন
+        </button>
+</div>
+</div>
+</div>
+<!-- Interactive Modal 3: Dignity Charter Modal -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/60 backdrop-blur-sm hidden" id="dignity-charter-modal">
+<div class="w-full max-w-xl bg-surface-container-lowest rounded-3xl p-space-xl shadow-2xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<h3 class="font-title-md text-title-md text-on-surface font-bold">উইশ পূরণ ও উপহার দেওয়ার সার্বিক প্রক্রিয়া</h3>
+<button class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container hover:text-on-surface" onclick="document.getElementById('dignity-charter-modal').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm text-on-surface-variant font-body-md text-body-md">
+<div class="flex items-start gap-3">
+<span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold shrink-0">১</span>
+<div>
+<h5 class="font-title-sm text-title-sm text-on-surface font-semibold">উইশ নির্বাচন করুন</h5>
+<p class="font-body-sm text-body-sm">বোর্ড থেকে আপনার ঘরে থাকা অতিরিক্ত বা ব্যবহৃত কোনো ভালো সামগ্রীর চাহিদায় ‘আমার কাছে আছে — উপহার দেব’ বাটনে চাপুন।</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold shrink-0">২</span>
+<div>
+<h5 class="font-title-sm text-title-sm text-on-surface font-semibold">নিরাপদ হাব নির্বাচন</h5>
+<p class="font-body-sm text-body-sm">আমাদের ধানমন্ডি ১৫ রবীন্দ্র সরোবর বা সুলতানা কামাল গেট ২-এর নির্দিষ্ট হাবে সুবিধাজনক সময় নির্ধারণ করুন।</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-label-md font-bold shrink-0">৩</span>
+<div>
+<h5 class="font-title-sm text-title-sm text-on-surface font-semibold">লজ্জাহীন হস্তান্তর ও ওটিপি</h5>
+<p class="font-body-sm text-body-sm">কোনো ছবি তোলা বা প্রচার ছাড়া সম্মানজনকভাবে ৬ ডিজিটের কোড মিলিয়ে পণ্যটি পৌঁছে দিন। সমাজ টিকে থাকুক পারস্পরিক সহযোগিতায়।</p>
+</div>
+</div>
+</div>
+<div class="pt-space-xs flex justify-end">
+<button class="px-space-lg py-2 bg-primary-container text-on-primary font-label-lg text-label-lg rounded-xl hover:bg-primary transition-colors" onclick="document.getElementById('dignity-charter-modal').classList.add('hidden')" type="button">
+          বুঝেছি, ধন্যবাদ
+        </button>
+</div>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none" id="toast-msg">
+<div class="flex items-center gap-3 px-space-lg py-space-sm bg-inverse-surface text-inverse-on-surface rounded-2xl shadow-2xl">
+<span class="material-symbols-outlined text-primary-fixed text-[22px]">check_circle</span>
+<span class="font-title-sm text-title-sm" id="toast-text">সফলভাবে সম্পন্ন হয়েছে!</span>
+</div>
+</div>
+<script>
+    function openFulfillModal(itemName, requester, hub) {
+      document.getElementById('fulfill-item-name').textContent = itemName;
+      document.getElementById('fulfill-requester').textContent = requester;
+      document.getElementById('fulfill-hub').textContent = hub;
+      document.getElementById('fulfill-modal').classList.remove('hidden');
+    }
+
+    function confirmFulfillment() {
+      document.getElementById('fulfill-modal').classList.add('hidden');
+      showToast('আপনার উপহার প্রস্তাব গ্রহীতার কাছে পাঠানো হয়েছে! দ্রুতই ওটিপি কোড পাবেন।');
+    }
+
+    function handleWishSubmit(e) {
+      e.preventDefault();
+      document.getElementById('post-wish-modal').classList.add('hidden');
+      showToast('আপনার উইশলিস্টটি মর্যাদার সাথে যুক্ত করা হয়েছে!');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 4500);
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] mt-space-2xl"><div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-space-2xl pb-space-xl"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter"><div class="lg:col-span-4 flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">হী</div><span class="font-headline-sm text-headline-sm text-primary font-bold">Hiba (হীবা) Foundation</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">A civic mutual aid network safeguarding human dignity. We connect neighborly surplus with community needs across Bangladesh through transparent, shame-free reciprocity.</p><div class="flex items-center gap-space-xs pt-space-xs"><span class="material-symbols-outlined text-secondary text-[20px]">verified</span><span class="font-label-md text-label-md text-on-surface-variant">Govt. Registered Non-profit Civic Trust</span></div></div><div class="lg:col-span-3 flex flex-col gap-space-sm"><h4 class="font-title-sm text-title-sm text-on-surface font-semibold">Active Mutual Aid Hubs</h4><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><li>Dhanmondi &amp; Mohammadpur, Dhaka</li><li>Mirpur &amp; Pallabi Community Hub</li><li>Uttara &amp; Tongi Mutual Care Point</li><li>Old Dhaka &amp; Lalbagh Center</li><li>Agrabad &amp; GEC, Chattogram</li><li>Sylhet Central Neighbor Desk</li></ul></div><div class="lg:col-span-3 flex flex-col gap-space-sm"><h4 class="font-title-sm text-title-sm text-on-surface font-semibold">Safety &amp; Civic Trust</h4><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">pin</span>6-Digit Handover OTP Protocol</li><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>National ID Verified Givers</li><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">health_and_safety</span>Zero-Tolerance Dignity Charter</li><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-primary">volunteer_activism</span>Fair Redistribution Algorithm</li></ul></div><div class="lg:col-span-2 flex flex-col gap-space-sm"><h4 class="font-title-sm text-title-sm text-on-surface font-semibold">Community</h4><ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-primary transition-colors" data-path="stories-and-gratitude" href="#">Dua &amp; Gratitude Wall</a></li><li><a class="hover:text-primary transition-colors" data-path="campaigns" href="#">Emergency Relief</a></li><li><a class="hover:text-primary transition-colors" data-path="impact" href="#">Open Audit &amp; Impact</a></li><li><a class="hover:text-primary transition-colors" data-path="volunteer-network" href="#">Volunteer as Dispatcher</a></li></ul></div></div><div class="mt-space-2xl pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-md text-label-md"><p>© 2025 Hiba Foundation Bangladesh. Free, open, and dignified for all citizens.</p><div class="flex items-center gap-space-lg"><a class="hover:text-on-surface transition-colors" href="#">Privacy Policy</a><a class="hover:text-on-surface transition-colors" href="#">Community Guidelines</a><a class="hover:text-on-surface transition-colors" href="#">Safe Handover Spots</a></div></div></div></footer></body></html>

@@ -52,29 +52,62 @@
         ],
     ];
     $current = request()->route()->getName();
+
+    // ---- phone chrome (design #44: steward shell) -------------------------
+    $pageTitles = [
+        'admin.dashboard' => 'Steward Dashboard',
+        'admin.analytics' => 'Analytics',
+        'admin.audits' => 'Audit trail',
+        'admin.search' => 'Search portal',
+        'admin.listings' => 'Listings Queue',
+        'admin.abuse' => 'Abuse Reports',
+        'admin.verifications' => 'Verifications',
+        'admin.campaigns' => 'Campaigns',
+        'admin.stories' => 'Stories Wall',
+        'admin.users' => 'Users',
+        'admin.courier' => 'Courier APIs',
+        'admin.sms' => 'SMS / OTP Gateways',
+        'admin.branding' => 'Branding & Appearance',
+        'admin.languages' => 'Languages',
+        'admin.settings' => 'General Settings',
+    ];
+    $pageTitle = $pageTitles[$current] ?? 'Steward Portal';
+
+    $queueCount = \App\Models\Listing::where('claim_status', 'available')->count();
+    $safetyCount = \App\Models\AbuseReport::whereIn('status', ['open', 'reviewing'])->count();
 @endphp
 
 <!-- Sidebar (fixed, width 72 = 18rem, exactly as designed) -->
 <div id="adminScrim" class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[55] hidden lg:hidden" aria-hidden="true"></div>
 
-<aside id="adminSidebar" class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-[60] flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)] overflow-y-auto -translate-x-full transition-transform duration-200 ease-out lg:translate-x-0" aria-label="Steward navigation">
+<aside id="adminSidebar" class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-[60] flex flex-col shadow-[0_1px_8px_rgba(0,0,0,0.04)] overflow-y-auto -translate-x-full transition-transform duration-200 ease-out lg:translate-x-0" aria-label="Steward navigation">
 
-    <div class="p-space-lg flex items-center justify-between">
-        <div class="flex items-center gap-space-sm">
-            <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">হ</div>
-            <div>
-                <div class="font-title-sm text-title-sm text-on-surface leading-tight">Hiba</div>
-                <div class="font-label-sm text-label-sm text-on-surface-variant">Super Admin</div>
+    <div class="bg-primary text-on-primary px-space-md pt-space-lg pb-space-md flex flex-col gap-space-sm">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[21px]">volunteer_activism</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-title-sm text-title-sm text-on-primary leading-tight truncate">Hiba Portal</div>
+                    <div class="font-bilingual-hint text-bilingual-hint text-primary-fixed truncate">Super Admin</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15 text-on-primary font-label-sm text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-pulse"></span>Live
+                </span>
+                <button id="adminSidebarClose" type="button" aria-label="Close navigation"
+                        class="lg:hidden w-9 h-9 rounded-lg text-on-primary hover:bg-white/10 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
             </div>
         </div>
-        <div class="flex items-center gap-1.5">
-            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
-                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>Live
-            </div>
-            <button id="adminSidebarClose" type="button" aria-label="Close navigation"
-                    class="lg:hidden w-8 h-8 rounded-lg hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center">
-                <span class="material-symbols-outlined text-[20px]">close</span>
-            </button>
+        <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-1.5 font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary-fixed animate-pulse"></span>Super Admin Session
+            </span>
+            <span class="font-bilingual-hint text-bilingual-hint px-1.5 py-0.5 rounded-full bg-white/15 text-on-primary">v2.4.1</span>
         </div>
     </div>
 
@@ -83,14 +116,24 @@
             <div class="space-y-1">
                 <div class="px-space-sm font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">{{ $group }}</div>
                 @foreach($items as [$route, $icon, $label])
-                    @php $active = $current === $route; @endphp
+                    @php
+                        $active = $current === $route;
+                        $badge = $route === 'admin.listings' ? $queueCount : ($route === 'admin.abuse' ? $safetyCount : 0);
+                    @endphp
                     <a href="{{ route($route) }}"
                        @if($active) aria-current="page" @endif
                        class="flex items-center gap-space-sm px-space-md py-2.5 rounded-xl font-label-lg text-label-lg transition-all
                               {{ $active
                                     ? 'bg-primary text-on-primary shadow-[0_2px_4px_rgba(15,23,42,0.03)]'
                                     : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface' }}">
-                        <span class="material-symbols-outlined text-[20px]">{{ $icon }}</span>{{ $label }}
+                        <span class="material-symbols-outlined text-[20px]">{{ $icon }}</span>
+                        <span class="flex-1">{{ $label }}</span>
+                        @if($badge > 0)
+                            <span class="px-2 py-0.5 rounded-full font-label-sm text-[10px] font-bold
+                                {{ $route === 'admin.abuse' ? 'bg-tertiary-container text-on-tertiary' : 'bg-secondary-container text-on-secondary-container' }}">
+                                {{ $badge }}
+                            </span>
+                        @endif
                     </a>
                 @endforeach
             </div>
@@ -108,8 +151,8 @@
     </div>
 </aside>
 
-<!-- Top bar -->
-<header class="fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between pl-3 pr-space-md lg:px-space-xl gap-space-sm">
+<!-- Top bar (desktop composition; the phone gets its own bar below) -->
+<header class="hidden lg:flex fixed top-0 left-0 lg:left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 items-center justify-between pl-3 pr-space-md lg:px-space-xl gap-space-sm">
 
     <div class="flex items-center gap-space-md flex-1 max-w-lg min-w-0">
         <button id="adminSidebarOpen" type="button" aria-label="Open navigation"
@@ -161,8 +204,81 @@
     </div>
 </header>
 
+<!-- Phone top bar — design #44 (steward dashboard, mobile) -->
+<header class="lg:hidden fixed top-0 inset-x-0 z-40 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 px-gutter-mobile flex items-center justify-between gap-1">
+        <div class="flex items-center gap-1 min-w-0">
+            <button id="adminSidebarOpenMobile" type="button" aria-label="Open navigation"
+                    class="w-11 h-11 -ml-2 flex items-center justify-center rounded-lg text-on-surface shrink-0">
+                <span class="material-symbols-outlined text-[26px]">menu</span>
+            </button>
+            <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-title-sm text-[15px] text-on-surface font-bold tracking-tight truncate">{{ $pageTitle }}</span>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary shrink-0">
+                        <span class="relative flex h-1.5 w-1.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
+                        </span>
+                        <span class="font-label-sm text-[9px] leading-none uppercase font-bold tracking-wider">Live</span>
+                    </span>
+                </div>
+                <span class="font-bilingual-hint text-[11px] text-on-surface-variant leading-none truncate">Super Admin Portal</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-0.5 shrink-0">
+            <a href="{{ route('admin.search') }}" aria-label="Search portal"
+               class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]">search</span>
+            </a>
+            <div class="relative flex items-center justify-center">
+                <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[11px] font-bold shadow-sm">
+                    {{ auth()->user()->avatarGlyph() }}
+                </div>
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-fixed ring-2 ring-surface"></span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Phone bottom nav — design #44 -->
+@php
+    $phoneNav = [
+        ['admin.dashboard', 'dashboard', 'Dashboard', 0],
+        ['admin.listings', 'inbox', 'Queue', $queueCount],
+        ['admin.abuse', 'security', 'Safety', $safetyCount],
+        ['admin.verifications', 'badge', 'Verifications', 0],
+        ['admin.settings', 'tune', 'Settings', 0],
+    ];
+@endphp
+<nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom,0px)]"
+     aria-label="Steward navigation">
+    <div class="flex justify-around items-center h-16 px-space-xs">
+        @foreach($phoneNav as [$route, $icon, $label, $count])
+            @php $active = $current === $route; @endphp
+            <a href="{{ route($route) }}"
+               @if($active) aria-current="page" @endif
+               class="relative flex flex-col items-center justify-center gap-0.5 min-w-[60px] h-12 transition-colors
+                      {{ $active ? 'text-primary font-bold' : 'text-on-surface-variant' }}">
+                <span class="material-symbols-outlined text-[22px]">{{ $icon }}</span>
+                <span class="font-label-sm text-[10px]">{{ $label }}</span>
+                @if($count > 0)
+                    <span class="absolute top-1 right-2.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold flex items-center justify-center
+                                 {{ $route === 'admin.abuse' ? 'bg-tertiary text-on-tertiary' : 'bg-secondary text-on-secondary' }}">
+                        {{ $count }}
+                    </span>
+                @endif
+            </a>
+        @endforeach
+    </div>
+</nav>
+
 <!-- Content canvas -->
-<main class="lg:ml-72 pt-16 min-h-screen">
+<main class="lg:ml-72 pt-16 pb-20 lg:pb-0 min-h-screen">
+
+    {{-- phone-only hub strip (design #44) — every steward screen carries it --}}
+    <x-admin.hub-strip :wards="\App\Models\Ward::orderBy('name_en')->pluck('name_en')->take(6)" />
+
     <div class="px-gutter-mobile sm:px-space-lg lg:px-space-xl py-space-lg">
 
         @if(session('status'))
@@ -186,8 +302,21 @@
 
 @livewireScripts
 <script>
+/* Phone hub strip (design #44) — filled from server values, after the view has rendered. */
+(function initStewardHubStrip() {
+    var ward = document.getElementById('steward-ward');
+    var meta = document.getElementById('steward-strip-meta');
+    if (ward && meta) ward.textContent = meta.dataset.ward || 'All Wards';
+})();
+
 /* Steward sidebar drawer (below lg only — the design itself is desktop-only). */
 (function initAdminDrawer() {
+    document.querySelectorAll('#adminSidebarOpenMobile').forEach(function (extra) {
+        extra.addEventListener('click', function () {
+            var open = document.getElementById('adminSidebarOpen');
+            if (open) open.click();
+        });
+    });
     const sidebar = document.getElementById('adminSidebar');
     const scrim = document.getElementById('adminScrim');
     const openBtn = document.getElementById('adminSidebarOpen');

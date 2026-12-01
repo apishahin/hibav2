@@ -33,6 +33,43 @@
 @else
     @include('partials.header')
 
+    {{-- One shared flash layer, so every screen ("saved", "request sent",
+         "report filed", validation errors) speaks back to the member without
+         each page re-implementing its own banner. --}}
+    @if(session('status') || (isset($errors) && $errors->any()))
+        <div class="fixed inset-x-0 top-[88px] z-[60] px-gutter-mobile pointer-events-none">
+            <div class="max-w-lg mx-auto flex flex-col gap-2">
+                @if(session('status'))
+                    <div id="flash-status" class="pointer-events-auto flex items-start gap-2 px-space-sm py-2.5 rounded-xl bg-primary text-on-primary shadow-lg font-label-md text-label-md">
+                        <span class="material-symbols-outlined text-[18px] shrink-0">check_circle</span>
+                        <p class="min-w-0 flex-1">{{ session('status') }}</p>
+                        <button type="button" onclick="document.getElementById('flash-status').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="বন্ধ করুন">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                @endif
+                @if(isset($errors) && $errors->any())
+                    <div id="flash-error" class="pointer-events-auto flex items-start gap-2 px-space-sm py-2.5 rounded-xl bg-error-container text-on-error-container shadow-lg font-label-md text-label-md">
+                        <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
+                        <ul class="min-w-0 flex-1 list-disc pl-4">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" onclick="document.getElementById('flash-error').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="বন্ধ করুন">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                @endif
+            </div>
+        </div>
+        <script>
+            document.querySelectorAll('#flash-status, #flash-error').forEach((el) => {
+                window.setTimeout(() => el && el.remove(), 7000);
+            });
+        </script>
+    @endif
+
     {{-- A phone-only messenger screen opts out of the page chrome: no site
          footer under a fixed composer, and no second bottom bar fighting it. --}}
     @hasSection('app-shell')

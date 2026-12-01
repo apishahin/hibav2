@@ -96,6 +96,75 @@ class ListingController extends Controller
     }
 
     /**
+     * উপহার পরিচালনা ও সম্পাদনা — edit_manage_gift_listing_listings_id_edit_hiba.
+     * Only the giver may open or save this screen.
+     */
+    public function edit(Request $request, Listing $listing): View
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        return view('pages.listings.edit', [
+            'listing' => $listing->load(['safeHub', 'giver']),
+            'hubs' => SafeHub::with('ward')->get(),
+            'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
+            'claims' => $listing->requests()->with('requester')->latest()->get(),
+        ]);
+    }
+
+    public function update(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['required', 'string', 'max:1000'],
+            'category' => ['required', 'string'],
+            'condition' => ['required', 'in:new,gently-used,functional'],
+            'area' => ['required', 'string', 'max:80'],
+            'handover_mode' => ['required', 'in:pickup,courier'],
+            'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
+        ]);
+
+        $listing->update([
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'category' => $validated['category'],
+            'condition' => str_replace('-', '_', $validated['condition']),
+            'area' => $validated['area'],
+            'area_key' => strtolower(preg_replace('/[^a-z]/i', '', explode(' ', $validated['area'])[0])),
+            'handover_mode' => $validated['handover_mode'],
+            'safe_hub_id' => $validated['safe_hub_id'],
+        ]);
+
+        return redirect()
+            ->route('listings.edit', $listing)
+            ->with('status', 'উপহারের তথ্য সংরক্ষণ করা হয়েছে।');
+    }
+
+    /** সাময়িক স্থগিত (Pause) / পুনরায় প্রকাশ — the design's two-state toggle. */
+    public function toggle(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        $paused = $request->boolean('pause');
+        $listing->update(['claim_status' => $paused ? 'paused' : 'available']);
+
+        return back()->with('status', $paused
+            ? 'উপহারটি সাময়িকভাবে স্থগিত করা হয়েছে — নতুন আবেদন আসবে না।'
+            : 'উপহারটি আবার প্রকাশ করা হয়েছে।');
+    }
+
+    /** অফলাইনে হস্তান্তরিত (Mark Given) — closes the listing without a handover. */
+    public function markGiven(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        $listing->update(['claim_status' => 'completed']);
+
+        return back()->with('status', 'উপহারটি হস্তান্তরিত হিসেবে চিহ্নিত করা হয়েছে। ধন্যবাদ!');
+    }
+
+    /**
      * "Say Thanks" — increments the public blessings counter on the listing
      * and the giver's received-dua tally.
      */
