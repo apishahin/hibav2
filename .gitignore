@@ -34,3 +34,8 @@ Thumbs.db
 desktop.ini
 .composer-lock-hash
 .npm-lock-hash
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar

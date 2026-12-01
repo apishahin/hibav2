@@ -117,6 +117,20 @@ if (Test-Path "public/build/manifest.json") {
     Write-Host "    Fix with:  npm install ; npm run build" -ForegroundColor Yellow
 }
 
+# A downloaded archive sitting in the project folder would be committed and then
+# live in the repository forever. Block that here.
+$strayArchives = Get-ChildItem -File -Include *.zip,*.tar,*.tar.gz,*.7z,*.rar -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch "\\vendor\\|\\node_modules\\" }
+if ($strayArchives) {
+    Write-Bad "Archive files found inside the project folder:"
+    $strayArchives | ForEach-Object { Write-Host "        $($_.Name)  ($([math]::Round($_.Length/1MB,1)) MB)" -ForegroundColor Red }
+    Write-Host ""
+    Write-Host "    These are release files, not source. Committing one puts it in the" -ForegroundColor Yellow
+    Write-Host "    repository forever and every future clone has to download it." -ForegroundColor Yellow
+    Write-Host "    Move them somewhere else, then run this script again." -ForegroundColor Yellow
+    exit 1
+}
+
 $dirty = git status --porcelain
 if ($dirty) {
     Write-Warn2 "uncommitted changes will be included:"
@@ -232,6 +246,8 @@ Write-Host ""
 Write-Host "=== Published ===" -ForegroundColor Green
 Write-Host "  repository : $Remote" -ForegroundColor DarkGray
 Write-Host "  branch     : $Branch"
-Write-Host "  commit     : $head ($commits commits)" -ForegroundColor DarkGray
+$finalHead = (git rev-parse --short HEAD).Trim()
+$finalCount = (git rev-list --count HEAD).Trim()
+Write-Host "  pushed commit : $finalHead ($finalCount commits)" -ForegroundColor DarkGray
 Write-Host ""
 Write-Host "Check it in a browser, then tell me to start the next batch." -ForegroundColor Yellow
