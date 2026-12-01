@@ -1,36 +1,50 @@
-FIX 1 - BOTTOM NAV "GIVE" BUTTON  +  FIX 2 - INSTANT TABS
-=========================================================
-দুটি ফাইল, কোনো migration/composer প্যাকেজ নেই।
-npm প্রয়োজন নেই - class গুলো আগেই বিল্ডে আছে, তবে সন্দেহ হলে
-npm run build চালাতে পারেন (ক্ষতি নেই)।
+FEATURE B - CIVIC HONORS & MEDIATOR KIT (সনদ + পরিচয়পত্র)
+==========================================================
+৯টি ফাইল। ⚠️ একটি migration আছে, তাই migrate চালাতেই হবে।
 
-ফাইল
-----
-  resources/views/partials/mobile-nav.blade.php     Give বাটন ঠিক
-  resources/views/pages/profile/show.blade.php      ট্যাব ইনস্ট্যান্ট
+নতুন যা যোগ হচ্ছে
+-----------------
+  /civic-honors                 সনদ ও মিডিয়েটর কার্ড স্ক্রিন
+  /civic-honors/certificate     প্রিন্ট-রেডি A4 সনদ (PDF হিসেবে সেভ করুন)
+  POST /civic-honors/claim      কিট গ্রহণের অনুরোধ + ট্র্যাকিং কোড
 
 ধাপ
 ---
   cd F:\xampp\htdocs\hibav2
-  git tag before-fix1
-  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-fix-nav-tabs.zip" "F:\xampp\htdocs\hibav2"
+  git tag before-honors
+
+  Expand-Archive -Force "$env:USERPROFILE\Downloads\hiba-civic-honors.zip" "F:\xampp\htdocs\hibav2"
+
+  php artisan migrate
+  php artisan db:seed --class=HibaSeeder
+  npm run build
   php artisan view:clear
+  php artisan route:clear
   php artisan serve
+
+  (npm run build লাগবে কারণ নতুন কিছু subtle class যোগ হয়েছে)
 
 পরীক্ষা
 ------
-  /profile খুলুন, মোবাইল উইন্ডোতে:
-   * মাঝের সবুজ বাটন ডিম্বাকৃতি পিল, "Give" পুরোটা দেখা যাবে
-   * My Gifts / Dua Chronicle / Alerts ক্লিক করুন - পেজ রিলোড হবে না
-   * URL-এ #gifts / #duas / #alerts যোগ হবে, রিফ্রেশ দিলেও ট্যাব থাকবে
+  member@hiba.org / password
+  ১) /profile -> "Civic Honors" এর "3 Unlocked" ব্যাজে ক্লিক -> নতুন স্ক্রিন
+  ২) Jute Certificate / Mediator Card ট্যাব বদলান - রিলোড হবে না
+  ৩) Both / বাংলা / English -> নাম বদলাবে
+  ৪) Eco-Courier না Hub -> অ্যাড্রেস ব্লক লুকাবে/দেখাবে
+  ৫) "Claim & Dispatch Civic Kit" -> "Claim Confirmed! Tracking: DH-xxxx"
+  ৬) "Download High-Res PDF" -> নতুন ট্যাবে সনদ -> Print / Save as PDF
+
+⚠ যে তথ্যগুলো আসল ডেটা থেকে আসে
+-------------------------------
+  নাম, বাংলা নাম, ওয়ার্ড, গিফট সংখ্যা (13), কেজ (19.5), দুআ (28),
+  এবং ঠিকানা — সব ডেটাবেস থেকে। তাই ডেমো সিড না চালালে
+  সংখ্যা ০ দেখাবে।
 
 রোলব্যাক
 --------
-  git reset --hard before-fix1
-  php artisan view:clear
+  git reset --hard before-honors
+  php artisan migrate:rollback --step=1
+  npm run build
 
-পুশ
----
-  git add -A
-  git commit -m "Fix bottom-nav Give button; instant profile tabs"
-  powershell -ExecutionPolicy Bypass -File push-now.ps1
+মনে রাখবেন: rollback করলে civic_claims ও delivery_addresses টেবিল
+মুছে যাবে (ডেমো ডেটা, ক্ষতি নেই)।

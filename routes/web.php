@@ -141,6 +141,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/handovers/{handover}/verify', [\App\Http\Controllers\HandoverController::class, 'verify'])->name('handovers.verify');
     Route::get('/handovers/{handover}/complete', [\App\Http\Controllers\HandoverController::class, 'success'])->name('handovers.success');
 
+    // Civic Honors & Mediator Kit — civic_certificate_handover_mediator_card_modal
+    Route::get('/civic-honors', [\App\Http\Controllers\CivicHonorsController::class, 'show'])->name('honors.show');
+    Route::post('/civic-honors/claim', [\App\Http\Controllers\CivicHonorsController::class, 'claim'])->name('honors.claim');
+    Route::get('/civic-honors/certificate', [\App\Http\Controllers\CivicHonorsController::class, 'certificate'])->name('honors.certificate');
+
+    // Donor QR pass scan — screen from scan_donor_qr_code_rabindra_sarobar_table_4
+    Route::get('/handovers/{handover}/scan', [\App\Http\Controllers\HandoverController::class, 'scan'])->name('handovers.scan');
+
     Route::get('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'schedule'])->name('handovers.schedule');
     Route::post('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'store'])->name('handovers.store');
 });

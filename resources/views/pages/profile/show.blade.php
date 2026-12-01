@@ -145,9 +145,10 @@
 <h3 class="font-title-sm text-title-sm text-on-surface font-bold">Civic Honors</h3>
 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">(নাগরিক সম্মাননা)</span>
 </div>
-<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">
+<a href="{{ route('honors.show') }}" class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-0.5 hover:bg-secondary-fixed-dim transition-colors">
         {{ collect($honors)->where("unlocked", true)->count() }} Unlocked
-      </span>
+        <span class="material-symbols-outlined text-[13px]">chevron_right</span>
+      </a>
 </div>
 <!-- Horizontal Scrolling Honor Badges -->
 <div class="flex gap-2.5 overflow-x-auto pb-1 -mx-gutter-mobile px-gutter-mobile no-scrollbar">

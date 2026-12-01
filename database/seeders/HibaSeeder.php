@@ -64,7 +64,7 @@ class HibaSeeder extends Seeder
 
         // ---------------------------------------------------------------- users
         $donors = [
-            ['name' => 'Tanvir Hasan', 'email' => 'tanvir@hiba.org', 'avatar_initial' => 'টি', 'area' => 'Mirpur 10', 'ward_id' => $mirpur->id, 'trust_label' => 'Top Giver ⭐ • 42 shared', 'gifts_given_count' => 42, 'karma_points' => 512, 'civic_tier' => 'Gold'],
+            ['name' => 'Tanvir Hasan', 'name_bn' => 'তানভীর হাসান', 'email' => 'tanvir@hiba.org', 'avatar_initial' => 'টি', 'area' => 'Mirpur 10', 'ward_id' => $mirpur->id, 'trust_label' => 'Top Giver ⭐ • 42 shared', 'gifts_given_count' => 42, 'karma_points' => 512, 'civic_tier' => 'Gold'],
             ['name' => 'Nusrat Jahan', 'email' => 'nusrat@hiba.org', 'avatar_initial' => 'ন', 'area' => 'Dhanmondi 27', 'ward_id' => $dhanmondi->id, 'trust_label' => 'Verified Neighbor ✓ • 19 shared', 'gifts_given_count' => 19, 'karma_points' => 445, 'civic_tier' => 'Silver'],
             ['name' => 'Mahmudul Haque', 'email' => 'mahmudul@hiba.org', 'avatar_initial' => 'ম', 'area' => 'Uttara Sector 7', 'trust_label' => 'Community Pillar 🏅 • 63 shared', 'gifts_given_count' => 63, 'karma_points' => 884, 'civic_tier' => 'Platinum'],
             ['name' => 'Dr. Shahed Ali', 'email' => 'shahed@hiba.org', 'avatar_initial' => 'ডা', 'area' => 'Mohammadpur', 'trust_label' => 'Verified Neighbor ✓ • 8 shared', 'gifts_given_count' => 8, 'karma_points' => 210, 'civic_tier' => 'Silver'],
@@ -110,7 +110,7 @@ class HibaSeeder extends Seeder
 
         // Demo member + steward accounts
         $member = User::updateOrCreate(['email' => 'member@hiba.org'], [
-            'name' => 'Rehana Akter', 'password' => Hash::make('password'),
+            'name' => 'Rehana Akter', 'name_bn' => 'রেহানা আক্তার', 'password' => Hash::make('password'),
             'avatar_initial' => 'র', 'area' => 'Dhanmondi 8A', 'ward_id' => $dhanmondi->id,
             'role' => 'member', 'email_verified_at' => now(),
             'karma_points' => 445, 'xp_points' => 85, 'civic_tier' => 'Gold',
@@ -231,6 +231,18 @@ class HibaSeeder extends Seeder
                 'tone' => 'solid',
             ],
         ];
+
+        // Registered address for the Civic Kit courier card
+        \App\Models\DeliveryAddress::updateOrCreate(
+            ['user_id' => $member->id, 'label' => 'Home'],
+            [
+                'line1' => 'House 42, Road 12/A',
+                'area' => 'Dhanmondi R/A',
+                'city' => 'Dhaka',
+                'postcode' => '1209',
+                'is_default' => true,
+            ]
+        );
 
         // ------------------------------------- demo member's own gift history
         // The persona card shows aggregate counters (13 shared, 28 duas). Those

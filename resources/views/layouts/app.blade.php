@@ -20,6 +20,17 @@
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
 
+    {{-- Screens with their own immersive chrome (camera scanner) opt out of the
+         shared header/footer/bottom-nav via @section('immersive', true). --}}
+    @hasSection('immersive')
+    <main class="w-full bg-surface min-h-screen overflow-x-hidden">
+        @yield('content')
+    </main>
+    @livewireScripts
+    @stack('scripts')
+</body>
+</html>
+@else
     @include('partials.header')
 
     <main class="w-full pt-20 pb-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
@@ -39,3 +50,4 @@
     @stack('scripts')
 </body>
 </html>
+@endif

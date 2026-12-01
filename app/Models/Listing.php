@@ -62,6 +62,19 @@ class Listing extends Model
         return $label ?? \Illuminate\Support\Str::headline((string) $this->category);
     }
 
+    /**
+     * Human label for the stored condition slug ("gently_used" -> "Gently Used").
+     */
+    public function conditionLabel(): string
+    {
+        return match ($this->condition) {
+            'like_new' => 'Like New',
+            'gently_used' => 'Gently Used',
+            'functional' => 'Functional',
+            default => \Illuminate\Support\Str::headline((string) $this->condition),
+        };
+    }
+
     public function isAvailable(): bool
     {
         return $this->claim_status === 'available';

@@ -51,6 +51,42 @@ class HandoverController extends Controller
             ->with('status', 'হস্তান্তর সফলভাবে সম্পন্ন হয়েছে।');
     }
 
+    /**
+     * Donor QR pass scanner — screen from
+     * scan_donor_qr_code_rabindra_sarobar_table_4.
+     *
+     * The real QR payload lives in handovers.qr_auth_token. In the design the
+     * pass is already recognised (the sheet is open), so the matched state is
+     * rendered from the stored token; a mismatch or an already-verified
+     * handover sends the neighbour back to the PIN keypad.
+     */
+    public function scan(Request $request, Handover $handover): View|RedirectResponse
+    {
+        $this->authorizeParticipant($request, $handover);
+
+        // Only scheduled passes can be scanned; finished ones go to the receipt.
+        if ($handover->status === 'verified') {
+            return redirect()->route('handovers.success', $handover);
+        }
+
+        $handover->load(['listing', 'donor', 'recipient', 'mediator', 'safeHub.ward']);
+
+        $scannedToken = (string) $request->query('token', $handover->qr_auth_token);
+        $matched = $scannedToken !== '' && hash_equals((string) $handover->qr_auth_token, $scannedToken);
+
+        if (! $matched) {
+            return redirect()
+                ->route('handovers.pin', $handover)
+                ->withErrors(['pin' => 'QR পাসটি মেলেনি। ম্যানুয়াল কীপ্যাডে ৬-সংখ্যার কোড লিখুন।']);
+        }
+
+        return view('pages.handovers.scan', [
+            'handover' => $handover,
+            'hub' => $handover->safeHub,
+            'code' => (string) $handover->verification_pin,
+        ]);
+    }
+
     /** Completion + gratitude note screen. */
     public function success(Request $request, Handover $handover): View
     {

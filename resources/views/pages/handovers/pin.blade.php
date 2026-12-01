@@ -128,35 +128,11 @@
 </div>
 <input type="hidden" name="pin" id="pin-value" value="" form="pin-form"/>
 <p class="font-bilingual-hint text-bilingual-hint text-center text-on-surface-variant">
-    কোডটি দাতার হাতের পাস থেকে নিন • {{ $handover->formattedPin() }}
+    কোডটি দাতার হাতের পাস দেখে নিন • Ask the donor to read it aloud
 </p>
 @error('pin')
     <p class="font-body-sm text-body-sm text-error text-center bg-error-container rounded-lg py-2 px-3">{{ $message }}</p>
 @enderror
-<!-- Slot 1: '2' -->
-<div class="h-14 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-md text-headline-md font-bold text-primary transition-all duration-150" data-index="1">
-        2
-      </div>
-<!-- Slot 2: '4' -->
-<div class="h-14 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-md text-headline-md font-bold text-primary transition-all duration-150" data-index="2">
-        4
-      </div>
-<!-- Slot 3: '9' -->
-<div class="h-14 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-md text-headline-md font-bold text-primary transition-all duration-150" data-index="3">
-        9
-      </div>
-<!-- Slot 4: '1' -->
-<div class="h-14 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-md text-headline-md font-bold text-primary transition-all duration-150" data-index="4">
-        1
-      </div>
-<!-- Slot 5: Empty (Active cursor) -->
-<div class="h-14 rounded-lg bg-surface-container-high shadow-sm flex items-center justify-center font-headline-md text-headline-md font-bold text-primary transition-all duration-150" data-index="5">
-<span class="w-2.5 h-6 rounded-full bg-primary animate-pulse"></span>
-</div>
-</div>
-<p class="font-bilingual-hint text-bilingual-hint text-center text-on-surface-variant">
-      PIN matched from donor pass <span class="font-semibold text-primary">7 2 4 9 1 •</span>
-</p>
 <form method="POST" action="{{ route('handovers.verify', $handover) }}" id="pin-form" class="flex flex-col gap-space-md">
 @csrf
 <!-- Custom Numeric Keypad -->
@@ -229,7 +205,7 @@
 </section>
 <!-- Sticky Handover Confirmation CTA -->
 <section class="sticky bottom-0 bg-surface/95 backdrop-blur-md pt-2 pb-1 space-y-2">
-<button class="w-full py-3.5 px-4 rounded-xl bg-primary text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.99] transition-all" id="complete-handover-btn" type="button">
+<button class="w-full py-3.5 px-4 rounded-xl bg-primary text-on-primary font-title-sm text-title-sm flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.99] transition-all" id="complete-handover-btn" type="submit">
 <span>Verify PIN &amp; Complete Handover</span>
 <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
 </button>
@@ -242,4 +218,79 @@
 </div>
 </section>
 </div>
+@push('scripts')
+<script>
+(function () {
+    var input  = document.getElementById('pin-value');
+    var slots  = Array.prototype.slice.call(document.querySelectorAll('.pin-slot'));
+    var form   = document.getElementById('pin-form');
+    var confirm= document.getElementById('complete-handover-btn');
+    var qrBtn  = document.getElementById('qr-scan-btn');
+    var value  = '';
+
+    function paint() {
+        slots.forEach(function (slot, i) {
+            var digit = value[i];
+            slot.textContent = '';
+            if (digit) {
+                var span = document.createElement('span');
+                span.textContent = digit;
+                slot.appendChild(span);
+                slot.classList.add('bg-surface-container-high', 'shadow-sm');
+            } else {
+                slot.classList.remove('bg-surface-container-high', 'shadow-sm');
+                // blinking cursor only on the next empty slot
+                if (i === value.length) {
+                    var cur = document.createElement('span');
+                    cur.className = 'pin-cursor w-2.5 h-6 rounded-full bg-primary animate-pulse';
+                    slot.appendChild(cur);
+                }
+            }
+        });
+        input.value = value;
+        var ready = value.length === 6;
+        confirm.className = confirm.className
+            .replace(ready ? ' opacity-50 cursor-not-allowed' : '', '')
+            .trim();
+        if (!ready) confirm.classList.add('opacity-50', 'cursor-not-allowed');
+        else confirm.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    function push(d) { if (value.length < 6) { value += d; paint(); } }
+    function pop()   { value = value.slice(0, -1); paint(); }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.key-btn'), function (btn) {
+        btn.addEventListener('click', function () {
+            var key = btn.dataset.key;
+            if (key === 'backspace') { pop(); return; }
+            if (key === 'qr') {
+                // the photo_camera key on the keypad mirrors the "Scan QR" action
+                window.location.href = '{{ route('handovers.scan', $handover) }}';
+                return;
+            }
+            if (/^[0-9]$/.test(key || '')) { push(key); }
+        });
+    });
+
+    if (qrBtn) {
+        qrBtn.addEventListener('click', function () {
+            window.location.href = '{{ route('handovers.scan', $handover) }}';
+        });
+    }
+
+    // physical keyboard support
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace') { pop(); e.preventDefault(); }
+        else if (/^[0-9]$/.test(e.key)) { push(e.key); }
+        else if (e.key === 'Enter' && value.length === 6) { form.requestSubmit(); }
+    });
+
+    form.addEventListener('submit', function (e) {
+        if (value.length !== 6) { e.preventDefault(); }
+    });
+
+    paint();
+})();
+</script>
+@endpush
 @endsection
