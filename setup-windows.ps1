@@ -1,5 +1,5 @@
 <#
-    Hiba — one-shot Windows setup.
+    Hiba - one-shot Windows setup.
 
     Usage (from the folder that contains this file):
 

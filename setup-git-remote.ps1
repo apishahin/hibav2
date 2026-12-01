@@ -1,5 +1,5 @@
 # =============================================================================
-#  setup-git-remote.ps1 — connect this folder to GitHub once.
+#  setup-git-remote.ps1 - connect this folder to GitHub once.
 #
 #  Run it one time. After that, use apply-patch.ps1 / commit.ps1 / update.ps1.
 #
@@ -36,7 +36,7 @@ function Write-Bad($Text)  { Write-Host "    XX  $Text" -ForegroundColor Red }
 
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host "  Hiba — connect this folder to GitHub    " -ForegroundColor Cyan
+Write-Host "  Hiba - connect this folder to GitHub    " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
 
 # --- 1. Sanity ---------------------------------------------------------------
@@ -121,7 +121,7 @@ Write-Step "Publishing"
 $currentBranch = (git rev-parse --abbrev-ref HEAD).Trim()
 if ($currentBranch -ne $Branch) {
     # Never publish an in-progress patch branch as main: switch to the real one.
-    Write-Warn2 "you are on '$currentBranch' — switching to '$Branch' before publishing"
+    Write-Warn2 "you are on '$currentBranch' - switching to '$Branch' before publishing"
     git checkout -q $Branch
     if ($LASTEXITCODE -ne 0) {
         Write-Bad "Branch '$Branch' does not exist."
@@ -135,7 +135,7 @@ $commitCount = (git rev-list --count HEAD).Trim()
 Write-Ok "$commitCount commit(s) ready to publish"
 
 if ($isEmpty) {
-    Write-Ok "the GitHub repository is empty — this will be the first push"
+    Write-Ok "the GitHub repository is empty - this will be the first push"
     git push -u origin "${currentBranch}:${Branch}"
 } else {
     Write-Warn2 "the GitHub repository already has commits."

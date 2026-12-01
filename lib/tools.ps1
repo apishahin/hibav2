@@ -1,5 +1,5 @@
 # =============================================================================
-#  lib/tools.ps1 — shared helpers for the Hiba maintenance scripts.
+#  lib/tools.ps1 - shared helpers for the Hiba maintenance scripts.
 #
 #  Why this exists: on a typical XAMPP install, `php`, `composer` and `npm` are
 #  often NOT on the PATH. Calling them blindly produces

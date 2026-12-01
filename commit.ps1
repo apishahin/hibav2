@@ -1,5 +1,5 @@
 # =============================================================================
-#  commit.ps1 — stage everything and commit with a message, in one step.
+#  commit.ps1 - stage everything and commit with a message, in one step.
 #
 #      powershell -ExecutionPolicy Bypass -File commit.ps1 -Message "Add handover reminders"
 #      powershell -ExecutionPolicy Bypass -File commit.ps1 -Message "Add handover reminders" -Push

@@ -1,5 +1,5 @@
 # =============================================================================
-#  backup-db.ps1 — copy the SQLite database somewhere safe.
+#  backup-db.ps1 - copy the SQLite database somewhere safe.
 #
 #      powershell -ExecutionPolicy Bypass -File backup-db.ps1
 #      powershell -ExecutionPolicy Bypass -File backup-db.ps1 -Restore ..\hiba-backups\database-20261201-093000.sqlite

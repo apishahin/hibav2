@@ -1,5 +1,5 @@
 # =============================================================================
-#  apply-patch.ps1 — apply a patch, verify it, and only then let you push.
+#  apply-patch.ps1 - apply a patch, verify it, and only then let you push.
 #
 #  THE WORKFLOW THIS ENFORCES
 #    1. You are on a clean, backed-up state (auto snapshot / branch).
@@ -43,7 +43,7 @@ function Write-Bad($Text)   { Write-Host "    XX  $Text" -ForegroundColor Red }
 
 Write-Host ""
 Write-Host "======================================" -ForegroundColor Cyan
-Write-Host "  Hiba — apply and verify a patch    " -ForegroundColor Cyan
+Write-Host "  Hiba - apply and verify a patch    " -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan
 
 # --- 1. Preconditions --------------------------------------------------------
@@ -61,7 +61,7 @@ if (-not (Test-Path $Patch)) {
 }
 
 if (-not (Test-Preflight)) {
-    Write-Bad "Required tools are missing — see the list above."
+    Write-Bad "Required tools are missing - see the list above."
     exit 1
 }
 
@@ -77,7 +77,7 @@ if ($dirty) {
     $answer = Read-Host "    Commit or stash them first? Type 's' to stash and continue (anything else aborts)"
     if ($answer -eq "s") {
         git stash push -m "before-patch-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-        Write-Ok "changes stashed — recover later with: git stash pop"
+        Write-Ok "changes stashed - recover later with: git stash pop"
     } else {
         Write-Bad "Aborted. Nothing was changed."
         exit 1
@@ -157,7 +157,7 @@ if ($phpFiles.Count -eq 0) {
         }
     }
     if ($lintFailed.Count -gt 0) {
-        Write-Bad "$($lintFailed.Count) file(s) have PHP syntax errors — patch NOT committed."
+        Write-Bad "$($lintFailed.Count) file(s) have PHP syntax errors - patch NOT committed."
         Write-Host ""
         Write-Host "    Undo with: powershell -ExecutionPolicy Bypass -File rollback.ps1" -ForegroundColor Yellow
         exit 1
@@ -174,13 +174,13 @@ $previousHash = ""
 if (Test-Path $lockHashFile) { $previousHash = (Get-Content $lockHashFile -Raw).Trim() }
 
 if ($currentHash -ne $previousHash) {
-    Write-Host "    composer.lock changed — installing PHP packages ..."
+    Write-Host "    composer.lock changed - installing PHP packages ..."
     $code = Invoke-Composer @("install", "--no-interaction", "--prefer-dist")
     if ($code -ne 0) { Write-Bad "composer install failed."; exit 1 }
     $currentHash | Set-Content $lockHashFile
     Write-Ok "PHP packages installed"
 } else {
-    Write-Ok "PHP packages unchanged — skipped"
+    Write-Ok "PHP packages unchanged - skipped"
 }
 
 $code = Invoke-Php @("artisan", "migrate", "--force")
@@ -189,7 +189,7 @@ Write-Ok "migrations applied"
 
 Write-Host "    building assets ..."
 $code = Invoke-Npm @("run", "build")
-if ($code -ne 0) { Write-Bad "asset build failed — roll back with rollback.ps1"; exit 1 }
+if ($code -ne 0) { Write-Bad "asset build failed - roll back with rollback.ps1"; exit 1 }
 Write-Ok "assets built"
 
 Invoke-Php @("artisan", "optimize:clear") | Out-Null
@@ -205,7 +205,7 @@ if ($SkipTests) {
     $testsPassed = ($code -eq 0)
 
     if (-not $testsPassed) {
-        Write-Bad "TESTS FAILED — the patch was NOT committed."
+        Write-Bad "TESTS FAILED - the patch was NOT committed."
         Write-Host ""
         Write-Host "    Your $baseBranch branch is untouched. To return:" -ForegroundColor Yellow
         Write-Host "        powershell -ExecutionPolicy Bypass -File rollback.ps1" -ForegroundColor Yellow

@@ -1,5 +1,5 @@
 # =============================================================================
-#  update.ps1 — pull new work from git and apply it to your local XAMPP copy.
+#  update.ps1 - pull new work from git and apply it to your local XAMPP copy.
 #
 #  Run this INSTEAD of re-downloading a zip every time.
 #

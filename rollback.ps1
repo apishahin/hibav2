@@ -1,5 +1,5 @@
 # =============================================================================
-#  rollback.ps1 — return to the last good state, in one command.
+#  rollback.ps1 - return to the last good state, in one command.
 #
 #  Three levels, pick one:
 #
@@ -43,11 +43,11 @@ function Write-Bad($Text)  { Write-Host "    XX  $Text" -ForegroundColor Red }
 
 Write-Host ""
 Write-Host "======================================" -ForegroundColor Yellow
-Write-Host "  Hiba — roll back to a good state   " -ForegroundColor Yellow
+Write-Host "  Hiba - roll back to a good state   " -ForegroundColor Yellow
 Write-Host "======================================" -ForegroundColor Yellow
 
 if (-not (Test-Path ".git")) {
-    Write-Bad "No .git here — nothing to roll back with git."
+    Write-Bad "No .git here - nothing to roll back with git."
     Write-Host "    For a hand-copied mess, restore the database instead:"
     Write-Host "        powershell -ExecutionPolicy Bypass -File backup-db.ps1 -Restore ..\hiba-backups\<file>.sqlite"
     exit 1
@@ -80,7 +80,7 @@ if ((Test-Path $markerPath) -and (-not $Commit)) {
             git branch -D $patchBranchFromMarker 2>$null | Out-Null
             Remove-Item $markerPath -ErrorAction SilentlyContinue
 
-            Write-Ok "back on $baseBranchFromMarker — the patch attempt was discarded"
+            Write-Ok "back on $baseBranchFromMarker - the patch attempt was discarded"
             Write-Host ""
             Write-Host "    Rescue copies of anything it produced are in ..\hiba-backups" -ForegroundColor DarkGray
             Write-Host "=== Rolled back ===" -ForegroundColor Green
@@ -161,7 +161,7 @@ if ($RestoreDb) {
         Copy-Item $newest "database\database.sqlite" -Force
         Write-Ok "database restored from $(Split-Path $newest -Leaf)"
     } else {
-        Write-Warn2 "No database backup found — the current database was kept."
+        Write-Warn2 "No database backup found - the current database was kept."
     }
 }
 
@@ -173,7 +173,7 @@ Write-Ok "caches cleared"
 
 $code = Invoke-Php @("artisan", "migrate", "--force")
 if ($code -ne 0) {
-    Write-Warn2 "migrations reported a problem — check the output above."
+    Write-Warn2 "migrations reported a problem - check the output above."
 } else {
     Write-Ok "migrations in sync with the restored code"
 }
@@ -190,6 +190,6 @@ if (Test-Path "package.json") {
 
 Write-Host ""
 Write-Host "=== Rolled back ===" -ForegroundColor Green
-Write-Host "Now at: $((git rev-parse --short HEAD).Trim()) — $((git log -1 --pretty=%s).Trim())"
+Write-Host "Now at: $((git rev-parse --short HEAD).Trim()) - $((git log -1 --pretty=%s).Trim())"
 Write-Host ""
 Write-Host "Rescue copies are in $backupDir if you need anything back." -ForegroundColor DarkGray

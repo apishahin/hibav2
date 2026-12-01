@@ -1,5 +1,5 @@
 # =============================================================================
-#  refresh.ps1 — apply code changes you already have on disk.
+#  refresh.ps1 - apply code changes you already have on disk.
 #
 #  Use this when files were copied in by hand (no git). It re-runs everything a
 #  code change usually needs: dependencies (only if lock files moved), migrations,
