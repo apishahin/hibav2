@@ -196,7 +196,7 @@
 </blockquote>
 <!-- Rich Visual Proof Photo -->
 <div class="relative w-full h-64 rounded-xl overflow-hidden shadow-inner group/img">
-<img class="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105" data-alt="A warm, candid photo of six neatly wrapped, colorful cozy winter blankets stacked cleanly inside a bright, clean room with soft natural sunlight streaming through a window. Natural documentary style, warm tones of emerald green and ivory." src="/images/b02fc44a1924.jpg"/>
+<img alt="A warm, candid photo of six neatly wrapped, colorful cozy winter blankets stacked cleanly inside a bright, clean room with soft natural sunlight streaming through a window. Natural" class="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105" data-alt="A warm, candid photo of six neatly wrapped, colorful cozy winter blankets stacked cleanly inside a bright, clean room with soft natural sunlight streaming through a window. Natural documentary style, warm tones of emerald green and ivory." src="/images/b02fc44a1924.jpg"/>
 <div class="absolute bottom-3 left-3 bg-inverse-surface/80 text-inverse-on-surface backdrop-blur-md px-3 py-1 rounded-md text-label-sm flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[16px] text-primary-fixed">photo_camera</span>
 <span>Verified Photo from Handover</span>
@@ -271,8 +271,8 @@
             </p>
 </blockquote>
 <div class="grid grid-cols-2 gap-space-sm h-52 rounded-xl overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="A desk photo showcasing neatly lined-up college science textbooks including physics and calculus guidebooks in Bengali and English next to a clean scientific calculator. Bright warm ambient student room lighting." src="/images/76e87f894893.jpg"/>
-<img class="w-full h-full object-cover" data-alt="Close up view of clean academic books tied with a friendly handmade note saying 'Best wishes for your exam - Keep going' in neat handwritten Bengali script." src="/images/7bac95622514.jpg"/>
+<img alt="A desk photo showcasing neatly lined-up college science textbooks including physics and calculus guidebooks in Bengali and English next to a clean scientific calculator. Bright war" class="w-full h-full object-cover" data-alt="A desk photo showcasing neatly lined-up college science textbooks including physics and calculus guidebooks in Bengali and English next to a clean scientific calculator. Bright warm ambient student room lighting." src="/images/76e87f894893.jpg"/>
+<img alt="Close up view of clean academic books tied with a friendly handmade note saying 'Best wishes for your exam - Keep going' in neat handwritten Bengali script." class="w-full h-full object-cover" data-alt="Close up view of clean academic books tied with a friendly handmade note saying 'Best wishes for your exam - Keep going' in neat handwritten Bengali script." src="/images/7bac95622514.jpg"/>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
 <div class="flex items-center gap-2">
@@ -334,7 +334,7 @@
             </p>
 </blockquote>
 <div class="relative w-full h-64 rounded-xl overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="A clean, polished lightweight chrome medical wheelchair resting on a warm sunlit apartment balcony filled with potted green plants and marigolds in Dhaka. Respectful, uplifting and peaceful atmosphere." src="/images/735418aeb504.jpg"/>
+<img alt="A clean, polished lightweight chrome medical wheelchair resting on a warm sunlit apartment balcony filled with potted green plants and marigolds in Dhaka. Respectful, uplifting and" class="w-full h-full object-cover" data-alt="A clean, polished lightweight chrome medical wheelchair resting on a warm sunlit apartment balcony filled with potted green plants and marigolds in Dhaka. Respectful, uplifting and peaceful atmosphere." src="/images/735418aeb504.jpg"/>
 <div class="absolute bottom-3 left-3 bg-inverse-surface/80 text-inverse-on-surface backdrop-blur-md px-3 py-1 rounded-md text-label-sm flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[16px] text-primary-fixed">check_circle</span>
 <span>Safety & Sanitization Inspected</span>
@@ -399,7 +399,7 @@
             </p>
 </blockquote>
 <div class="relative w-full h-56 rounded-xl overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="A modern, high-quality wooden infant crib and clean folded baby stroller inside a cozy nursery corner with soft warm lighting and pastel colors. Tidy and serene family setting in Dhaka." src="/images/7605c3618e30.jpg"/>
+<img alt="A modern, high-quality wooden infant crib and clean folded baby stroller inside a cozy nursery corner with soft warm lighting and pastel colors. Tidy and serene family setting in D" class="w-full h-full object-cover" data-alt="A modern, high-quality wooden infant crib and clean folded baby stroller inside a cozy nursery corner with soft warm lighting and pastel colors. Tidy and serene family setting in Dhaka." src="/images/7605c3618e30.jpg"/>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
 <div class="flex items-center gap-2">
@@ -460,7 +460,7 @@
             </p>
 </blockquote>
 <div class="relative w-full h-56 rounded-xl overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="A vintage classic black Butterfly manual pedal sewing machine on a neat wooden workbench surrounded by colorful spools of cotton thread and measuring tapes inside a sunlit craft room in Sylhet." src="/images/24b7202a143e.jpg"/>
+<img alt="A vintage classic black Butterfly manual pedal sewing machine on a neat wooden workbench surrounded by colorful spools of cotton thread and measuring tapes inside a sunlit craft ro" class="w-full h-full object-cover" data-alt="A vintage classic black Butterfly manual pedal sewing machine on a neat wooden workbench surrounded by colorful spools of cotton thread and measuring tapes inside a sunlit craft room in Sylhet." src="/images/24b7202a143e.jpg"/>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
 <div class="flex items-center gap-2">
@@ -521,7 +521,7 @@
             </p>
 </blockquote>
 <div class="relative w-full h-56 rounded-xl overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="A durable business laptop sitting open on an organized wooden study desk in Rajshahi, showing a code editor screen with warm desk lamp lighting and a cup of tea beside it." src="/images/8ef41aa6f3f3.jpg"/>
+<img alt="A durable business laptop sitting open on an organized wooden study desk in Rajshahi, showing a code editor screen with warm desk lamp lighting and a cup of tea beside it." class="w-full h-full object-cover" data-alt="A durable business laptop sitting open on an organized wooden study desk in Rajshahi, showing a code editor screen with warm desk lamp lighting and a cup of tea beside it." src="/images/8ef41aa6f3f3.jpg"/>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
 <div class="flex items-center gap-2">

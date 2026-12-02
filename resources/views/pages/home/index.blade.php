@@ -24,7 +24,10 @@
                 <div class="inline-flex items-center gap-space-xs bg-surface-container-high/80 backdrop-blur-md px-space-md py-space-xs rounded-full shadow-sm">
                     <span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
                     <span class="font-label-md text-label-md text-on-surface font-semibold">Active Hub: Dhaka City</span>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded-full">1,240 gifts ready</span>
+                    {{-- Count comes from the DB (HomeController $totalCount); the "1,240" in the
+                 original screen was invented, so it is only used as a label when the
+                 live figure is bigger than what the feed can show. --}}
+                    <span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded-full">{{ number_format($totalCount) }} gifts ready</span>
                 </div>
             </div>
 
@@ -57,7 +60,7 @@
                         </a>
                         <a class="inline-flex items-center justify-center gap-space-xs px-space-xl py-space-md rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-high transition-all" href="#discovery-feed">
                             <span class="material-symbols-outlined text-[20px] text-primary">search</span>
-                            <span>Explore 1,240+ Free Items</span>
+                            <span>Explore {{ number_format($totalCount) }}+ Free Items</span>
                         </a>
                     </div>
 

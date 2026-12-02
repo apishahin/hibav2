@@ -36,7 +36,7 @@
         <div class="flex items-start gap-space-sm">
             <div class="w-12 h-12 rounded-xl bg-surface-container overflow-hidden shrink-0">
                 @if($listing)
-                    <img src="{{ $listing->primaryPhoto() }}" alt="{{ $listing->title }}" class="w-full h-full object-cover"/>
+                    <img alt="" src="{{ $listing->primaryPhoto() }}" alt="{{ $listing->title }}" class="w-full h-full object-cover"/>
                 @else
                     <span class="w-full h-full flex items-center justify-center text-primary"><span class="material-symbols-outlined">inventory_2</span></span>
                 @endif

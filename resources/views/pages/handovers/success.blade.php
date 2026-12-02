@@ -43,7 +43,7 @@
 <!-- Item Mini Summary -->
 <div class="flex items-center gap-space-md bg-surface-container-low p-space-sm rounded-lg">
 <div class="w-14 h-14 rounded-lg bg-surface-container flex-shrink-0 overflow-hidden shadow-inner">
-<img class="w-full h-full object-cover" data-alt="A crafted clean wooden infant convertible crib cot gently wrapped with protective cloth in warm afternoon natural daylight at an outdoor Dhaka community pavilion table" src="/images/b1f1c16f004c.jpg"/>
+<img alt="A crafted clean wooden infant convertible crib cot gently wrapped with protective cloth in warm afternoon natural daylight at an outdoor Dhaka community pavilion table" class="w-full h-full object-cover" data-alt="A crafted clean wooden infant convertible crib cot gently wrapped with protective cloth in warm afternoon natural daylight at an outdoor Dhaka community pavilion table" src="/images/b1f1c16f004c.jpg"/>
 </div>
 <div class="flex flex-col min-w-0">
 <span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Gifted Item</span>

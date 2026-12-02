@@ -50,7 +50,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-12">
 <!-- Image showcase with high contextual narrative -->
 <div class="lg:col-span-6 relative min-h-[340px] lg:min-h-full">
-<img class="w-full h-full object-cover" data-alt="Warm Bengali community gathering in rural Kurigram, where volunteers sort handmade quilts, wool blankets, and winter sweaters in a warmly lit open courtyard during cool evening twilight. Candid, dignified photojournalism with soft natural lighting and warm emerald tones." src="/images/40b5448adb11.jpg"/>
+<img alt="Warm Bengali community gathering in rural Kurigram, where volunteers sort handmade quilts, wool blankets, and winter sweaters in a warmly lit open courtyard during cool evening twi" class="w-full h-full object-cover" data-alt="Warm Bengali community gathering in rural Kurigram, where volunteers sort handmade quilts, wool blankets, and winter sweaters in a warmly lit open courtyard during cool evening twilight. Candid, dignified photojournalism with soft natural lighting and warm emerald tones." src="/images/40b5448adb11.jpg"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-between p-space-lg">
 <div class="flex items-center justify-between">
 <span class="inline-flex items-center gap-space-xs bg-error-container text-on-error-container font-label-md text-label-md px-space-md py-space-xs rounded-full font-semibold shadow-sm">
@@ -162,7 +162,7 @@
 <article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="Young primary school pupils in colorful uniforms sharing neatly stacked textbooks, geometric sets, and notebooks in a bright rural classroom in Bangladesh. Natural light, joyful smiles, clean composition highlighting educational dignity." src="/images/e09985d9b2a2.jpg"/>
+<img alt="Young primary school pupils in colorful uniforms sharing neatly stacked textbooks, geometric sets, and notebooks in a bright rural classroom in Bangladesh. Natural light, joyful sm" class="w-full h-full object-cover" data-alt="Young primary school pupils in colorful uniforms sharing neatly stacked textbooks, geometric sets, and notebooks in a bright rural classroom in Bangladesh. Natural light, joyful smiles, clean composition highlighting educational dignity." src="/images/e09985d9b2a2.jpg"/>
 <div class="absolute top-space-sm left-space-sm bg-primary-fixed text-on-primary-fixed px-space-sm py-space-xs rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">school</span>
                 Active Drive
@@ -210,7 +210,7 @@
 <article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="Gently used aluminum wheelchairs, crutches, and healthcare mobility gear arranged meticulously in a spotless Dhaka community clinic. Clean documentary photograph symbolizing restorative mutual care and respectful assistance." src="/images/5a6555cc27d8.jpg"/>
+<img alt="Gently used aluminum wheelchairs, crutches, and healthcare mobility gear arranged meticulously in a spotless Dhaka community clinic. Clean documentary photograph symbolizing restor" class="w-full h-full object-cover" data-alt="Gently used aluminum wheelchairs, crutches, and healthcare mobility gear arranged meticulously in a spotless Dhaka community clinic. Clean documentary photograph symbolizing restorative mutual care and respectful assistance." src="/images/5a6555cc27d8.jpg"/>
 <div class="absolute top-space-sm left-space-sm bg-secondary-fixed text-on-secondary-fixed px-space-sm py-space-xs rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">accessible</span>
                 High Need
@@ -261,7 +261,7 @@
 <article class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="Burlap sacks of chickpeas, dates, lentils, and mustard oil arranged traditionally in a clean storehouse in Chittagong. Soft morning light showcasing staple grains and pantry staples ready for community allocation." src="/images/0a0712842c62.jpg"/>
+<img alt="Burlap sacks of chickpeas, dates, lentils, and mustard oil arranged traditionally in a clean storehouse in Chittagong. Soft morning light showcasing staple grains and pantry staple" class="w-full h-full object-cover" data-alt="Burlap sacks of chickpeas, dates, lentils, and mustard oil arranged traditionally in a clean storehouse in Chittagong. Soft morning light showcasing staple grains and pantry staples ready for community allocation." src="/images/0a0712842c62.jpg"/>
 <div class="absolute top-space-sm left-space-sm bg-surface-container-highest text-on-surface px-space-sm py-space-xs rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
 <span class="material-symbols-outlined text-[14px]">event</span>
                 Upcoming Drive

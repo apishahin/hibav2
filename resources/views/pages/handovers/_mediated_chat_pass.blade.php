@@ -53,7 +53,7 @@
         <div class="w-full bg-surface-container-lowest rounded-xl p-space-sm flex items-center justify-between gap-2 shadow-sm border border-outline-variant/25">
             <div class="flex items-center gap-2 min-w-0">
                 <div class="relative w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-surface-container">
-                    <img src="{{ $listing?->primaryPhoto() }}" alt="{{ $listing?->title }}" class="w-full h-full object-cover"/>
+                    <img alt="" src="{{ $listing?->primaryPhoto() }}" alt="{{ $listing?->title }}" class="w-full h-full object-cover"/>
                     <span class="absolute bottom-0 right-0 px-1 rounded-tl bg-primary-container font-label-sm text-[9px] font-bold text-on-primary">
                         {{ str_replace('#WSH-00', '#', $wishId) }}
                     </span>

@@ -165,7 +165,7 @@
 <div class="flex items-start gap-3 pl-1">
 <!-- User Avatar with Verified Micro-badge -->
 <div class="relative shrink-0">
-<img class="w-11 h-11 rounded-full object-cover shadow-sm" data-alt="Warm photographic portrait of Tariqul Islam, a middle-aged dignified Bangladeshi man wearing an off-white cotton Punjabi, looking kindly at the camera with soft natural daylight." src="/images/37dee2dc833f.jpg"/>
+<img alt="Warm photographic portrait of Tariqul Islam, a middle-aged dignified Bangladeshi man wearing an off-white cotton Punjabi, looking kindly at the camera with soft natural daylight." class="w-11 h-11 rounded-full object-cover shadow-sm" data-alt="Warm photographic portrait of Tariqul Islam, a middle-aged dignified Bangladeshi man wearing an off-white cotton Punjabi, looking kindly at the camera with soft natural daylight." src="/images/37dee2dc833f.jpg"/>
 <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary ring-2 ring-surface-container-lowest" title="NID Verified Neighbor">
 <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
 </span>

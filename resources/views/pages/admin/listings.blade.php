@@ -55,7 +55,7 @@
         @forelse($listings as $listing)
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md px-space-lg py-space-md border-t border-outline-variant/40 items-center">
                 <div class="lg:col-span-5 flex items-center gap-space-sm min-w-0">
-                    <img src="{{ $listing->primaryPhoto() }}" alt=""
+                    <img alt="" src="{{ $listing->primaryPhoto() }}" alt=""
                          class="w-12 h-12 rounded-lg object-cover bg-surface-container shrink-0"/>
                     <div class="min-w-0">
                         <p class="font-label-lg text-label-lg text-on-surface truncate">{{ $listing->title }}</p>

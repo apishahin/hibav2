@@ -123,7 +123,7 @@
 <!-- Image Gallery Showcase -->
 <div class="flex flex-col gap-space-sm bg-surface-container-lowest p-space-md rounded-2xl shadow-sm">
 <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-container">
-<img class="w-full h-full object-cover" data-alt="A clean, flat-lay arrangement of Bangladesh NCTB secondary school textbooks for Grade 9 and 10, including Physics, Chemistry, Higher Mathematics, and Bengali literature books with colorful illustrated covers, accompanied by an open geometric compass set and two tidy spiral notebooks. Natural morning sunlight illuminates the scene on a warm wooden desk, warm emerald and honey amber highlights, candid documentary style, crisp and dignified." src="/images/dd974edb5cec.jpg"/>
+<img alt="A clean, flat-lay arrangement of Bangladesh NCTB secondary school textbooks for Grade 9 and 10, including Physics, Chemistry, Higher Mathematics, and Bengali literature books with " class="w-full h-full object-cover" data-alt="A clean, flat-lay arrangement of Bangladesh NCTB secondary school textbooks for Grade 9 and 10, including Physics, Chemistry, Higher Mathematics, and Bengali literature books with colorful illustrated covers, accompanied by an open geometric compass set and two tidy spiral notebooks. Natural morning sunlight illuminates the scene on a warm wooden desk, warm emerald and honey amber highlights, candid documentary style, crisp and dignified." src="/images/dd974edb5cec.jpg"/>
 <div class="absolute top-space-sm left-space-sm">
 <span class="px-space-md py-1 rounded-full bg-primary-container/95 text-on-primary backdrop-blur-md font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-md">
 <span class="material-symbols-outlined text-[14px]">auto_stories</span>
@@ -137,16 +137,16 @@
 <!-- Thumbnail Row -->
 <div class="grid grid-cols-4 gap-space-sm">
 <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-surface-container ring-2 ring-primary cursor-pointer">
-<img class="w-full h-full object-cover" data-alt="Close-up detail of crisp paper pages of a science textbook with immaculate binding, NCTB logo visible, no markings or pen scribbles, bright natural indoor daylight." src="/images/5c6e474d17a2.jpg"/>
+<img alt="Close-up detail of crisp paper pages of a science textbook with immaculate binding, NCTB logo visible, no markings or pen scribbles, bright natural indoor daylight." class="w-full h-full object-cover" data-alt="Close-up detail of crisp paper pages of a science textbook with immaculate binding, NCTB logo visible, no markings or pen scribbles, bright natural indoor daylight." src="/images/5c6e474d17a2.jpg"/>
 </div>
 <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-surface-container opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-<img class="w-full h-full object-cover" data-alt="Secondary school Higher Mathematics and Biology guidebooks stacked neatly showing uncreased spine corners and clean edges, warm sunlight." src="/images/d216878d40db.jpg"/>
+<img alt="Secondary school Higher Mathematics and Biology guidebooks stacked neatly showing uncreased spine corners and clean edges, warm sunlight." class="w-full h-full object-cover" data-alt="Secondary school Higher Mathematics and Biology guidebooks stacked neatly showing uncreased spine corners and clean edges, warm sunlight." src="/images/d216878d40db.jpg"/>
 </div>
 <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-surface-container opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-<img class="w-full h-full object-cover" data-alt="Included supplementary items: stainless steel math geometry box with protractor, ruler, and two unused ruled lecture notebooks." src="/images/96e3dca26625.jpg"/>
+<img alt="Included supplementary items: stainless steel math geometry box with protractor, ruler, and two unused ruled lecture notebooks." class="w-full h-full object-cover" data-alt="Included supplementary items: stainless steel math geometry box with protractor, ruler, and two unused ruled lecture notebooks." src="/images/96e3dca26625.jpg"/>
 </div>
 <div class="relative aspect-[4/3] rounded-lg overflow-hidden bg-surface-container opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-<img class="w-full h-full object-cover" data-alt="Donor packaging: books carefully wrapped in an eco-friendly beige cotton tote bag with a handwritten motivational blessing note in Bengali on top." src="/images/3f7b628903d6.jpg"/>
+<img alt="Donor packaging: books carefully wrapped in an eco-friendly beige cotton tote bag with a handwritten motivational blessing note in Bengali on top." class="w-full h-full object-cover" data-alt="Donor packaging: books carefully wrapped in an eco-friendly beige cotton tote bag with a handwritten motivational blessing note in Bengali on top." src="/images/3f7b628903d6.jpg"/>
 </div>
 </div>
 </div>

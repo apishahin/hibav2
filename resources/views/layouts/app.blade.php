@@ -73,14 +73,14 @@
     {{-- A phone-only messenger screen opts out of the page chrome: no site
          footer under a fixed composer, and no second bottom bar fighting it. --}}
     @hasSection('app-shell')
-    <main class="w-full pt-20 pb-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
+    <main class="w-full pt-16 pb-20 lg:pt-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
         <div class="lg:max-w-[1400px] lg:mx-auto">
             @yield('content')
         </div>
     </main>
     @include('partials.request-modal')
     @else
-    <main class="w-full pt-20 pb-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
+    <main class="w-full pt-16 pb-20 lg:pt-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
         @yield('content')
     </main>
 

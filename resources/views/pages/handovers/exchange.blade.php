@@ -60,7 +60,7 @@
             {{-- item --}}
             <div class="lg:col-span-5 flex items-start gap-space-md min-w-0">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container">
-                    <img src="{{ $item?->primaryPhoto() }}" alt="{{ $item?->title }}" class="w-full h-full object-cover"/>
+                    <img alt="" src="{{ $item?->primaryPhoto() }}" alt="{{ $item?->title }}" class="w-full h-full object-cover"/>
                 </div>
                 <div class="flex flex-col gap-1 min-w-0">
                     <div class="flex flex-wrap items-center gap-1.5">

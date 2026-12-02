@@ -39,7 +39,12 @@ class HomeController extends Controller
             'featuredCampaign' => Campaign::active()->where('is_featured', true)->first(),
             'stories' => GratitudeNote::with('author')->public()->latest()->take(3)->get(),
             'heroPhoto' => $heroPhoto,
-            'totalCount' => Category::where('slug', 'all')->value('display_count') ?? 1240,
+            // Live figure first; the seeded category display_count is marketing copy
+            // ("1,240 gifts ready") and is only a fallback for an empty dev database.
+            'totalCount' => max(
+                Listing::whereNotNull('published_at')->count(),
+                (int) Category::where('slug', 'all')->value('display_count')
+            ),
             'showLoadMore' => $listings->count() >= 8,
         ]);
     }

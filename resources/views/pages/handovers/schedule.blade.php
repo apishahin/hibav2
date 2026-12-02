@@ -68,7 +68,7 @@
         </span>
 </div>
 <div class="flex items-center gap-space-sm">
-<img class="w-16 h-16 rounded-xl object-cover shrink-0 bg-surface-container-high" data-alt="Warmly lit handcrafted wooden baby convertible crib with smooth polished beige pine slats, clean minimalist Scandinavian design in a peaceful Dhaka residential nursery, soft natural daylight" src="/images/b62285b41717.jpg"/>
+<img alt="Warmly lit handcrafted wooden baby convertible crib with smooth polished beige pine slats, clean minimalist Scandinavian design in a peaceful Dhaka residential nursery, soft natura" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-surface-container-high" data-alt="Warmly lit handcrafted wooden baby convertible crib with smooth polished beige pine slats, clean minimalist Scandinavian design in a peaceful Dhaka residential nursery, soft natural daylight" src="/images/b62285b41717.jpg"/>
 <div class="flex flex-col min-w-0 flex-1">
 <h2 class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Baby Wooden Convertible Crib</h2>
 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">কাঠের তৈরি শিশুর দোলনা ও খাট • খুব ভালো অবস্থা</span>
@@ -240,7 +240,7 @@
 <span class="font-label-sm text-label-sm font-semibold text-on-surface">Scheduled On-Duty Stewards for Saturday:</span>
 <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-2.5">
-<img class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Nusrat Jahan, a respected middle-aged Bengali woman community trustee in a graceful light emerald cotton saree smiling warmly and authentically against an outdoor green garden background" src="/images/123130384ce7.jpg"/>
+<img alt="Portrait of Nusrat Jahan, a respected middle-aged Bengali woman community trustee in a graceful light emerald cotton saree smiling warmly and authentically against an outdoor green" class="w-9 h-9 rounded-full object-cover" data-alt="Portrait of Nusrat Jahan, a respected middle-aged Bengali woman community trustee in a graceful light emerald cotton saree smiling warmly and authentically against an outdoor green garden background" src="/images/123130384ce7.jpg"/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1">
 <span class="font-label-md text-label-md font-semibold text-on-surface">Nusrat Jahan</span>
@@ -256,7 +256,7 @@
 </div>
 <div class="flex items-center justify-between p-2.5 rounded-lg bg-surface-container-low">
 <div class="flex items-center gap-2.5">
-<img class="w-9 h-9 rounded-full object-cover" data-alt="Warm natural portrait of Tanvir Hasan, a young civic volunteer and university student in a smart navy kurta in Dhaka, outdoors in peaceful ambient park sunlight, calm and trustworthy" src="/images/7227524bb4a7.jpg"/>
+<img alt="Warm natural portrait of Tanvir Hasan, a young civic volunteer and university student in a smart navy kurta in Dhaka, outdoors in peaceful ambient park sunlight, calm and trustwort" class="w-9 h-9 rounded-full object-cover" data-alt="Warm natural portrait of Tanvir Hasan, a young civic volunteer and university student in a smart navy kurta in Dhaka, outdoors in peaceful ambient park sunlight, calm and trustworthy" src="/images/7227524bb4a7.jpg"/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1">
 <span class="font-label-md text-label-md font-semibold text-on-surface">Tanvir Hasan</span>

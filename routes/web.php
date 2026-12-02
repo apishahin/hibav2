@@ -18,6 +18,16 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', HomeController::class)->name('home');
+
+// Language switch — the header's EN | বাংলা control used to be a dead <button>
+// with no handler, while admin/general-settings has shipped a locale.default
+// setting since the first batch. This makes the control honest: it stores the
+// reader's choice and returns them to the page they were on.
+Route::get('/locale/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, ['en', 'bn'], true), 404);
+    session(['locale' => $locale]);
+    return back(fallback: route('home'));
+})->name('locale.switch');
 // Public mediator registry lookup — the QR printed on a mediator pass resolves
 // here and must work without a session (civic_honors_active_mediator_card_modal).
 Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerificationController::class, 'show'])

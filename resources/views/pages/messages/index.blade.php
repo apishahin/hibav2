@@ -96,7 +96,7 @@
                 </span>
 </div>
 <div class="flex items-center gap-space-xs mt-[2px]">
-<img class="w-5 h-5 rounded object-cover shrink-0" data-alt="A neat stack of colorful Bangladeshi NCTB Grade 9-10 textbooks tied together with a clean twine string resting on a warm wooden desk, soft natural daylight, warm emerald and cream tones, photorealistic editorial style." src="/images/0220305397a5.jpg"/>
+<img alt="A neat stack of colorful Bangladeshi NCTB Grade 9-10 textbooks tied together with a clean twine string resting on a warm wooden desk, soft natural daylight, warm emerald and cream " class="w-5 h-5 rounded object-cover shrink-0" data-alt="A neat stack of colorful Bangladeshi NCTB Grade 9-10 textbooks tied together with a clean twine string resting on a warm wooden desk, soft natural daylight, warm emerald and cream tones, photorealistic editorial style." src="/images/0220305397a5.jpg"/>
 <span class="font-body-sm text-body-sm text-on-surface-variant truncate">Full Set Grade 9-10 NCTB Textbooks</span>
 </div>
 </div>

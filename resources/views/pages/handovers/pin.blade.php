@@ -28,7 +28,7 @@
 <section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm space-y-space-sm">
 <div class="flex items-start gap-space-sm">
 <div class="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container">
-<img class="w-full h-full object-cover" data-alt="A warm natural light photograph of a handcrafted solid baby wooden convertible crib resting gently on a clean minimal floor, warm emerald and honey amber highlights, peaceful domestic mutual aid aesthetic." src="/images/48138a217221.jpg"/>
+<img alt="A warm natural light photograph of a handcrafted solid baby wooden convertible crib resting gently on a clean minimal floor, warm emerald and honey amber highlights, peaceful domes" class="w-full h-full object-cover" data-alt="A warm natural light photograph of a handcrafted solid baby wooden convertible crib resting gently on a clean minimal floor, warm emerald and honey amber highlights, peaceful domestic mutual aid aesthetic." src="/images/48138a217221.jpg"/>
 </div>
 <div class="flex-1 min-w-0">
 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed/60 text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold mb-1">

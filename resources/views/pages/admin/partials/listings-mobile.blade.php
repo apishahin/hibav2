@@ -79,7 +79,7 @@
             </div>
 
             <div class="flex items-start gap-2.5">
-                <img src="{{ $listing->primaryPhoto() }}" alt=""
+                <img alt="" src="{{ $listing->primaryPhoto() }}" alt=""
                      class="w-14 h-14 rounded-xl object-cover bg-surface-container shrink-0"/>
                 <div class="min-w-0">
                     <p class="font-title-sm text-title-sm text-on-surface font-bold leading-snug">{{ $listing->title }}</p>

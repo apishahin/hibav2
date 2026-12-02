@@ -372,7 +372,7 @@
 <!-- Sample Item Feed Card (Dignified Airbnb/Olio style) -->
 <div class="rounded-2xl bg-surface-container-lowest p-space-md shadow-sm mb-space-lg">
 <div class="relative w-full h-44 rounded-xl overflow-hidden mb-space-md bg-surface-container">
-<img class="w-full h-full object-cover" data-alt="Gently used clean winter jacket and knitted warm sweaters neatly folded on a clean wooden table in a brightly lit peaceful room, soft morning daylight, warm tones, high quality community donation photo" src="/images/a768a70801c5.jpg"/>
+<img alt="Gently used clean winter jacket and knitted warm sweaters neatly folded on a clean wooden table in a brightly lit peaceful room, soft morning daylight, warm tones, high quality com" class="w-full h-full object-cover" data-alt="Gently used clean winter jacket and knitted warm sweaters neatly folded on a clean wooden table in a brightly lit peaceful room, soft morning daylight, warm tones, high quality community donation photo" src="/images/a768a70801c5.jpg"/>
 <!-- Floating Pill -->
 <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm">
 <span class="w-2 h-2 rounded-full bg-primary" id="previewTagDot"></span>

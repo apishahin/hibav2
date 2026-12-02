@@ -162,7 +162,7 @@
                     <article class="group flex flex-col rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
                         <div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container">
                             <a href="{{ route('listings.show', $listing) }}" class="block w-full h-full">
-                                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                <img alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                      src="{{ $listing->primaryPhoto() }}" alt="{{ $listing->title }}"/>
                             </a>
                             <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">

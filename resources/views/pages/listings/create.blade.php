@@ -82,7 +82,7 @@
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
 <!-- Uploaded Thumbnail 1: Primary Cover -->
 <div class="relative group rounded-xl overflow-hidden shadow-sm aspect-square bg-surface-container">
-<img class="w-full h-full object-cover" data-alt="A clean thick navy blue down winter jacket folded neatly on a light wooden table, natural daylight, soft texture, dignified mutual aid clothing gift" src="/images/188b6039859a.jpg"/>
+<img alt="A clean thick navy blue down winter jacket folded neatly on a light wooden table, natural daylight, soft texture, dignified mutual aid clothing gift" class="w-full h-full object-cover" data-alt="A clean thick navy blue down winter jacket folded neatly on a light wooden table, natural daylight, soft texture, dignified mutual aid clothing gift" src="/images/188b6039859a.jpg"/>
 <div class="absolute top-2 left-2 bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm text-[10px] font-semibold flex items-center gap-1 shadow-sm">
 <span class="material-symbols-outlined text-[12px]">star</span>
 <span>Cover · প্রধান ছবি</span>
@@ -98,7 +98,7 @@
 </div>
 <!-- Uploaded Thumbnail 2: Detail Angle -->
 <div class="relative group rounded-xl overflow-hidden shadow-sm aspect-square bg-surface-container">
-<img class="w-full h-full object-cover" data-alt="Close up view of the inner warm fleece lining and sturdy zipper of a high quality winter coat, sharp focus, clean presentation" src="/images/e3f9b01c06c0.jpg"/>
+<img alt="Close up view of the inner warm fleece lining and sturdy zipper of a high quality winter coat, sharp focus, clean presentation" class="w-full h-full object-cover" data-alt="Close up view of the inner warm fleece lining and sturdy zipper of a high quality winter coat, sharp focus, clean presentation" src="/images/e3f9b01c06c0.jpg"/>
 <div class="absolute bottom-2 left-2 bg-inverse-surface/80 text-inverse-on-surface px-2 py-0.5 rounded-md font-label-sm text-[10px]">
 <span>Detail view</span>
 </div>
@@ -436,7 +436,7 @@
 <div class="rounded-xl overflow-hidden bg-surface-container-lowest shadow-sm flex flex-col">
 <!-- Image with Badges -->
 <div class="relative aspect-[4/3] w-full bg-surface-container overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="Men's warm winter down jacket on display, crisp lighting, dignified presentation for mutual aid free gift platform" id="previewImage" src="/images/2084b386c053.jpg"/>
+<img alt="Men's warm winter down jacket on display, crisp lighting, dignified presentation for mutual aid free gift platform" class="w-full h-full object-cover" data-alt="Men's warm winter down jacket on display, crisp lighting, dignified presentation for mutual aid free gift platform" id="previewImage" src="/images/2084b386c053.jpg"/>
 <!-- Free Tag -->
 <div class="absolute top-3 left-3 flex flex-col gap-1">
 <span class="bg-primary text-on-primary px-space-sm py-0.5 rounded-full font-label-sm text-[11px] font-bold shadow-sm flex items-center gap-1">

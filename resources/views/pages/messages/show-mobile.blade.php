@@ -67,7 +67,7 @@
 <div class="w-full px-gutter-mobile pt-space-sm pb-space-xs bg-surface">
 <div class="w-full bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex items-center justify-between gap-space-sm hover:shadow-md transition-shadow">
 <div class="flex items-center gap-space-sm min-w-0">
-<img class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Neat stack of Grade 9 and 10 NCTB secondary school textbooks tied with a cotton ribbon, clean educational setup, studio warm lighting, Bengali school books with colorful covers on clean desk" src="/images/4333be8be281.jpg"/>
+<img alt="Neat stack of Grade 9 and 10 NCTB secondary school textbooks tied with a cotton ribbon, clean educational setup, studio warm lighting, Bengali school books with colorful covers on " class="w-12 h-12 rounded-lg object-cover shrink-0 bg-surface-container-high" data-alt="Neat stack of Grade 9 and 10 NCTB secondary school textbooks tied with a cotton ribbon, clean educational setup, studio warm lighting, Bengali school books with colorful covers on clean desk" src="/images/4333be8be281.jpg"/>
 <div class="flex flex-col min-w-0">
 <span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Full Set Grade 9-10 NCTB Textbooks</span>
 <div class="flex items-center gap-1 text-on-surface-variant font-bilingual-hint text-bilingual-hint mt-0.5 truncate">
