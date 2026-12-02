@@ -132,6 +132,26 @@ desktop screens are untouched; both halves read the same controller dataset.
 
 ---
 
+## G. Drive `screens_v2` — hybrid decision (2 Dec 2026)
+
+The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decision: adopt its
+**behaviour on the admin/steward side only**, rebuilt in our v1 tokens, public + member stay v1.
+
+| # | v2 screen | Our route | Status |
+|---|---|---|---|
+| 35 | মডারেশন কিউ ও অপব্যবহার রিপোর্ট | `GET /admin/moderation` · `POST /admin/moderation/bulk` | ✅ merged queue, bulk approve/reject (reason mandatory), derived risk column |
+| 39 | অডিট লগ ও সিকিউরিটি লেজার | `GET /admin/audits/export` | ◐ CSV export done; hash-chain + filters pending |
+| 32 | মেডিয়েটর ডেস্ক | `GET /mediator-desk` · `POST /mediator-desk/cases` · `POST …/cases/{case}` | ✅ today's duty table, case files with mandatory reason, decision + close, area roster, flag member |
+| 38 | সদস্য, ভূমিকা ও যাচাইকরণ | `GET /admin/users` | ⬜ member drawer (masked phone, trust, last active) |
+| 34 | প্ল্যাটফর্ম বিশ্লেষণ | `GET /admin/analytics` | ⬜ 7/30/90-day range, empty state, export |
+| 47–51 | সেটিংস (login/mail/storage/system/api) | — | ⬜ new features, not started |
+| 01–31 | public + member v2 screens | ours stay v1 | — by decision |
+
+Cases live in `moderation_cases` (migration `2026_12_02_000001`): reference, type, status,
+decision, mandatory reason, notes, handler, closed_at.
+
+---
+
 ## Coverage
 
 | | Count |

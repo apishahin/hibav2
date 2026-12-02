@@ -231,6 +231,9 @@ Route::middleware('auth')->group(function () {
     // মিডিয়েটর ডেস্ক — mediator_desk_handover_control_hiba
     Route::get('/mediator-desk', [\App\Http\Controllers\MediatorDeskController::class, 'index'])->name('mediator.desk');
     Route::post('/mediator-desk/verify', [\App\Http\Controllers\MediatorDeskController::class, 'verify'])->name('mediator.desk.verify');
+    // v2 screen 32: case files a mediator can open and close.
+    Route::post('/mediator-desk/cases', [\App\Http\Controllers\MediatorDeskController::class, 'openCase'])->name('mediator.desk.case.open');
+    Route::post('/mediator-desk/cases/{case}', [\App\Http\Controllers\MediatorDeskController::class, 'updateCase'])->name('mediator.desk.case.update');
 
     // Civic Honors & Mediator Kit — civic_certificate_handover_mediator_card_modal
     Route::get('/civic-honors', [\App\Http\Controllers\CivicHonorsController::class, 'show'])->name('honors.show');

@@ -212,6 +212,246 @@
                 </div>
             @endforelse
         </section>
+
+        {{-- ================= v2 screen 32 blocks ================= --}}
+        @if(session('status'))
+            <div class="flex items-start gap-2 p-space-md rounded-xl bg-primary-fixed/40" role="status">
+                <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+                <p class="font-body-sm text-body-sm text-on-surface">{{ session('status') }}</p>
+            </div>
+        @endif
+        @if($errors->any())
+            <div class="flex items-start gap-2 p-space-md rounded-xl bg-error-container text-on-error-container" role="alert">
+                <span class="material-symbols-outlined text-[20px]">error</span>
+                <p class="font-body-sm text-body-sm">{{ $errors->first() }}</p>
+            </div>
+        @endif
+
+        {{-- ১. আজকের ডিউটি (today's duty) --}}
+        <section class="flex flex-col gap-space-sm">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="font-title-lg text-title-lg text-on-surface font-bold">আজকের ডিউটি <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-normal">/ Today's duty</span></h2>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest shadow-sm font-label-sm text-label-sm text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[14px]">calendar_today</span> {{ now()->translatedFormat('d M Y') }}
+                </span>
+            </div>
+
+            <div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left min-w-[38rem]">
+                        <thead class="bg-surface-container-low/60">
+                            <tr class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+                                <th class="px-space-md py-3">Slot</th>
+                                <th class="px-space-md py-3">Gift</th>
+                                <th class="hidden md:table-cell px-space-md py-3">Parties</th>
+                                <th class="px-space-md py-3">Status</th>
+                                <th class="px-space-md py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant/40">
+                            @forelse($todaysHandovers as $h)
+                                <tr class="hover:bg-surface-container-low/40">
+                                    <td class="px-space-md py-3 whitespace-nowrap font-label-md text-label-md text-on-surface">
+                                        {{ $h->scheduled_at?->format('h:i A') ?? '—' }}
+                                        <span class="block font-label-sm text-label-sm text-on-surface-variant">{{ $h->safeHub?->name_en }}</span>
+                                    </td>
+                                    <td class="px-space-md py-3 min-w-0">
+                                        <p class="font-label-lg text-label-lg text-on-surface truncate max-w-[16rem]">{{ $h->listing?->title ?? '—' }}</p>
+                                        <p class="font-mono text-[11px] text-on-surface-variant">#HB-{{ str_pad((string) $h->id, 4, '0', STR_PAD_LEFT) }}</p>
+                                    </td>
+                                    <td class="hidden md:table-cell px-space-md py-3 font-label-md text-label-md text-on-surface-variant">
+                                        {{ $h->donor?->name ?? '—' }} → {{ $h->recipient?->name ?? '—' }}
+                                    </td>
+                                    <td class="px-space-md py-3">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label-sm text-label-sm
+                                            {{ $h->status === 'in_progress' ? 'bg-secondary-container/40 text-on-secondary-container' : 'bg-surface-container text-on-surface-variant' }}">
+                                            {{ ucfirst(str_replace('_', ' ', $h->status)) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-space-md py-3 text-right whitespace-nowrap">
+                                        <a href="{{ route('handovers.pin', $h) }}"
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm">
+                                            <span class="material-symbols-outlined text-[15px]">pin</span> কোড যাচাই
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-space-md py-12 text-center">
+                                        <span class="material-symbols-outlined text-[38px] text-outline">event_busy</span>
+                                        <p class="font-title-sm text-title-sm text-on-surface mt-2">আজ আপনার কোনো নির্ধারিত ডিউটি নেই</p>
+                                        <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">
+                                            নতুন হস্তান্তর নির্ধারিত হলে এখানে দেখাবে। — No duty scheduled today.
+                                        </p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        {{-- ২ + ৩. বিবাদ/কেস + এলাকার সদস্য --}}
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+
+            {{-- open cases --}}
+            <section class="xl:col-span-7 flex flex-col gap-space-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-title-lg text-title-lg text-on-surface font-bold">চলমান বিবাদ ও অভিযোগ <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-normal">/ Cases</span></h2>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">{{ $caseCounts['open'] }} open · {{ $caseCounts['closed'] }} closed</span>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    @forelse($cases as $case)
+                        <article class="flex flex-col gap-2 p-space-md rounded-2xl bg-surface-container-lowest shadow-sm">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-mono text-[11px] text-on-surface-variant">{{ $case->reference }} · {{ $case->created_at?->diffForHumans(short: true) }}</p>
+                                    <p class="font-label-lg text-label-lg text-on-surface font-semibold">
+                                        {{ $case->member?->name ?? $case->report?->reference ?? 'Member dispute' }}
+                                    </p>
+                                    <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+                                        {{ ucfirst(str_replace('_', ' ', $case->type)) }}
+                                        @if($case->report) · রিপোর্ট {{ $case->report->reference }} @endif
+                                    </p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full font-label-sm text-label-sm {{ $case->statusTone() }}">
+                                    {{ ucfirst($case->status) }}
+                                </span>
+                            </div>
+
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $case->reason }}</p>
+
+                            @if($case->status !== 'closed')
+                                <form method="POST" action="{{ route('mediator.desk.case.update', $case) }}" class="flex flex-col gap-2 pt-1 border-t border-outline-variant/40">
+                                    @csrf
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <label class="flex flex-col gap-1">
+                                            <span class="font-label-sm text-label-sm text-on-surface-variant">Decision</span>
+                                            <select name="decision" class="h-10 px-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm">
+                                                @foreach(['no_breach' => 'No breach', 'warned' => 'Warning issued', 'suspended' => 'Suspend member', 'referred' => 'Refer to steward'] as $v => $l)
+                                                    <option value="{{ $v }}">{{ $l }}</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                        <label class="flex flex-col gap-1">
+                                            <span class="font-label-sm text-label-sm text-on-surface-variant">Note (min 10 chars)</span>
+                                            <input name="notes" minlength="10" maxlength="600" required
+                                                   class="h-10 px-2 bg-surface-container-low rounded-lg font-body-sm text-body-sm"/>
+                                        </label>
+                                    </div>
+                                    <button type="submit" class="self-start inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                                        <span class="material-symbols-outlined text-[16px]">task_alt</span> যাচাই সম্পন্ন করুন / Close case
+                                    </button>
+                                </form>
+                            @else
+                                <p class="font-label-sm text-label-sm text-primary">
+                                    ✓ {{ $case->decisionLabel() }} — {{ $case->handler?->name ?? 'mediator' }}, {{ $case->closed_at?->diffForHumans(short: true) }}
+                                </p>
+                            @endif
+                        </article>
+                    @empty
+                        <div class="flex items-center gap-space-sm p-space-md rounded-2xl bg-surface-container-lowest shadow-sm">
+                            <span class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary shrink-0">
+                                <span class="material-symbols-outlined text-[20px]">verified_user</span>
+                            </span>
+                            <div class="min-w-0">
+                                <p class="font-label-lg text-label-lg text-on-surface font-semibold">এই এলাকায় কোনো চলমান বিবাদ নেই</p>
+                                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">নতুন কেস খুললে এখানেই দেখা যাবে।</p>
+                            </div>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+
+            {{-- area roster + flag form --}}
+            <section class="xl:col-span-5 flex flex-col gap-space-sm">
+                <h2 class="font-title-lg text-title-lg text-on-surface font-bold">এলাকার সদস্য তালিকা <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-normal">/ Area members</span></h2>
+
+                <div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left min-w-[22rem]">
+                            <thead class="bg-surface-container-low/60">
+                                <tr class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+                                    <th class="px-space-md py-3">Member</th>
+                                    <th class="px-space-md py-3">Trust</th>
+                                    <th class="px-space-md py-3 text-right">Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant/40">
+                                @forelse($areaMembers as $m)
+                                    <tr class="hover:bg-surface-container-low/40">
+                                        <td class="px-space-md py-2.5 min-w-0">
+                                            <p class="font-label-md text-label-md text-on-surface truncate">{{ $m->name }}</p>
+                                            <p class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">{{ $m->area ?? '—' }}</p>
+                                        </td>
+                                        <td class="px-space-md py-2.5">
+                                            <span class="inline-flex px-2 py-0.5 rounded-full font-label-sm text-label-sm
+                                                {{ $m->trust_label === 'suspended' ? 'bg-error-container text-on-error-container' : 'bg-surface-container text-on-surface-variant' }}">
+                                                {{ $m->trust_label ?? 'member' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-space-md py-2.5 text-right">
+                                            <button type="button"
+                                                    class="flag-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm"
+                                                    data-member-id="{{ $m->id }}" data-member-name="{{ $m->name }}">
+                                                <span class="material-symbols-outlined text-[15px]">flag</span>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="3" class="px-space-md py-10 text-center font-bilingual-hint text-bilingual-hint text-on-surface-variant">
+                                            এই ওয়ার্ডে কোনো সদস্য পাওয়া যায়নি।
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {{-- flag form (v2: reason mandatory) --}}
+                <form method="POST" action="{{ route('mediator.desk.case.open') }}" id="flag-form"
+                      class="flex flex-col gap-2 p-space-md rounded-2xl bg-surface-container-lowest shadow-sm">
+                    @csrf
+                    <input type="hidden" name="member_id" id="flag-member-id"/>
+                    <input type="hidden" name="type" value="member_flag"/>
+                    <p class="font-label-lg text-label-lg text-on-surface font-semibold">
+                        সদস্য ফ্ল্যাগ করুন <span id="flag-target" class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-normal">— pick a member above</span>
+                    </p>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label-sm text-label-sm text-on-surface-variant">কারণ (বাধ্যতামূলক, min 10 chars)</span>
+                        <textarea name="reason" rows="3" minlength="10" maxlength="600" required
+                                  class="w-full rounded-lg bg-surface-container-low text-on-surface text-body-sm p-2.5 focus:outline-none focus:ring-2 focus:ring-primary/25"
+                                  placeholder="কী ঘটেছে এবং কেন এই সদস্যকে ফ্ল্যাগ করা হচ্ছে…"></textarea>
+                    </label>
+                    <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-space-md py-2 rounded-lg bg-surface-container text-tertiary-container border border-tertiary-container/30 font-label-md text-label-md">
+                        <span class="material-symbols-outlined text-[16px]">flag</span> কেস খুলুন / Open case
+                    </button>
+                </form>
+            </section>
+        </div>
+
+@push('scripts')
+<script>
+    (function () {
+        const form = document.getElementById('flag-form');
+        if (!form) return;
+        const idField = document.getElementById('flag-member-id');
+        const target = document.getElementById('flag-target');
+        document.querySelectorAll('.flag-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                idField.value = btn.dataset.memberId;
+                target.textContent = '— ' + btn.dataset.memberName;
+                idField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                form.querySelector('textarea').focus({ preventScroll: true });
+            });
+        });
+    })();
+</script>
+@endpush
     </div>
 </div>
 @endsection
