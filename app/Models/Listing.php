@@ -47,11 +47,19 @@ class Listing extends Model
         return $this->hasOne(Handover::class);
     }
 
+    /**
+     * URL of the cover photo.
+     *
+     * Three shapes exist in `photo_paths`: v1 artwork ("/images/x.jpg"), a local
+     * upload ("/storage/listings/…webp", served through the public/storage symlink)
+     * and a remote upload (a full https URL when the R2 disk is active). All three
+     * work as-is in an <img src>, so they are returned unchanged.
+     */
     public function primaryPhoto(): string
     {
-        $photos = $this->photo_paths ?? [];
+        $photos = array_values(array_filter((array) ($this->photo_paths ?? [])));
 
-        return $photos[0] ?? '/images/placeholder.jpg';
+        return $photos[0] ?? '/images/eb491abf17c5.jpg';
     }
 
     /**

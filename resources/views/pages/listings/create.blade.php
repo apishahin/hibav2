@@ -58,7 +58,24 @@
 <div class="max-w-[1280px] mx-auto px-margin py-space-xl w-full">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
 <!-- LEFT COLUMN: The 60-Second Smart Form (8 Cols) -->
-<form class="lg:col-span-8 flex flex-col gap-space-xl" id="createListingForm" onsubmit="event.preventDefault(); publishItemSuccess();">
+<form class="lg:col-span-8 flex flex-col gap-space-xl" id="createListingForm"
+      method="POST" action="{{ route('listings.store') }}" enctype="multipart/form-data">
+@csrf
+
+{{-- A rejected form must say why — otherwise Publish looks like it did nothing. --}}
+@if($errors->any())
+<div class="rounded-xl bg-error-container px-space-lg py-space-md shadow-sm">
+<p class="font-label-lg text-label-lg font-semibold text-on-error-container flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px]">error</span>
+উপহারটি প্রকাশ করা যায়নি — {{ $errors->count() }}টি তথ্য ঠিক করতে হবে
+</p>
+<ul class="mt-1 list-disc pl-5 font-body-sm text-body-sm text-on-error-container">
+@foreach($errors->all() as $message)
+<li>{{ $message }}</li>
+@endforeach
+</ul>
+</div>
+@endif
 <!-- Section 1: Photos & Identification -->
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <div class="flex items-center justify-between">
@@ -77,49 +94,23 @@
 <div class="flex flex-col gap-space-sm">
 <label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
 <span>Item Photographs (ছবি সমূহ)</span>
-<span class="font-label-sm text-label-sm text-primary font-medium">2 of 5 uploaded</span>
+<span class="font-label-sm text-label-sm text-primary font-medium" id="photoCount">0 of 6 photos</span>
 </label>
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm">
-<!-- Uploaded Thumbnail 1: Primary Cover -->
-<div class="relative group rounded-xl overflow-hidden shadow-sm aspect-square bg-surface-container">
-<img alt="A clean thick navy blue down winter jacket folded neatly on a light wooden table, natural daylight, soft texture, dignified mutual aid clothing gift" class="w-full h-full object-cover" data-alt="A clean thick navy blue down winter jacket folded neatly on a light wooden table, natural daylight, soft texture, dignified mutual aid clothing gift" src="/images/188b6039859a.jpg"/>
-<div class="absolute top-2 left-2 bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm text-[10px] font-semibold flex items-center gap-1 shadow-sm">
-<span class="material-symbols-outlined text-[12px]">star</span>
-<span>Cover · প্রধান ছবি</span>
-</div>
-<div class="absolute inset-0 bg-on-surface/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-space-xs">
-<button class="w-8 h-8 rounded-full bg-surface text-error hover:bg-error-container flex items-center justify-center shadow-md transition-colors" title="Delete photo" type="button">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-surface text-on-surface flex items-center justify-center shadow-md hover:bg-surface-container transition-colors" title="Rotate/Crop" type="button">
-<span class="material-symbols-outlined text-[18px]">crop_rotate</span>
-</button>
-</div>
-</div>
-<!-- Uploaded Thumbnail 2: Detail Angle -->
-<div class="relative group rounded-xl overflow-hidden shadow-sm aspect-square bg-surface-container">
-<img alt="Close up view of the inner warm fleece lining and sturdy zipper of a high quality winter coat, sharp focus, clean presentation" class="w-full h-full object-cover" data-alt="Close up view of the inner warm fleece lining and sturdy zipper of a high quality winter coat, sharp focus, clean presentation" src="/images/e3f9b01c06c0.jpg"/>
-<div class="absolute bottom-2 left-2 bg-inverse-surface/80 text-inverse-on-surface px-2 py-0.5 rounded-md font-label-sm text-[10px]">
-<span>Detail view</span>
-</div>
-<div class="absolute inset-0 bg-on-surface/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-space-xs">
-<button class="w-8 h-8 rounded-full bg-surface text-error hover:bg-error-container flex items-center justify-center shadow-md transition-colors" title="Delete photo" type="button">
-<span class="material-symbols-outlined text-[18px]">delete</span>
-</button>
-<button class="w-8 h-8 rounded-full bg-surface text-primary flex items-center justify-center shadow-md hover:bg-surface-container transition-colors" title="Set as primary cover" type="button">
-<span class="material-symbols-outlined text-[18px]">stars</span>
-</button>
-</div>
-</div>
-<!-- Interactive Upload Placeholder Box -->
-<label class="rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer aspect-square flex flex-col items-center justify-center p-space-sm text-center group">
-<input accept="image/*" class="hidden" multiple="" type="file"/>
+<!-- v2 screens 20 + 49: the design's two sample thumbnails were decorative; this is the real
+     uploader. Photos are compressed on the server (resized, metadata stripped, WebP) before they
+     are stored, so a 9 MB phone photo lands as a few hundred KB. -->
+<!-- Browser-side preview of the chosen files (nothing uploaded yet) -->
+<div id="photoPreview" class="contents"></div>
+<label class="rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer aspect-square flex flex-col items-center justify-center p-space-sm text-center group border-2 border-dashed border-outline-variant/60">
+<input name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" id="photosInput" onchange="syncPhotoPreview(this)"/>
 <div class="w-10 h-10 rounded-full bg-surface-container-high group-hover:bg-primary-fixed text-primary flex items-center justify-center mb-space-xs transition-colors">
 <span class="material-symbols-outlined text-[22px]">add_a_photo</span>
 </div>
 <span class="font-label-md text-label-md text-on-surface font-semibold">+ Add Photo</span>
 <span class="font-bilingual-hint text-[11px] text-on-surface-variant">আরও ছবি যোগ করুন</span>
 </label>
+
 <!-- Upload Guidelines Box -->
 <div class="rounded-xl bg-surface-container-high p-space-sm flex flex-col justify-center gap-1 text-on-surface-variant font-bilingual-hint text-[11px]">
 <div class="flex items-center gap-1 text-primary font-semibold">
@@ -136,7 +127,9 @@
 <span>Item Title (উপহারের নাম ও সংক্ষেপ) *</span>
 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Be clear and descriptive</span>
 </label>
-<input class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="itemTitleInput" oninput="syncPreviewTitle(this.value)" placeholder="e.g. Warm Winter Jacket, Class 10 Textbook Set..." required="" type="text" value="Men's Warm Winter Down Jacket (Size XL)"/>
+<input class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('title') ? 'ring-2 ring-error' : '' }}"
+       id="itemTitleInput" name="title" oninput="syncPreviewTitle(this.value)" maxlength="120" required
+       placeholder="e.g. Warm Winter Jacket, Class 10 Textbook Set..." type="text" value="{{ old('title') }}"/>
 <!-- Quick Pill Suggestion Chips -->
 <div class="flex flex-wrap items-center gap-space-xs mt-space-xs">
 <span class="font-label-sm text-label-sm text-on-surface-variant">Quick suggestions:</span>
@@ -161,54 +154,65 @@
 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Select the closest match</span>
 </label>
 <div class="grid grid-cols-2 sm:grid-cols-3 gap-space-xs" id="categorySelector">
-<!-- Category 1 (Selected) -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-primary-container text-on-primary shadow-sm" onclick="selectCategory(this, 'Clothing &amp; Winter')" type="button">
-<span class="material-symbols-outlined text-[20px]">dry_cleaning</span>
+<!-- Warm Clothing &amp; Winter -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="winter_warmth" class="sr-only peer" {{ old('category', 'winter_warmth') === 'winter_warmth' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">dry_cleaning</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Warm Clothing &amp; Winter</span>
 <span class="font-bilingual-hint text-[11px] opacity-90 truncate">শীতবস্ত্র ও পোশাক</span>
 </div>
-</button>
-<!-- Category 2 -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-surface-container-low hover:bg-surface-container text-on-surface" onclick="selectCategory(this, 'Books &amp; Education')" type="button">
-<span class="material-symbols-outlined text-primary text-[20px]">menu_book</span>
+</label>
+
+<!-- Books &amp; Education -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="books_study" class="sr-only peer" {{ old('category', 'winter_warmth') === 'books_study' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">menu_book</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Books &amp; Education</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">বই ও শিক্ষা উপকরণ</span>
+<span class="font-bilingual-hint text-[11px] opacity-90 truncate">বই ও শিক্ষা উপকরণ</span>
 </div>
-</button>
-<!-- Category 3 -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-surface-container-low hover:bg-surface-container text-on-surface" onclick="selectCategory(this, 'Baby &amp; Children')" type="button">
-<span class="material-symbols-outlined text-primary text-[20px]">child_care</span>
+</label>
+
+<!-- Baby &amp; Children -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="kids_baby" class="sr-only peer" {{ old('category', 'winter_warmth') === 'kids_baby' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">child_care</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Baby &amp; Children</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">শিশু ও মাতৃত্ব</span>
+<span class="font-bilingual-hint text-[11px] opacity-90 truncate">শিশু ও মাতৃত্ব</span>
 </div>
-</button>
-<!-- Category 4 -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-surface-container-low hover:bg-surface-container text-on-surface" onclick="selectCategory(this, 'Healthcare &amp; Mobility')" type="button">
-<span class="material-symbols-outlined text-primary text-[20px]">ecg_heart</span>
+</label>
+
+<!-- Healthcare &amp; Mobility -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="medical_mobility" class="sr-only peer" {{ old('category', 'winter_warmth') === 'medical_mobility' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">ecg_heart</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Healthcare &amp; Mobility</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">স্বাস্থ্য ও চিকিৎসা</span>
+<span class="font-bilingual-hint text-[11px] opacity-90 truncate">স্বাস্থ্য ও চিকিৎসা</span>
 </div>
-</button>
-<!-- Category 5 -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-surface-container-low hover:bg-surface-container text-on-surface" onclick="selectCategory(this, 'Home &amp; Kitchen')" type="button">
-<span class="material-symbols-outlined text-primary text-[20px]">kitchen</span>
+</label>
+
+<!-- Home &amp; Kitchen -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="home_kitchen" class="sr-only peer" {{ old('category', 'winter_warmth') === 'home_kitchen' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">kitchen</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Home &amp; Kitchen</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">গৃহস্থালি সরঞ্জাম</span>
+<span class="font-bilingual-hint text-[11px] opacity-90 truncate">গৃহস্থালি সরঞ্জাম</span>
 </div>
-</button>
-<!-- Category 6 -->
-<button class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all bg-surface-container-low hover:bg-surface-container text-on-surface" onclick="selectCategory(this, 'Digital Devices')" type="button">
-<span class="material-symbols-outlined text-primary text-[20px]">devices</span>
+</label>
+
+<!-- Electronics &amp; Study -->
+<label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
+<input type="radio" name="category" value="electronics" class="sr-only peer" {{ old('category', 'winter_warmth') === 'electronics' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">devices</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Electronics &amp; Study</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">ডিজিটাল ডিভাইস</span>
+<span class="font-bilingual-hint text-[11px] opacity-90 truncate">ডিজিটাল ডিভাইস</span>
 </div>
-</button>
+</label>
 </div>
 </div>
 </div>
@@ -231,38 +235,43 @@
 <label class="font-label-lg text-label-lg text-on-surface">Condition (উপহারের অবস্থা) *</label>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm" id="conditionGroup">
 <!-- Like New (Active) -->
-<button class="condition-card text-left p-space-md rounded-xl bg-primary-container text-on-primary shadow-sm transition-all flex flex-col justify-between" onclick="setCondition(this, 'Like-New / নতুনের মতো')" type="button">
+<label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-primary-container text-on-primary shadow-sm transition-all flex flex-col justify-between">
+<input type="radio" name="condition" value="new" class="sr-only peer" {{ old('condition', 'new') === 'new' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Like-New</span>
 <span class="material-symbols-outlined text-[18px]">verified</span>
 </div>
 <p class="font-bilingual-hint text-[12px] opacity-90 leading-tight">নতুনের মতো — Spotless, barely used, washed and immaculate.</p>
-</button>
+</label>
 <!-- Gently Used -->
-<button class="condition-card text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between" onclick="setCondition(this, 'Gently Used / ভালো অবস্থা')" type="button">
+<label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between">
+<input type="radio" name="condition" value="gently-used" class="sr-only peer" {{ old('condition') === 'gently-used' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Gently Used</span>
 <span class="material-symbols-outlined text-outline text-[18px]">check_circle</span>
 </div>
 <p class="font-bilingual-hint text-[12px] text-on-surface-variant leading-tight">ভালো অবস্থা — Fully functional with honest minor signs of wear.</p>
-</button>
+</label>
 <!-- Needs Minor TLC -->
-<button class="condition-card text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between" onclick="setCondition(this, 'Needs TLC / মেরামত উপযোগী')" type="button">
+<label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between">
+<input type="radio" name="condition" value="functional" class="sr-only peer" {{ old('condition') === 'functional' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Needs Minor TLC</span>
 <span class="material-symbols-outlined text-outline text-[18px]">handyman</span>
 </div>
 <p class="font-bilingual-hint text-[12px] text-on-surface-variant leading-tight">মেরামত উপযোগী — Usable, but benefits from quick stitching or battery.</p>
-</button>
+</label>
 </div>
 </div>
 <!-- Description & Donor Backstory Note -->
 <div class="flex flex-col gap-space-xs">
 <div class="flex items-center justify-between">
 <label class="font-label-lg text-label-lg text-on-surface" for="donorNoteInput">Gift Note &amp; Details (উপহারের বিবরণ ও বার্তা)</label>
-<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Optional, but deeply appreciated</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Required — উপহারের বিবরণ দিন</span>
 </div>
-<textarea class="w-full bg-surface-container-low rounded-lg p-space-md font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner resize-none" id="donorNoteInput" oninput="syncPreviewDesc(this.value)" placeholder="e.g. Size XL warm down jacket, freshly laundered, very warm for northern cold wave. All zips working perfectly. Giving with sincere dua." rows="3">Size XL down jacket, freshly washed &amp; sanitized. Has sturdy windproof lining, perfect for elderly relatives or cold-wave relief in northern districts. Giving with love!</textarea>
+<textarea class="w-full bg-surface-container-low rounded-lg p-space-md font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner resize-none {{ $errors->has('description') ? 'ring-2 ring-error' : '' }}"
+          id="donorNoteInput" name="description" oninput="syncPreviewDesc(this.value)" maxlength="1000" required rows="3"
+          placeholder="e.g. Size XL warm down jacket, freshly laundered, very warm for northern cold wave. All zips working perfectly. Giving with sincere dua.">{{ old('description') }}</textarea>
 </div>
 <!-- Urgency & Intended Beneficiary Tags -->
 <div class="flex flex-col gap-space-xs">
@@ -323,13 +332,14 @@
 <!-- Thana / Area -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-sm text-label-sm text-on-surface-variant" for="areaSelect">Area / Thana (থানা / এলাকা)</label>
-<select class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="areaSelect" onchange="syncLocation(this.value)">
-<option selected="" value="Dhanmondi, Dhaka">Dhanmondi (ধানমন্ডি)</option>
-<option value="Mirpur, Dhaka">Mirpur (মিরপুর)</option>
-<option value="Uttara, Dhaka">Uttara (উত্তরা)</option>
-<option value="Mohammadpur, Dhaka">Mohammadpur (মোহাম্মদপুর)</option>
-<option value="Banani, Dhaka">Banani (বনানী)</option>
-<option value="Old Dhaka, Dhaka">Old Dhaka (পুরান ঢাকা)</option>
+<select name="area" required id="areaSelect" onchange="syncLocation(this.value)"
+        class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('area') ? 'ring-2 ring-error' : '' }}">
+<option value="Dhanmondi 27" @selected(old('area') === 'Dhanmondi 27')>Dhanmondi (ধানমন্ডি)</option>
+<option value="Mirpur 10" @selected(old('area') === 'Mirpur 10')>Mirpur (মিরপুর)</option>
+<option value="Uttara Sector 7" @selected(old('area') === 'Uttara Sector 7')>Uttara (উত্তরা)</option>
+<option value="Mohammadpur" @selected(old('area') === 'Mohammadpur')>Mohammadpur (মোহাম্মদপুর)</option>
+<option value="Banani" @selected(old('area') === 'Banani')>Banani (বনানী)</option>
+<option value="Old Dhaka" @selected(old('area') === 'Old Dhaka')>Old Dhaka (পুরান ঢাকা)</option>
 </select>
 </div>
 <!-- Landmark / Ward -->
@@ -338,13 +348,24 @@
 <input class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="landmarkInput" placeholder="e.g. Near Star Kabab, Dhanmondi 2" type="text" value="Near Bengal Shilpalay / 27"/>
 </div>
 </div>
+<!-- Safe Hub (the handover PIN happens here, so the listing has to name one) -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="safe_hub_id">Safe Hub for handover (নিরাপদ হাব) *</label>
+<select name="safe_hub_id" id="safe_hub_id" required
+        class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('safe_hub_id') ? 'ring-2 ring-error' : '' }}">
+@foreach($hubs as $hub)
+<option value="{{ $hub->id }}" @selected((int) old('safe_hub_id') === $hub->id)>{{ $hub->name_en }}{{ $hub->ward ? ' • '.$hub->ward->name_en : '' }}</option>
+@endforeach
+</select>
+<p class="font-bilingual-hint text-[11px] text-on-surface-variant">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
+</div>
 <!-- Handover Preferences -->
 <div class="flex flex-col gap-space-sm">
 <span class="font-label-lg text-label-lg text-on-surface">Supported Handover Methods (হস্তান্তরের উপায়)</span>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
 <!-- Method 1: Public Hub -->
 <label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input checked="" class="accent-primary rounded w-5 h-5 mt-0.5" type="checkbox"/>
+<input type="radio" name="handover_mode" value="pickup" class="accent-primary rounded w-5 h-5 mt-0.5" {{ old('handover_mode', 'pickup') === 'pickup' ? 'checked' : '' }}/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1 font-label-md text-label-md text-on-surface font-semibold">
 <span class="material-symbols-outlined text-[18px] text-primary">diversity_3</span>
@@ -357,7 +378,7 @@
 </label>
 <!-- Method 2: Subsidized Civic Courier -->
 <label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input checked="" class="accent-primary rounded w-5 h-5 mt-0.5" type="checkbox"/>
+<input type="radio" name="handover_mode" value="courier" class="accent-primary rounded w-5 h-5 mt-0.5" {{ old('handover_mode') === 'courier' ? 'checked' : '' }}/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1 font-label-md text-label-md text-on-surface font-semibold">
 <span class="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
@@ -393,7 +414,7 @@
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <!-- Non-Commercial Pledge Checkbox -->
 <label class="flex items-start gap-space-md p-space-md rounded-xl bg-primary-fixed/20 cursor-pointer">
-<input checked="" class="accent-primary rounded w-5 h-5 mt-1" required="" type="checkbox"/>
+<input name="consent" value="1" {{ old('consent', '1') ? 'checked' : '' }} class="accent-primary rounded w-5 h-5 mt-1" required type="checkbox"/>
 <div class="flex flex-col gap-0.5">
 <span class="font-label-lg text-label-lg text-on-surface font-semibold">
                 Hiba Civic Anti-Commercial Charter Affirmation (নাগরিক অঙ্গীকার) *
@@ -413,7 +434,8 @@
 <button class="px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors flex-1 sm:flex-initial text-center" onclick="saveDraftNotification()" type="button">
                 Save Draft
               </button>
-<button class="px-space-xl py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md transition-all flex items-center justify-center gap-space-xs flex-1 sm:flex-initial" id="publishBtn" type="submit">
+<button class="px-space-xl py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md transition-all flex items-center justify-center gap-space-xs flex-1 sm:flex-initial"
+        id="publishBtn" type="submit">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
 <span>Publish Free Gift in 60s (উপহারটি প্রকাশ করুন)</span>
 </button>
@@ -586,7 +608,78 @@
 </div>
 </div>
 </div>
+@if(session('status'))
+{{-- Confirmation card: shown only after a real POST succeeded, never on a click. --}}
+<meta name="listing-published" content="{{ session('status') }}"/>
+@endif
 <!-- Interactive Form Syncing & Micro-Interaction Scripts -->
+<script>
+// Category / condition buttons: the real value lives in a hidden radio, so the server
+// receives what the member actually clicked.
+function paintGroup(root, activeClass, idleClass) {
+    root.querySelectorAll('.category-btn, .condition-card').forEach(function (el) {
+        var on = el.querySelector('input:checked');
+        el.classList.toggle('bg-primary-container', !!on);
+        el.classList.toggle('text-on-primary', !!on);
+        el.classList.toggle('shadow-sm', !!on);
+        el.classList.toggle('bg-surface-container-low', !on);
+        el.classList.toggle('text-on-surface', !on);
+    });
+}
+function selectCategory(input) { paintGroup(document.getElementById('createListingForm')); }
+function setCondition(input) { paintGroup(document.getElementById('createListingForm')); }
+
+function setTitle(value) {
+    var field = document.getElementById('itemTitleInput');
+    field.value = value;
+    syncPreviewTitle(value);
+}
+function syncPreviewTitle(value) {
+    var out = document.getElementById('previewTitle');
+    if (out) out.textContent = value || 'Your gift title appears here';
+}
+function syncPreviewDesc(value) {
+    var out = document.getElementById('previewDesc');
+    if (out) out.textContent = value || 'Your note to neighbours appears here.';
+}
+function syncLocation(value) {
+    var out = document.getElementById('previewLocation');
+    if (out) out.textContent = value || 'Area shown to neighbours';
+}
+
+// Local preview of the chosen photos — nothing has been uploaded at this point.
+function syncPhotoPreview(input) {
+    var grid = document.getElementById('photoPreview');
+    var counter = document.getElementById('photoCount');
+    grid.innerHTML = '';
+    var files = Array.prototype.slice.call(input.files || []).slice(0, 6);
+    if (files.length > 6) {
+        alert('Up to 6 photos per listing — the first 6 will be sent.');
+    }
+    files.forEach(function (file, i) {
+        var wrap = document.createElement('div');
+        wrap.className = 'relative rounded-xl overflow-hidden shadow-sm aspect-square bg-surface-container';
+        var img = document.createElement('img');
+        img.className = 'w-full h-full object-cover';
+        img.alt = 'Selected photo ' + (i + 1);
+        img.src = URL.createObjectURL(file);
+        var tag = document.createElement('div');
+        tag.className = 'absolute top-2 left-2 bg-primary text-on-primary px-2 py-0.5 rounded-full font-label-sm text-[10px] font-semibold';
+        tag.textContent = i === 0 ? 'Cover · প্রধান ছবি' : 'Photo ' + (i + 1);
+        wrap.appendChild(img);
+        wrap.appendChild(tag);
+        grid.appendChild(wrap);
+    });
+    // the live feed preview card should show the member's own cover photo
+    var cover = document.getElementById('previewImage');
+    if (cover && files[0]) { cover.src = URL.createObjectURL(files[0]); }
+    counter.textContent = files.length + ' of 6 photos';
+    if (files.length >= 6) { input.value = ''; }  // keep room for exactly six
+}
+function saveDraftNotification() {
+    alert('Drafts are not stored in this build — press Publish to post the gift, or Cancel to leave.');
+}
+</script>
 
 </div>
 @endsection

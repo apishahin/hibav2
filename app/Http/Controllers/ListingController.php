@@ -8,7 +8,9 @@ use App\Models\SafeHub;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use App\Support\MediaStore;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ListingController extends Controller
 {
@@ -58,6 +60,15 @@ class ListingController extends Controller
         ]);
     }
 
+    /**
+     * A rejected publish must come back to the form with the member's input intact —
+     * not to a blank page, and not back to the form looking as if nothing happened.
+     */
+    protected function failedValidation(Validator $validator): void
+    {
+        throw (new ValidationException($validator))->redirectTo(route('listings.create'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -68,6 +79,9 @@ class ListingController extends Controller
             'area' => ['required', 'string', 'max:80'],
             'handover_mode' => ['required', 'in:pickup,courier'],
             'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
+            // The consent checkbox is part of the design's publish gate; the server
+            // checks it too, so a scripted POST cannot skip it.
+            'consent' => ['accepted'],
             // v2 screens 19 + 49: photos are validated against the saved policy and
             // compressed before they ever reach the disk.
             'photos' => ['nullable', 'array', 'max:6'],
