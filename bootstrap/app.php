@@ -18,6 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.token' => \App\Http\Middleware\AuthenticateApiToken::class,
         ]);
 
+        // v2 screen 50: maintenance switch saved on the system screen, applied to
+        // every web request (stewards keep access so they can turn it off).
+        $middleware->web(append: [
+            \App\Http\Middleware\MaintenanceMode::class,
+        ]);
+
         // v2 screen 47: idle timeout + mandatory-2FA gate for privileged roles.
         // Appended globally so every authenticated request honours the policy
         // saved on the security screen — no route has to opt in.

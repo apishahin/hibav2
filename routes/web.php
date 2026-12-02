@@ -182,6 +182,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'sms'])->name('sms');
     Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'saveSms'])->name('sms.save');
     // v2 screen 51: partner API tokens (read-only scopes).
+    // v2 screens 48–50: mail/SMTP, storage & media, system health.
+    Route::get('/settings/mail', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'mail'])->name('mail');
+    Route::post('/settings/mail', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'saveMail'])->name('mail.save');
+    Route::post('/settings/mail/test', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'testMail'])->name('mail.test');
+    Route::get('/settings/storage', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'storage'])->name('storage');
+    Route::post('/settings/storage', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'saveStorage'])->name('storage.save');
+    Route::post('/settings/storage/sweep', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'sweepMedia'])->name('storage.sweep');
+    Route::get('/settings/system', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'system'])->name('system');
+    Route::post('/settings/system', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'saveSystem'])->name('system.save');
+
     Route::get('/api-access', [\App\Http\Controllers\Admin\ApiAccessController::class, 'index'])->name('api-access');
     Route::post('/api-access', [\App\Http\Controllers\Admin\ApiAccessController::class, 'store'])->name('api-access.store');
     Route::post('/api-access/{token}/revoke', [\App\Http\Controllers\Admin\ApiAccessController::class, 'revoke'])->name('api-access.revoke');

@@ -52,6 +52,9 @@
             ['admin.languages', 'translate', 'Languages'],
             ['admin.settings', 'tune', 'General Settings'],
             ['admin.security', 'shield_lock', 'Login & Authentication'],
+            ['admin.mail', 'mail', 'Mail & SMTP'],
+            ['admin.storage', 'cloud_upload', 'Storage & Media'],
+            ['admin.system', 'monitor_heart', 'System & Maintenance'],
         ],
     ];
     $current = request()->route()->getName();
@@ -76,6 +79,9 @@
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',
         'admin.security' => 'Login & Authentication',
+        'admin.mail' => 'Mail & SMTP',
+        'admin.storage' => 'Storage & Media',
+        'admin.system' => 'System & Maintenance',
     ];
     $pageTitle = $pageTitles[$current] ?? 'Steward Portal';
 

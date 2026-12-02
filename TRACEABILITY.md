@@ -146,7 +146,9 @@ The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decisio
 | 34 | প্ল্যাটফর্ম বিশ্লেষণ | `GET /admin/analytics` · `GET /admin/analytics/export` | ✅ 7/30/90 + custom range, daily/weekly buckets, KPI window, category + area within window, honest empty state, CSV export of the same window. Department-level (বিভাগ) split not built — `wards` has division only, no district rows yet |
 | 47 | লগইন ও প্রমাণীকরণ সেটিংস | `GET/POST /admin/settings/login` | ✅ OTP length/ttl/resend, admin 2FA switch (locked until a transport exists), session lifetime, idle timeout (default OFF), failed-attempt cap + lockout, password policy (4-char floor) wired into register & profile forms with shared messages, stay-signed-in remembered per member |
 | 51 | API অ্যাক্সেস ও টোকেন | `GET/POST /admin/api-access` · `/api/{stats,gifts,hubs,requests}` | ✅ issue (shown once, hash stored), scopes enforced, expiry, revoke with reason, last-used tracking |
-| 48–50 | মেইল / স্টোরেজ / সিস্টেম | — | ⬜ next |
+| 48 | মেইল ও SMTP | `GET/POST /admin/settings/mail` · `POST …/mail/test` | ✅ provider/host/port/encryption, write-only credential, template switches, real test send (reports the live mailer: `log`) |
+| 49 | স্টোরেজ ও মিডিয়া | `GET/POST /admin/settings/storage` · `POST …/storage/sweep` | ✅ driver + limits + presets, real disk usage from `storage/app`, orphan list derived from `listings.photo_paths`, dry-run sweep (deletion refused) |
+| 50 | সিস্টেম ও রক্ষণাবেক্ষণ | `GET/POST /admin/settings/system` | ✅ runtime facts, queue counts, scheduler honesty, working maintenance mode (503 for visitors, stewards keep access, optional window) |
 | 01–31 | public + member v2 screens | ours stay v1 | — by decision |
 
 Cases live in `moderation_cases` (migration `2026_12_02_000001`): reference, type, status,
