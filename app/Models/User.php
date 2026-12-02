@@ -29,6 +29,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'mediator_verified_at' => 'datetime',
+            // v2 screen 38: suspension is a decision with a reason, not just a label.
+            'suspended_at' => 'datetime',
             'password' => 'hashed',
             'is_active_mediator' => 'boolean',
             'waste_diverted_kg' => 'decimal:2',

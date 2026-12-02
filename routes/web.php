@@ -167,6 +167,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [\App\Http\Controllers\Admin\UserAdminController::class, 'index'])->name('users');
     Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateRole'])->name('users.role');
     Route::post('/users/{user}/suspend', [\App\Http\Controllers\Admin\UserAdminController::class, 'toggleActive'])->name('users.suspend');
+    // v2 screen 38: suspend / reinstate from the member drawer, reason mandatory.
+    Route::post('/users/{user}/trust', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateTrust'])->name('users.trust');
 
     // Integrations
     Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'sms'])->name('sms');

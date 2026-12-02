@@ -16,6 +16,23 @@
         description="Every member, mediator and steward on the platform. Roles control what each person can do; suspension hides them from public listings and chat.">
     </x-admin.page-header>
 
+    @if(session('status'))
+        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-primary-fixed/60 px-space-md py-space-sm">
+            <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
+            <p class="font-body-sm text-body-sm text-on-primary-fixed">{{ session('status') }}</p>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-error-container px-space-md py-space-sm">
+            <span class="material-symbols-outlined text-on-error-container text-[20px]">error</span>
+            <div class="font-body-sm text-body-sm text-on-error-container">
+                @foreach($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md mb-space-xl">
         @foreach([
             ['Total accounts', number_format($totals['all']), 'group'],
@@ -95,16 +112,15 @@
                 </div>
 
                 <div class="lg:col-span-2 flex items-center lg:justify-end gap-1.5">
-                    @if($user->id !== auth()->id())
-                        <form method="POST" action="{{ route('admin.users.suspend', $user) }}">
-                            @csrf
-                            <button class="px-2.5 py-1.5 rounded-lg font-label-sm text-label-sm transition-colors
-                                {{ $user->trust_label === 'suspended'
-                                    ? 'bg-primary text-on-primary hover:bg-primary-container'
-                                    : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high' }}">
-                                {{ $user->trust_label === 'suspended' ? 'Reinstate' : 'Suspend' }}
-                            </button>
-                        </form>
+                    <button type="button" onclick="openMemberDrawer({{ $user->id }})"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">badge</span> Manage
+                    </button>
+                    @if($summary[$user->id]['open_cases'] ?? 0)
+                        <a href="{{ route('mediator.desk') }}" title="{{ $summary[$user->id]['open_cases'] }} open case(s)"
+                           class="w-8 h-8 rounded-lg bg-error-container text-on-error-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[17px]">gavel</span>
+                        </a>
                     @endif
                     <a href="{{ route('messages.index') }}" class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant" title="Messages">
                         <span class="material-symbols-outlined text-[18px]">chat_bubble</span>
@@ -121,4 +137,9 @@
 
     <div class="mt-space-lg">{{ $users->links() }}</div>
 </div>
+
+{{-- v2 screen 38 — the drawer lives outside the desktop wrapper so the phone
+     breakpoint cannot inherit its scroll lock. --}}
+@include('pages.admin.partials.member-drawer')
+
 @endsection

@@ -111,12 +111,12 @@
                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
                             <span class="material-symbols-outlined text-[15px]">edit_note</span> Role
                         </button>
-                        <form method="POST" action="{{ route('admin.users.suspend', $user) }}">
-                            @csrf
-                            <button class="px-2.5 py-1.5 rounded-lg font-label-sm text-label-sm {{ $user->trust_label === 'suspended' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant' }}">
-                                {{ $user->trust_label === 'suspended' ? 'Reinstate' : 'Suspend' }}
-                            </button>
-                        </form>
+                        {{-- v2 screen 38: suspension needs a written reason, so the phone
+                             card opens the same drawer instead of a bare toggle. --}}
+                        <button type="button" onclick="openMemberDrawer({{ $user->id }})"
+                                class="px-2.5 py-1.5 rounded-lg font-label-sm text-label-sm {{ $user->trust_label === 'suspended' ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant' }}">
+                            {{ $user->trust_label === 'suspended' ? 'Reinstate' : 'Suspend' }}
+                        </button>
                     </div>
                 @endif
             </div>
