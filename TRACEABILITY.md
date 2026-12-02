@@ -143,7 +143,7 @@ The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decisio
 | 39 | অডিট লগ ও সিকিউরিটি লেজার | `GET /admin/audits/export` | ◐ CSV export done; hash-chain + filters pending |
 | 32 | মেডিয়েটর ডেস্ক | `GET /mediator-desk` · `POST /mediator-desk/cases` · `POST …/cases/{case}` | ✅ today's duty table, case files with mandatory reason, decision + close, area roster, flag member |
 | 38 | সদস্য, ভূমিকা ও যাচাইকরণ | `GET /admin/users` · `POST /admin/users/{user}/trust` | ✅ member drawer: masked phone, trust + karma, last session, handover counts, open cases, suspend/reinstate with a written reason (`users.suspended_at` / `suspended_reason`) |
-| 34 | প্ল্যাটফর্ম বিশ্লেষণ | `GET /admin/analytics` | ⬜ 7/30/90-day range, empty state, export |
+| 34 | প্ল্যাটফর্ম বিশ্লেষণ | `GET /admin/analytics` · `GET /admin/analytics/export` | ✅ 7/30/90 + custom range, daily/weekly buckets, KPI window, category + area within window, honest empty state, CSV export of the same window. Department-level (বিভাগ) split not built — `wards` has division only, no district rows yet |
 | 47–51 | সেটিংস (login/mail/storage/system/api) | — | ⬜ new features, not started |
 | 01–31 | public + member v2 screens | ours stay v1 | — by decision |
 

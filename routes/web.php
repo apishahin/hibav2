@@ -137,14 +137,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('/search', [\App\Http\Controllers\Admin\DashboardController::class, 'search'])->name('search');
     Route::get('/analytics', [\App\Http\Controllers\Admin\DashboardController::class, 'analytics'])->name('analytics');
+    // v2 screen 34: the range the analytics window is showing, as CSV.
+    Route::get('/analytics/export', [\App\Http\Controllers\Admin\DashboardController::class, 'exportAnalytics'])->name('analytics.export');
     Route::get('/audits', [\App\Http\Controllers\Admin\DashboardController::class, 'audits'])->name('audits');
-    Route::get('/audits/export', [\App\Http\Controllers\Admin\DashboardController::class, 'exportAudits'])->name('audits.export');
 
     // Moderation & safety
-    // v2 screen 35: one queue for listings + abuse reports.
-    Route::get('/moderation', [\App\Http\Controllers\Admin\ModerationController::class, 'catalog'])->name('moderation');
-    Route::post('/moderation/bulk', [\App\Http\Controllers\Admin\ModerationController::class, 'bulk'])->name('moderation.bulk');
-
     Route::get('/listings-queue', [\App\Http\Controllers\Admin\ModerationController::class, 'listings'])->name('listings');
     Route::post('/listings/{listing}/approve', [\App\Http\Controllers\Admin\ModerationController::class, 'approveListing'])->name('listings.approve');
     Route::post('/listings/{listing}/unlist', [\App\Http\Controllers\Admin\ModerationController::class, 'unlistListing'])->name('listings.unlist');
@@ -167,8 +164,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [\App\Http\Controllers\Admin\UserAdminController::class, 'index'])->name('users');
     Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateRole'])->name('users.role');
     Route::post('/users/{user}/suspend', [\App\Http\Controllers\Admin\UserAdminController::class, 'toggleActive'])->name('users.suspend');
-    // v2 screen 38: suspend / reinstate from the member drawer, reason mandatory.
-    Route::post('/users/{user}/trust', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateTrust'])->name('users.trust');
 
     // Integrations
     Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'sms'])->name('sms');
@@ -233,9 +228,6 @@ Route::middleware('auth')->group(function () {
     // মিডিয়েটর ডেস্ক — mediator_desk_handover_control_hiba
     Route::get('/mediator-desk', [\App\Http\Controllers\MediatorDeskController::class, 'index'])->name('mediator.desk');
     Route::post('/mediator-desk/verify', [\App\Http\Controllers\MediatorDeskController::class, 'verify'])->name('mediator.desk.verify');
-    // v2 screen 32: case files a mediator can open and close.
-    Route::post('/mediator-desk/cases', [\App\Http\Controllers\MediatorDeskController::class, 'openCase'])->name('mediator.desk.case.open');
-    Route::post('/mediator-desk/cases/{case}', [\App\Http\Controllers\MediatorDeskController::class, 'updateCase'])->name('mediator.desk.case.update');
 
     // Civic Honors & Mediator Kit — civic_certificate_handover_mediator_card_modal
     Route::get('/civic-honors', [\App\Http\Controllers\CivicHonorsController::class, 'show'])->name('honors.show');
