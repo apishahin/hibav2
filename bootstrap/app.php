@@ -14,6 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
+
+        // v2 screen 47: idle timeout + mandatory-2FA gate for privileged roles.
+        // Appended globally so every authenticated request honours the policy
+        // saved on the security screen — no route has to opt in.
+        $middleware->web(append: [
+            \App\Http\Middleware\EnforceAuthPolicy::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

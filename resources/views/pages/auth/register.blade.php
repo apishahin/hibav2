@@ -60,6 +60,9 @@
                         <input id="password" name="password" type="password" required
                                class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
                                placeholder="••••••••"/>
+                        {{-- v2 screen 47: this line is generated from the policy the
+                             steward saved, so it can never promise the wrong rule. --}}
+                        <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">{{ \App\Support\AuthPolicy::passwordHint() }}</p>
                     </div>
                     <div class="flex flex-col gap-1">
                         <label class="font-label-lg text-label-lg text-on-surface" for="password_confirmation">Confirm password</label>

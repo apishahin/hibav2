@@ -6,6 +6,7 @@ use App\Models\GratitudeNote;
 use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\User;
+use App\Support\AuthPolicy;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,8 +128,10 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'min:8', Rule::notIn(['password', '12345678'])],
-        ]);
+            // v2 screen 47: length, number and common-password rules all come
+            // from AuthPolicy::passwordRules(), the same list registration uses.
+            'password' => AuthPolicy::passwordRules(),
+        ], AuthPolicy::passwordMessages());
 
         $request->user()->update(['password' => $validated['password']]);
 

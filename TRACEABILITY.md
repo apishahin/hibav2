@@ -144,7 +144,8 @@ The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decisio
 | 32 | মেডিয়েটর ডেস্ক | `GET /mediator-desk` · `POST /mediator-desk/cases` · `POST …/cases/{case}` | ✅ today's duty table, case files with mandatory reason, decision + close, area roster, flag member |
 | 38 | সদস্য, ভূমিকা ও যাচাইকরণ | `GET /admin/users` · `POST /admin/users/{user}/trust` | ✅ member drawer: masked phone, trust + karma, last session, handover counts, open cases, suspend/reinstate with a written reason (`users.suspended_at` / `suspended_reason`) |
 | 34 | প্ল্যাটফর্ম বিশ্লেষণ | `GET /admin/analytics` · `GET /admin/analytics/export` | ✅ 7/30/90 + custom range, daily/weekly buckets, KPI window, category + area within window, honest empty state, CSV export of the same window. Department-level (বিভাগ) split not built — `wards` has division only, no district rows yet |
-| 47–51 | সেটিংস (login/mail/storage/system/api) | — | ⬜ new features, not started |
+| 47 | লগইন ও প্রমাণীকরণ সেটিংস | `GET/POST /admin/settings/login` | ✅ OTP length/ttl/resend, admin 2FA switch (locked until a transport exists), session lifetime, idle timeout, failed-attempt cap + lockout, password policy (4-char floor) wired into register & profile forms with shared messages |
+| 48–51 | মেইল / স্টোরেজ / সিস্টেম / API | — | ⬜ next |
 | 01–31 | public + member v2 screens | ours stay v1 | — by decision |
 
 Cases live in `moderation_cases` (migration `2026_12_02_000001`): reference, type, status,

@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AuthPolicy;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rules\Password;
 
 class RegisterController extends Controller
 {
@@ -23,8 +23,10 @@ class RegisterController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:120', 'unique:users,email'],
             'area' => ['required', 'string', 'max:80'],
-            'password' => ['required', 'confirmed', Password::min(8)],
-        ]);
+            // v2 screen 47: the minimum length and number rule come from the
+            // security screen, so the form and the policy cannot drift apart.
+            'password' => AuthPolicy::passwordRules(),
+        ], AuthPolicy::passwordMessages());
 
         $user = User::create([
             'name' => $validated['name'],

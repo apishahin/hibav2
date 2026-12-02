@@ -58,6 +58,12 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// v2 screen 47: privileged accounts meet this before any steward page.
+Route::middleware('auth')->group(function () {
+    Route::get('/two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'challenge'])->name('2fa.challenge');
+    Route::post('/two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'verify'])->name('2fa.verify');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated member actions
@@ -188,6 +194,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'saveLanguages'])->name('languages.save');
     Route::get('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'general'])->name('settings');
     Route::post('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'saveGeneral'])->name('settings.save');
+
+    // v2 screen 47: login & authentication policy (OTP, 2FA, lockout, passwords).
+    Route::get('/settings/login', [\App\Http\Controllers\Admin\SecuritySettingsController::class, 'edit'])->name('security');
+    Route::post('/settings/login', [\App\Http\Controllers\Admin\SecuritySettingsController::class, 'update'])->name('security.save');
 });
 
 /*

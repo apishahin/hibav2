@@ -50,6 +50,7 @@
             ['admin.branding', 'palette', 'Branding & Appearance'],
             ['admin.languages', 'translate', 'Languages'],
             ['admin.settings', 'tune', 'General Settings'],
+            ['admin.security', 'shield_lock', 'Login & Authentication'],
         ],
     ];
     $current = request()->route()->getName();
@@ -72,6 +73,7 @@
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',
+        'admin.security' => 'Login & Authentication',
     ];
     $pageTitle = $pageTitles[$current] ?? 'Steward Portal';
 
