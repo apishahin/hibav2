@@ -35,8 +35,12 @@ class StageController extends Controller
         7 => ['label' => 'Stage 7: Gratitude', 'title' => 'Civic Closure & Community Gratitude Wall', 'bn' => 'কৃতজ্ঞতা জানিয়ে হস্তান্তর সম্পন্ন'],
     ];
 
-    public function show(Request $request, Handover $handover, int $stage): View|RedirectResponse
+    public function show(Request $request, Handover $handover, string $stage): View|RedirectResponse
     {
+        // The route hands us the raw segment ("1".."7"); a non-numeric slug used
+        // to hit a TypeError and return 500 instead of a clean 404.
+        abort_unless(ctype_digit($stage) && isset(self::STAGES[(int) $stage]), 404);
+        $stage = (int) $stage;
         $user = $request->user();
 
         abort_unless(
@@ -84,8 +88,10 @@ class StageController extends Controller
      * "Advance to next stage" — stage 3 steps into the real pass (PIN for the
      * donor, scanner for the recipient), stage 6 runs the verification.
      */
-    public function advance(Request $request, Handover $handover, int $stage): RedirectResponse
+    public function advance(Request $request, Handover $handover, string $stage): RedirectResponse
     {
+        abort_unless(ctype_digit($stage), 404);
+        $stage = (int) $stage;
         $user = $request->user();
 
         abort_unless(
