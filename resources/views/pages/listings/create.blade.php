@@ -570,9 +570,10 @@
 <span class="font-label-sm text-label-sm opacity-90 uppercase tracking-wider">Dhaka Division Mutual Aid</span>
 <span class="material-symbols-outlined text-[18px]">trending_up</span>
 </div>
-<span class="font-headline-sm text-headline-sm font-bold">1,420 Free Gifts Shared</span>
-<p class="font-bilingual-hint text-[12px] opacity-90">
-            Dhanmondi, Mirpur &amp; Uttara neighbors have gifted 248 warm blankets and clothing sets this week.
+{{-- Counted from listings, not a slogan: the old card claimed 1,420 gifts and 248 blankets. --}}
+          <span class="font-headline-sm text-headline-sm font-bold">{{ $pulse['open'] }} {{ $pulse['open'] === 1 ? 'Gift' : 'Gifts' }} Open Now</span>
+          <p class="font-bilingual-hint text-[12px] opacity-90">
+            {{ $pulse['givers'] }} {{ $pulse['givers'] === 1 ? 'neighbour has' : 'neighbours have' }} listed something here · {{ $pulse['handed'] }} handed over so far.
           </p>
 </div>
 </aside>

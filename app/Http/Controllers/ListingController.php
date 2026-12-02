@@ -57,6 +57,12 @@ class ListingController extends Controller
         return view('pages.listings.create', [
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
             'hubs' => SafeHub::with('ward')->get(),
+            // the sidebar card used to print "1,420 Free Gifts Shared / 248 blankets this week"
+            'pulse' => [
+                'open' => \App\Models\Listing::where('claim_status', 'available')->count(),
+                'givers' => \App\Models\Listing::distinct()->count('user_id'),
+                'handed' => \App\Models\Handover::whereIn('status', ['verified', 'completed'])->count(),
+            ],
         ]);
     }
 

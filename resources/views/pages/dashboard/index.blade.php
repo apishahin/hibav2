@@ -16,7 +16,8 @@
 </div>
 <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm shadow-sm">
 <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-<span>Live Civic Pulse: 1,420 Gifts circulating in Dhaka today</span>
+{{-- A number a reader can check: open gifts, counted now. --}}
+<span>Live Civic Pulse: {{ $civicPulse ?? 0 }} {{ ($civicPulse ?? 0) === 1 ? 'gift' : 'gifts' }} waiting for a neighbour in Dhaka now</span>
 </div>
 </div>
 <!-- Section 1: Member Profile & Impact Summary Header -->

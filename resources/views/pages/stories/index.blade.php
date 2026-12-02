@@ -128,7 +128,10 @@
                         <p class="font-body-md text-body-md text-on-surface">{{ $story->note_text }}</p>
                         @if($recipientUser && $recipientUser->id !== $author?->id)
                             <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">
-                                কৃতজ্ঞতা: {{ $recipientUser->name }} → {{ $author->name }}
+                                {{-- Who thanks whom: the author is grateful to the recipient.
+                                     The arrow was the other way round and read as if the donor
+                                     were thanking the neighbour. --}}
+                                {{ $author->name }} → {{ $recipientUser->name }}
                             </p>
                         @endif
                     </blockquote>

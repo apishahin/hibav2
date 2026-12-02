@@ -212,6 +212,24 @@ Still open (not silently "fixed"): seeded note #3 thanks Tanvir Hasan for a quil
 Tanvir's own listing, so the story names one person twice. Choosing the right neighbour for
 that story is a content decision, so `hiba:repair-demo-fixtures` only warns about it.
 
+### H.3 Round 4 — the header and footer of every page (3 Dec 2026)
+
+The Stories screenshot that came back clean in the body still carried invented numbers in the
+chrome around it:
+
+| Where | Was | Is now |
+|---|---|---|
+| footer → Active Hubs | five cities with invented totals (`Dhaka · 1,420 Active Gifts`, `Chittagong · 580`, `Sylhet · 310`, `Khulna · 240`, `Rajshahi · 190`) while `safe_hubs` held **one** row, and four of those cities have no hub at all | one line per real hub, counted live (`Rabindra Sarobar Lake Pavilion (রবীন্দ্র সরোবর লেক প্যাভিলিয়ন) · 6 open gifts`), from a view composer in `AppServiceProvider`; an honest line if the table is empty |
+| footer | `© 2024` | `© {{ date('Y') }}` |
+| `/dashboard` header strip | `Live Civic Pulse: 1,420 Gifts circulating in Dhaka today` | `Live Civic Pulse: 6 gifts waiting for a neighbour in Dhaka now` — `Listing::where('claim_status','available')->count()` |
+| `/give-an-item` sidebar | `1,420 Free Gifts Shared` + "248 warm blankets and clothing sets this week" | open gifts / distinct givers / finished handovers, counted in `ListingController::create` |
+| `/admin/languages` (phone partial) | `1,420 of 1,420 strings translated`, `1,388 of 1,420 … 98% complete`, with a progress bar — **there is no translation catalogue in this build** (no `lang/` directory) | both rows say what is true: the Bangla and English strings are authored side by side in the Blade files; the invented percentage bar is gone |
+| `/stories` story line | `কৃতজ্ঞতা: Rehana Akter → Arif Chowdhury` on the note Arif wrote thanking Rehana — the arrow ran the wrong way and read as if the donor were thanking the neighbour | `Arif Chowdhury → Rehana Akter` (author → person thanked) |
+
+Checks: `/`, `/listings`, `/stories`, `/give-an-item`, `/admin/languages` all `200`; footer
+renders one hub with `6 open gifts`; dashboard shows `6 gifts`; 22-view QA sweep → **problems:
+none**.
+
 ### Still design copy (not touched, listed on purpose)
 
 `GET /handovers/{id}/schedule`, `/scan`, `/exchange`, `/journey`, `/protocol` and the

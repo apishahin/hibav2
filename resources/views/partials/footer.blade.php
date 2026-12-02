@@ -37,19 +37,25 @@
 
             <div class="flex flex-col gap-space-sm">
                 <h4 class="font-title-sm text-title-sm text-on-surface">Active Hubs</h4>
+                {{-- Counted from safe_hubs + listings. The old list printed five cities with
+                     invented totals (1,420 / 580 / 310 / 240 / 190) while the database held
+                     one hub; cities with no hub now say so instead of inventing a number. --}}
                 <ul class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
-                    <li>Dhaka (ঢাকা) · 1,420 Active Gifts</li>
-                    <li>Chittagong (চট্টগ্রাম) · 580 Items</li>
-                    <li>Sylhet (সিলেট) · 310 Items</li>
-                    <li>Khulna (খুলনা) · 240 Items</li>
-                    <li>Rajshahi (রাজশাহী) · 190 Items</li>
+                    @forelse($footerHubs as $hub)
+                        <li>
+                            <a class="hover:text-primary transition-colors" href="{{ route('hubs.map') }}">{{ $hub->name_en }}{{ $hub->name_bn ? ' ('.$hub->name_bn.')' : '' }}</a>
+                            · {{ $hub->open_gifts_count }} {{ $hub->open_gifts_count === 1 ? 'open gift' : 'open gifts' }}
+                        </li>
+                    @empty
+                        <li>এখনো কোনো হাব যোগ করা হয়নি — স্টুয়ার্ড প্যানেল থেকে যোগ করুন।</li>
+                    @endforelse
                 </ul>
             </div>
 
         </div>
 
         <div class="mt-space-xl pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md">
-            <p class="font-body-sm text-body-sm text-on-surface-variant">© 2024 Hiba (হীবা) Mutual Aid Foundation. Non-profit public interest infrastructure.</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">© {{ date('Y') }} Hiba (হীবা) Mutual Aid Foundation. Non-profit public interest infrastructure.</p>
             <div class="flex items-center gap-space-md font-label-md text-label-md text-on-surface-variant">
                 <a class="hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}">Community Guidelines</a>
                 <a class="hover:text-primary transition-colors" data-path="impact-and-transparency" href="{{ route('impact.index') }}">Open Impact Metrics</a>

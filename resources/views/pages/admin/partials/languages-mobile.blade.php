@@ -38,9 +38,13 @@
     <section class="flex flex-col gap-2">
         <p class="font-label-md text-label-md text-on-surface font-semibold">Active Platform Languages</p>
 
+        {{-- No translation catalogue exists in this build (there is no lang/ directory), so
+             the old "1,420 of 1,420 strings translated / 98%" numbers were decoration. These
+             two rows now describe what the app actually does: English and Bangla strings are
+             authored side by side in the Blade files. --}}
         @foreach([
-            ['বাং', 'Bangla (বাংলা)', 'bn', true, '1,420 of 1,420 strings translated', '100%'],
-            ['EN', 'English', 'en', false, '1,388 of 1,420 strings translated', '98%'],
+            ['বাং', 'Bangla (বাংলা)', 'bn', true, 'Written inline in every screen (বাংলা + English pairs)', 'inline'],
+            ['EN', 'English', 'en', false, 'Written inline in every screen (বাংলা + English pairs)', 'inline'],
         ] as [$glyph, $name, $code, $isDefault, $progress, $pct])
             <article class="flex flex-col gap-2 p-space-md rounded-2xl bg-surface-container-lowest shadow-sm">
                 <div class="flex items-center gap-2.5">
@@ -57,12 +61,9 @@
                         <span class="shrink-0 px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">Active</span>
                     @endif
                 </div>
-                <div class="h-1.5 w-full rounded-full bg-surface-container-high overflow-hidden">
-                    <div class="h-full bg-primary rounded-full" style="width: {{ $pct }}"></div>
-                </div>
                 <div class="flex items-center justify-between gap-2 font-label-sm text-label-sm text-on-surface-variant">
                     <span class="truncate">{{ $progress }}</span>
-                    <span class="shrink-0 font-semibold text-primary">{{ $pct }} complete</span>
+                    <span class="shrink-0 font-semibold text-primary">{{ $pct }}</span>
                 </div>
             </article>
         @endforeach
