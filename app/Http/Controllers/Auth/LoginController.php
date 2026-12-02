@@ -13,9 +13,19 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View
     {
-        return view('pages.auth.login');
+        // Default true: a member who has already signed in should not be asked to
+        // pay for another OTP just because they stepped away.
+        // No session user here (this is the guest-only login route), so read the
+        // last saved choice through the cookie the login form leaves behind.
+        $staySignedIn = $request->cookie('stay_signed_in') !== null
+            ? $request->cookie('stay_signed_in') === '1'
+            : true;
+
+        return view('pages.auth.login', compact('staySignedIn'))->withCookie(
+            cookie('stay_signed_in', $staySignedIn ? '1' : '0', 60 * 24 * 365)
+        );
     }
 
     public function store(Request $request): RedirectResponse
@@ -57,9 +67,16 @@ class LoginController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
+        // Remember the member's choice so the form opens with the same answer next
+        // time — a re-login can mean another paid OTP. Stored on the user row and
+        // echoed back in a cookie so the guest login page can read it.
+        $request->user()->forceFill(['stay_signed_in' => $request->boolean('remember')])->save();
+
         // Mandatory 2FA for privileged roles: the gate in EnforceAuthPolicy sends
         // them to the challenge screen because the session flag is not set yet.
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('dashboard'))->withCookie(
+            cookie('stay_signed_in', $request->boolean('remember') ? '1' : '0', 60 * 24 * 365)
+        );
     }
 
     public function destroy(Request $request): RedirectResponse

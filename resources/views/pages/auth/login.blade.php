@@ -58,12 +58,19 @@
                             <input id="password" name="password" type="password" required
                                    class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
                                    placeholder="••••••••"/>
-                            <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।</span>
+                            <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">পাসওয়ার্ডে অন্তত ৪ অক্ষর ও একটি সংখ্যা থাকতে হবে।</span>
                         </div>
 
-                        <label class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
-                            <input type="checkbox" name="remember" value="1" class="rounded border-outline-variant text-primary focus:ring-primary/20"/>
-                            <span>Keep me signed in (মনে রাখুন)</span>
+                        {{-- Every login can cost an SMS/OTP, so this is ticked by default. --}}
+                        <label class="flex items-start gap-space-xs font-label-md text-label-md text-on-surface-variant">
+                            <input type="checkbox" name="remember" value="1" @checked(old('remember', $staySignedIn ?? true))
+                                   class="mt-1 rounded border-outline-variant text-primary focus:ring-primary/20"/>
+                            <span>
+                                <span class="block">Stay signed in on this device (মনে রাখুন)</span>
+                                <span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant">
+                                    No OTP will be sent again on this device while you stay signed in.
+                                </span>
+                            </span>
                         </label>
 
                         <button type="submit" class="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all shadow-sm">

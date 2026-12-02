@@ -109,13 +109,19 @@
                     <span class="font-label-md text-label-md text-on-surface font-semibold">Session lifetime (minutes)</span>
                     <input type="number" name="session_lifetime" min="15" max="1440" value="{{ old('session_lifetime', $policy['session_lifetime']) }}"
                            class="h-11 px-3 rounded-lg bg-surface-container-low font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/30"/>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant">Applied to the session cookie on the next authenticated request.</span>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">
+                        Applied to the session cookie on the next authenticated request. Default is 480 (8 hours)
+                        and the cookie is refreshed on every visit, so an active member is never signed out.
+                    </span>
                 </label>
                 <label class="flex flex-col gap-1.5">
                     <span class="font-label-md text-label-md text-on-surface font-semibold">Idle timeout (minutes, 0 = off)</span>
                     <input type="number" name="idle_timeout" min="0" max="240" value="{{ old('idle_timeout', $policy['idle_timeout']) }}"
                            class="h-11 px-3 rounded-lg bg-surface-container-low font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/30"/>
-                    <span class="font-label-sm text-label-sm text-on-surface-variant">Idle members are signed out with a message saying why.</span>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">
+                        <strong>Keep at 0 unless you must not.</strong> Every re-login can cost an SMS/OTP —
+                        at 0 a signed-in member is never signed out for being idle.
+                    </span>
                 </label>
             </div>
 

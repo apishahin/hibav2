@@ -32,7 +32,10 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // 8 hours, and no idle auto-logout: every login can cost an SMS/OTP, so a
+    // signed-in member stays signed in. The cookie is refreshed on activity, so
+    // only a very long absence expires it.
+    'lifetime' => (int) env('SESSION_LIFETIME', 480),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

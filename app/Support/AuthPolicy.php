@@ -19,7 +19,10 @@ class AuthPolicy
         'otp_ttl' => 5,
         'otp_max_resend' => 3,
         'require_2fa' => false,
-        'session_lifetime' => 120,
+        // 8 hours, and no idle auto-logout by default: every login can cost an
+        // SMS/OTP, so a member who has already signed in is left signed in.
+        // A steward can still shorten these on the security screen if asked.
+        'session_lifetime' => 480,
         'idle_timeout' => 0,
         'max_login_attempts' => 5,
         'lockout_minutes' => 15,

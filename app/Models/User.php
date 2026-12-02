@@ -33,6 +33,9 @@ class User extends Authenticatable
             'suspended_at' => 'datetime',
             'password' => 'hashed',
             'is_active_mediator' => 'boolean',
+            // v2 screen 47: every login can cost an SMS/OTP, so staying signed in
+            // is the remembered default rather than an opt-in.
+            'stay_signed_in' => 'boolean',
             'waste_diverted_kg' => 'decimal:2',
         ];
     }
