@@ -86,6 +86,59 @@
 </div>
 <!-- Main Grid: Configurator on Left, Live Sandbox Preview on Right -->
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
+{{-- ── Measured contrast, not a claim ──
+     Every pair below is computed with WCAG 2.1 maths from the tokens that are
+     actually saved, so the screen can say 3.19:1 instead of "accessible". --}}
+<section class="xl:col-span-12 rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg flex flex-col gap-space-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex flex-col min-w-0">
+            <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">contrast</span>
+                রঙের কনট্রাস্ট মাপা হয়েছে · Measured contrast
+            </h2>
+            <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
+                WCAG 2.1 হিসাবে গণনা — সাধারণ লেখার জন্য ৪.৫:১, বড় লেখা ও বর্ডারের জন্য ৩:১ দরকার।
+            </p>
+        </div>
+        @php $failing = $contrastSummary['failing']; @endphp
+        <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold
+                     {{ $failing === 0 ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-error-container text-on-error-container' }}">
+            <span class="material-symbols-outlined text-[16px]">{{ $failing === 0 ? 'check_circle' : 'error' }}</span>
+            {{ $contrastSummary['checked'] - $failing }}/{{ $contrastSummary['checked'] }} পাস
+            @if($failing > 0) · {{ $failing }}টি ব্যর্থ @endif
+        </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-sm">
+        @foreach($contrastPairs as $pair)
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-surface-container-low min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-lg border border-outline-variant shrink-0 flex items-center justify-center font-label-sm text-label-sm font-bold"
+                          style="background: {{ $pair['bg'] }}; color: {{ $pair['fg'] }};" aria-hidden="true">Aa</span>
+                    <span class="flex flex-col min-w-0">
+                        <span class="font-label-md text-label-md text-on-surface truncate">{{ $pair['label'] }}</span>
+                        <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">{{ $pair['fg'] }} on {{ $pair['bg'] }}</span>
+                    </span>
+                </div>
+                <span class="shrink-0 font-label-sm text-label-sm font-semibold {{ $pair['pass'] ? 'text-primary' : 'text-error' }}">
+                    {{ $pair['ratio'] }}:1
+                </span>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 pt-1">
+        @foreach($presetContrast as $preset)
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                {{ $preset['label'] }}
+                <span class="{{ $preset['failing'] === 0 ? 'text-primary' : 'text-error' }} font-semibold">
+                    {{ $preset['failing'] === 0 ? '✓ সব পাস' : $preset['failing'].'টি ব্যর্থ' }}
+                </span>
+            </span>
+        @endforeach
+    </div>
+</section>
+
 <!-- LEFT PANEL: Presets + Detailed Token Configurator (7 Columns) -->
 <div class="xl:col-span-7 flex flex-col gap-space-xl">
 <!-- Presets Quick Starters -->
@@ -102,7 +155,7 @@
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
 <!-- Preset 1 -->
-<div class="preset-card active-preset p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer relative" data-preset-hover="#095242" data-preset-light="#E6F4F1" data-preset-primary="#0D725C" data-preset-sec-container="#FEF3C7" data-preset-secondary="#D97706">
+<div class="preset-card active-preset p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer relative" data-preset-hover="#095242" data-preset-light="#E6F4F1" data-preset-primary="#0D725C" data-preset-sec-container="#FEF3C7" data-preset-secondary="#B45309">
 <div class="flex items-center justify-between mb-2">
 <div class="font-title-sm text-title-sm text-on-surface">Emerald Aid</div>
 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
@@ -122,7 +175,7 @@
             </button>
 </div>
 <!-- Preset 2 -->
-<div class="preset-card p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer relative" data-preset-hover="#B45309" data-preset-light="#FFFBEB" data-preset-primary="#D97706" data-preset-sec-container="#D1FAE5" data-preset-secondary="#059669">
+<div class="preset-card p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer relative" data-preset-hover="#92400E" data-preset-light="#FFFBEB" data-preset-primary="#B45309" data-preset-sec-container="#D1FAE5" data-preset-secondary="#047857">
 <div class="flex items-center justify-between mb-2">
 <div class="font-title-sm text-title-sm text-on-surface">Warm Sunlight</div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">Amber & Teal</span>

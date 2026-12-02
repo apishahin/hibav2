@@ -252,11 +252,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/clear', [\App\Http\Controllers\NotificationController::class, 'clear'])->name('notifications.clear');
-    Route::post('/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
+    // GET as well as POST: a notification row can be a plain link, and a link
+    // that answers 405 is a dead end for anyone on a phone.
+    Route::match(['get', 'post'], '/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
 
     Route::get('/handovers/{handover}/pin', [\App\Http\Controllers\HandoverController::class, 'pin'])->name('handovers.pin');
     Route::post('/handovers/{handover}/verify', [\App\Http\Controllers\HandoverController::class, 'verify'])->name('handovers.verify');
     Route::get('/handovers/{handover}/complete', [\App\Http\Controllers\HandoverController::class, 'success'])->name('handovers.success');
+    Route::post('/handovers/{handover}/gratitude', [\App\Http\Controllers\GratitudeController::class, 'store'])->name('handovers.gratitude');
 
     // মিডিয়েটর ডেস্ক — mediator_desk_handover_control_hiba
     Route::get('/mediator-desk', [\App\Http\Controllers\MediatorDeskController::class, 'index'])->name('mediator.desk');
@@ -292,6 +295,8 @@ Route::middleware('auth')->group(function () {
 
     // Safe hub map — mediator_safe_handover_hub_map_dhanmondi
     Route::get('/hubs/map', [\App\Http\Controllers\HubMapController::class, 'index'])->name('hubs.map');
+    // Old links to /safe-hubs keep working: one directory, one page.
+    Route::get('/safe-hubs', fn () => redirect()->route('hubs.map', [], 301))->name('hubs.legacy');
 
     // Donor QR pass scan — screen from scan_donor_qr_code_rabindra_sarobar_table_4
     Route::get('/handovers/{handover}/scan', [\App\Http\Controllers\HandoverController::class, 'scan'])->name('handovers.scan');

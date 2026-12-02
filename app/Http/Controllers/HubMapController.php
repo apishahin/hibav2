@@ -49,9 +49,9 @@ class HubMapController extends Controller
     }
 
     /**
-     * The design lists three "other safe hubs nearby" — a locker bank, the ward
-     * library and a cha-stall decal partner. Only real hubs come from the
-     * database; the partner rows are the design's own copy.
+     * "Other safe hubs nearby" — only rows that exist in safe_hubs. Distances are
+     * not stored anywhere in the schema, so the row says so instead of inventing
+     * a number like "650 m".
      */
     private function nearbySpots($hubs, ?SafeHub $featured): array
     {
@@ -60,7 +60,7 @@ class HubMapController extends Controller
         foreach ($hubs->where('id', '!=', $featured?->id)->take(2) as $hub) {
             $rows[] = [
                 'icon' => $hub->has_cctv ? 'videocam' : 'local_library',
-                'distance' => '650 m',
+                'distance' => $hub->latitude && $hub->longitude ? null : 'দূরত্ব অজানা',
                 'title' => $hub->name_en,
                 'bn' => $hub->name_bn.' • '.($hub->gate_identifier ?? ''),
                 'copy' => $hub->address,
@@ -70,28 +70,9 @@ class HubMapController extends Controller
             ];
         }
 
-        $rows[] = [
-            'icon' => 'lock',
-            'distance' => '750 m',
-            'title' => '24/7 Smart Lockers',
-            'bn' => 'রোড ৮/এ কর্নার • আনোয়ার খান মডার্ন সংলগ্ন',
-            'copy' => 'Automated contactless lockers with SMS passcodes. Zero physical contact required.',
-            'badge' => '4 lockers free',
-            'badge_icon' => 'lock_clock',
-            'url' => null,
-        ];
-
-        $rows[] = [
-            'icon' => 'local_cafe',
-            'distance' => '1.4 km',
-            'title' => "Mamun Bhai's Cha Stall #12",
-            'bn' => 'সাত মসজিদ রোড • মোড়ে নিরাপদ আড্ডা',
-            'copy' => 'Neighbourhood-trusted stall. Show a Hiba handover code for a complimentary warm cha.',
-            'badge' => 'Cha decal partner',
-            'badge_icon' => 'local_cafe',
-            'url' => null,
-        ];
-
+        // No locker bank, library or cha-stall partner exists in the data model, so
+        // this list stays exactly as long as the safe_hubs table is. The view shows
+        // an honest "no other hub" line when it is empty.
         return $rows;
     }
 }

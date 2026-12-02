@@ -22,7 +22,7 @@ class BrandingController extends Controller
         'color_primary' => '#0D725C',
         'color_primary_hover' => '#095242',
         'color_primary_light' => '#E6F4F1',
-        'color_secondary' => '#D97706',
+        'color_secondary' => '#B45309',
         'color_secondary_light' => '#FEF3C7',
         'color_canvas' => '#F8FAF9',
         'color_card' => '#FFFFFF',
@@ -34,17 +34,17 @@ class BrandingController extends Controller
             'color_primary' => '#0D725C',
             'color_primary_hover' => '#095242',
             'color_primary_light' => '#E6F4F1',
-            'color_secondary' => '#D97706',
+            'color_secondary' => '#B45309',
             'color_secondary_light' => '#FEF3C7',
             'color_canvas' => '#F8FAF9',
             'color_card' => '#FFFFFF',
         ],
         'sunlight' => [
             'label' => 'Warm Sunlight',
-            'color_primary' => '#D97706',
-            'color_primary_hover' => '#B45309',
+            'color_primary' => '#B45309',
+            'color_primary_hover' => '#92400E',
             'color_primary_light' => '#FFFBEB',
-            'color_secondary' => '#059669',
+            'color_secondary' => '#047857',
             'color_secondary_light' => '#D1FAE5',
             'color_canvas' => '#FFFBEB',
             'color_card' => '#FFFFFF',
@@ -76,7 +76,17 @@ class BrandingController extends Controller
         $saved = AdminSetting::get('theme', []);
         $tokens = array_merge(self::DEFAULTS, $saved['tokens'] ?? []);
 
+        // Measured, not claimed: every saved token is run through WCAG maths so the
+        // screen can show the ratios instead of asserting "accessible".
+        $contrastPairs = \App\Support\Contrast::pairs($tokens);
+
         return view('pages.admin.branding', [
+            'contrastPairs' => $contrastPairs,
+            'contrastSummary' => \App\Support\Contrast::summary($contrastPairs),
+            'presetContrast' => collect(self::PRESETS)->map(fn (array $preset) => [
+                'label' => $preset['label'],
+                'failing' => \App\Support\Contrast::summary(\App\Support\Contrast::pairs($preset))['failing'],
+            ])->all(),
             'theme' => [
                 'theme_override_enabled' => (bool) ($saved['theme_override_enabled'] ?? false),
                 'tokens' => $tokens,

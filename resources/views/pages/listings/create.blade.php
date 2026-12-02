@@ -498,12 +498,12 @@
 <div class="mt-space-sm pt-space-sm bg-surface-container-low -mx-space-md -mb-space-md px-space-md py-space-sm flex items-center justify-between">
 <div class="flex items-center gap-space-xs">
 <div class="w-7 h-7 rounded-full bg-primary text-on-primary font-bold text-xs flex items-center justify-center">
-                    N
+                    {{ auth()->user()?->avatarGlyph() ?? 'হ' }}
                   </div>
 <div class="flex flex-col">
-<span class="font-label-sm text-label-sm font-semibold text-on-surface">Nusrat Jahan</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">{{ auth()->user()?->name ?? 'প্রতিবেশী' }}</span>
 <span class="font-bilingual-hint text-[10px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[11px]">verified</span> Verified Neighbor
+<span class="material-symbols-outlined text-[11px]">verified</span> {{ auth()->user()?->trust_label ?? (auth()->user()?->area ?? 'Hiba সদস্য') }}
                     </span>
 </div>
 </div>
@@ -559,8 +559,8 @@
 <span class="material-symbols-outlined text-primary text-[16px]">support_agent</span>
 <span>Need help? Ask a Steward</span>
 </div>
-<a class="text-primary hover:underline font-label-sm text-label-sm font-semibold" data-path="admin-portal" href="#">
-              Live Chat
+<a class="text-primary hover:underline font-label-sm text-label-sm font-semibold" href="{{ route('messages.index') }}">
+              স্টুয়ার্ডকে বার্তা
             </a>
 </div>
 </div>
@@ -602,9 +602,9 @@
 <a class="flex-1 px-space-md py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors text-center" data-path="browse-items" href="{{ route('listings.index') }}">
           Go to Feed
         </a>
-<button class="flex-1 px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" onclick="closeModalAndReset()" type="button">
-          Give Another
-        </button>
+<a href="{{ route('listings.create') }}" class="flex-1 px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors text-center">
+          আরেকটি উপহার দিন
+        </a>
 </div>
 </div>
 </div>

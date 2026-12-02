@@ -92,9 +92,21 @@ class HandoverController extends Controller
     {
         $this->authorizeParticipant($request, $handover);
 
-        $handover->load(['listing.giver', 'donor', 'recipient', 'safeHub']);
+        $handover->load(['listing.giver', 'donor', 'recipient', 'safeHub.ward']);
 
-        return view('pages.handovers.success', compact('handover'));
+        // What this viewer already wrote (or the counterpart wrote), so the
+        // composer never offers to publish the same note twice.
+        $note = \App\Models\GratitudeNote::with('author')
+            ->where('handover_id', $handover->id)
+            ->where('author_id', $request->user()->id)
+            ->first();
+
+        $counterpartNote = \App\Models\GratitudeNote::with('author')
+            ->where('handover_id', $handover->id)
+            ->where('author_id', '!=', $request->user()->id)
+            ->first();
+
+        return view('pages.handovers.success', compact('handover', 'note', 'counterpartNote'));
     }
 
     /** "Schedule Handover" for a listing — creates the PIN pass. */

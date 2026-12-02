@@ -27,8 +27,6 @@
             @foreach([
                 ['all', 'verified_user', 'All Hubs ('.$hubCount.')'],
                 ['mediators', 'schedule', 'Mediators On-Site ('.$mediatorCount.')'],
-                ['lockers', 'lock', 'Smart Lockers'],
-                ['open', 'local_cafe', 'Tea Stall Partners'],
             ] as $i => [$key, $icon, $label])
                 <button type="button" data-filter="{{ $key }}"
                         class="hub-filter flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-all shrink-0 {{ $i === 0 ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-low text-on-surface-variant' }}">
@@ -63,15 +61,7 @@
         </a>
 
         {{-- Secondary pins --}}
-        <div class="absolute left-[26%] top-[42%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
-            <span class="w-8 h-8 rounded-full bg-primary-container shadow-md flex items-center justify-center">
-                <span class="material-symbols-outlined text-on-primary text-[17px]">lock_clock</span>
-            </span>
-            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm flex items-center gap-1 whitespace-nowrap">
-                <span class="font-label-sm text-label-sm text-on-surface">Road 8/A Kiosk</span>
-                <span class="font-label-sm text-label-sm text-outline">• 5 lockers</span>
-            </span>
-        </div>
+        
 
         <div class="absolute left-[78%] top-[24%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
             <span class="w-8 h-8 rounded-full bg-surface-container-highest shadow-md flex items-center justify-center">
@@ -208,8 +198,14 @@
                     <h2 class="font-title-sm text-title-sm text-on-surface font-semibold">Other Safe Hubs Nearby</h2>
                     <span class="font-bilingual-hint text-bilingual-hint text-primary">নিকটস্থ অন্যান্য নিরাপদ কেন্দ্রসমূহ</span>
                 </div>
-                <span class="font-label-sm text-label-sm text-primary font-semibold shrink-0">View all ({{ $hubCount + 2 }})</span>
+                <span class="font-label-sm text-label-sm text-primary font-semibold shrink-0">{{ $hubCount }}টি হাব</span>
             </div>
+
+            @if(count($nearby) === 0)
+                <p class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low rounded-2xl p-3">
+                    এই ওয়ার্ডে এখনো একটির বেশি নিরাপদ হাব যোগ করা হয়নি — নতুন হাব স্টুয়ার্ড প্যানেল থেকে যোগ হবে।
+                </p>
+            @endif
 
             @foreach($nearby as $row)
                 <div class="hub-card bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2" data-kind="{{ $row['icon'] === 'local_cafe' ? 'open' : 'lockers' }}">

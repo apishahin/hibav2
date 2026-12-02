@@ -36,7 +36,7 @@
 </div>
 <div class="flex flex-col gap-space-xs min-w-0">
 <div class="flex flex-wrap items-center gap-space-xs">
-<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Nusrat Jahan</h1>
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">{{ auth()->user()?->name ?? 'প্রতিবেশী' }}</h1>
 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-medium">(নুসরাত জাহান)</span>
 <span class="inline-flex items-center gap-space-xs px-space-xs py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">
 <span class="material-symbols-outlined text-[14px] text-primary">badge</span>

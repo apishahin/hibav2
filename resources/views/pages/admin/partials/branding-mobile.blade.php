@@ -114,4 +114,31 @@
             সাতটি টোকেন আলাদাভাবে সম্পাদনা করতে ডেস্কটপ ভিউ ব্যবহার করুন।
         </p>
     </section>
+<section class="mt-space-md bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col gap-space-sm">
+    <div class="flex items-center justify-between gap-2">
+        <h3 class="font-title-sm text-title-sm text-on-surface flex items-center gap-1.5 min-w-0">
+            <span class="material-symbols-outlined text-primary text-[18px] shrink-0">contrast</span>
+            <span class="truncate">কনট্রাস্ট মাপা হয়েছে</span>
+        </h3>
+        @php $failing = $contrastSummary['failing']; @endphp
+        <span class="shrink-0 px-2 py-0.5 rounded-full font-label-sm text-[11px] font-semibold {{ $failing === 0 ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-error-container text-on-error-container' }}">
+            {{ $contrastSummary['checked'] - $failing }}/{{ $contrastSummary['checked'] }} পাস
+        </span>
+    </div>
+    <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+        WCAG 2.1 হিসাবে এখনকার সেভ করা রঙ মেপে দেখানো হচ্ছে — দাবি নয়, হিসাব।
+    </p>
+    <div class="flex flex-col gap-1.5">
+        @foreach($contrastPairs as $pair)
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-surface-container-low">
+                <span class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-md border border-outline-variant shrink-0 flex items-center justify-center font-label-sm text-[11px] font-bold"
+                          style="background: {{ $pair['bg'] }}; color: {{ $pair['fg'] }};">Aa</span>
+                    <span class="font-label-sm text-label-sm text-on-surface truncate">{{ $pair['label'] }}</span>
+                </span>
+                <span class="shrink-0 font-label-sm text-label-sm font-semibold {{ $pair['pass'] ? 'text-primary' : 'text-error' }}">{{ $pair['ratio'] }}:1</span>
+            </div>
+        @endforeach
+    </div>
+</section>
 </div>
