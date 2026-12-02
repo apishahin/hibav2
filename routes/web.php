@@ -189,6 +189,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/settings/storage', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'storage'])->name('storage');
     Route::post('/settings/storage', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'saveStorage'])->name('storage.save');
     Route::post('/settings/storage/sweep', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'sweepMedia'])->name('storage.sweep');
+    Route::post('/settings/storage/r2-test', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'testR2'])->name('storage.r2-test');
     Route::get('/settings/system', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'system'])->name('system');
     Route::post('/settings/system', [\App\Http\Controllers\Admin\SystemSettingsController::class, 'saveSystem'])->name('system.save');
 

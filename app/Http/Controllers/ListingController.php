@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\SafeHub;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use App\Support\MediaStore;
 use Illuminate\Http\Request;
 
 class ListingController extends Controller
@@ -67,7 +68,21 @@ class ListingController extends Controller
             'area' => ['required', 'string', 'max:80'],
             'handover_mode' => ['required', 'in:pickup,courier'],
             'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
-        ]);
+            // v2 screens 19 + 49: photos are validated against the saved policy and
+            // compressed before they ever reach the disk.
+            'photos' => ['nullable', 'array', 'max:6'],
+            'photos.*' => MediaStore::uploadRules(),
+        ], MediaStore::uploadMessages(), MediaStore::uploadAttributes());
+
+        $photos = [];
+        $stored = [];                       // measured results, for an honest message
+        foreach ((array) $request->file('photos', []) as $file) {
+            if ($file && $file->isValid()) {
+                $result = MediaStore::storeListingPhoto($file, 'card');
+                $photos[] = $result['url'];
+                $stored[] = $result;
+            }
+        }
 
         $listing = Listing::create([
             'slug' => 'hb-'.random_int(100, 999).'-'.random_int(100, 999),
@@ -77,7 +92,9 @@ class ListingController extends Controller
             'description' => $validated['description'],
             'category' => $validated['category'],
             'condition' => str_replace('-', '_', $validated['condition']),
-            'photo_paths' => ['/images/eb491abf17c5.jpg'],
+            // A real upload replaces the placeholder; with no photo we keep the
+            // design placeholder rather than storing an empty array.
+            'photo_paths' => $photos ?: ['/images/eb491abf17c5.jpg'],
             'claim_status' => 'available',
             'item_weight_kg' => 2.0,
             'area' => $validated['area'],
@@ -90,9 +107,16 @@ class ListingController extends Controller
             'published_at' => now(),
         ]);
 
+        $message = 'ধন্যবাদ! আপনার উপহারটি সম্প্রদায়ের জন্য প্রকাশিত হয়েছে।';
+
+        if ($stored) {
+            // Only claim what was measured — see MediaStore::summary().
+            $message .= ' '.MediaStore::summary($stored);
+        }
+
         return redirect()
             ->route('listings.show', $listing)
-            ->with('status', 'ধন্যবাদ! আপনার উপহারটি সম্প্রদায়ের জন্য প্রকাশিত হয়েছে।');
+            ->with('status', $message);
     }
 
     /**
@@ -123,9 +147,23 @@ class ListingController extends Controller
             'area' => ['required', 'string', 'max:80'],
             'handover_mode' => ['required', 'in:pickup,courier'],
             'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
-        ]);
+            // v2 screens 19 + 49: photos are validated against the saved policy and
+            // compressed before they ever reach the disk.
+            'photos' => ['nullable', 'array', 'max:6'],
+            'photos.*' => MediaStore::uploadRules(),
+        ], MediaStore::uploadMessages(), MediaStore::uploadAttributes());
 
-        $listing->update([
+        $photos = [];
+        $stored = [];                       // measured results, for an honest message
+        foreach ((array) $request->file('photos', []) as $file) {
+            if ($file && $file->isValid()) {
+                $result = MediaStore::storeListingPhoto($file, 'card');
+                $photos[] = $result['url'];
+                $stored[] = $result;
+            }
+        }
+
+        $payload = [
             'title' => $validated['title'],
             'description' => $validated['description'],
             'category' => $validated['category'],
@@ -134,11 +172,25 @@ class ListingController extends Controller
             'area_key' => strtolower(preg_replace('/[^a-z]/i', '', explode(' ', $validated['area'])[0])),
             'handover_mode' => $validated['handover_mode'],
             'safe_hub_id' => $validated['safe_hub_id'],
-        ]);
+        ];
+
+        // New photos are appended to the existing set (max 6 in total) so a member
+        // adding one shot never loses the ones already on the listing.
+        if ($photos) {
+            $existing = array_values(array_filter((array) $listing->photo_paths));
+            $payload['photo_paths'] = array_slice(array_merge($existing, $photos), -6);
+        }
+
+        $listing->update($payload);
+
+        $message = 'উপহারের তথ্য সংরক্ষণ করা হয়েছে।';
+        if ($stored) {
+            $message .= ' '.MediaStore::summary($stored);
+        }
 
         return redirect()
             ->route('listings.edit', $listing)
-            ->with('status', 'উপহারের তথ্য সংরক্ষণ করা হয়েছে।');
+            ->with('status', $message);
     }
 
     /** সাময়িক স্থগিত (Pause) / পুনরায় প্রকাশ — the design's two-state toggle. */

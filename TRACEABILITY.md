@@ -147,7 +147,7 @@ The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decisio
 | 47 | লগইন ও প্রমাণীকরণ সেটিংস | `GET/POST /admin/settings/login` | ✅ OTP length/ttl/resend, admin 2FA switch (locked until a transport exists), session lifetime, idle timeout (default OFF), failed-attempt cap + lockout, password policy (4-char floor) wired into register & profile forms with shared messages, stay-signed-in remembered per member |
 | 51 | API অ্যাক্সেস ও টোকেন | `GET/POST /admin/api-access` · `/api/{stats,gifts,hubs,requests}` | ✅ issue (shown once, hash stored), scopes enforced, expiry, revoke with reason, last-used tracking |
 | 48 | মেইল ও SMTP | `GET/POST /admin/settings/mail` · `POST …/mail/test` | ✅ provider/host/port/encryption, write-only credential, template switches, real test send (reports the live mailer: `log`) |
-| 49 | স্টোরেজ ও মিডিয়া | `GET/POST /admin/settings/storage` · `POST …/storage/sweep` | ✅ driver + limits + presets, real disk usage from `storage/app`, orphan list derived from `listings.photo_paths`, dry-run sweep (deletion refused) |
+| 49 | স্টোরেজ ও মিডিয়া | `GET/POST /admin/settings/storage` · `POST …/storage/sweep` · `POST …/storage/r2-test` | ✅ driver + limits + presets, real disk usage from `storage/app`, orphan list derived from `listings.photo_paths` (absolute URLs understood, dot-files ignored), dry-run sweep (deletion refused), **photo compression with a measured before/after log**, **Cloudflare R2 panel + write→read→delete connection test**, PHP upload limit read from `ini_get()` |
 | 50 | সিস্টেম ও রক্ষণাবেক্ষণ | `GET/POST /admin/settings/system` | ✅ runtime facts, queue counts, scheduler honesty, working maintenance mode (503 for visitors, stewards keep access, optional window) |
 | 01–31 | public + member v2 screens | ours stay v1 | — by decision |
 
@@ -185,3 +185,28 @@ tab of an existing screen, it was built *inside* that screen — not duplicated 
 `GET /forgot-password` · `POST /forgot-password/otp|link` · `GET|POST /reset-password`,
 `POST /listings/{id}/toggle|mark-given`, `POST /mediator-desk/verify` — these carry the
 forms behind the screens.
+
+---
+
+## Photo pipeline (screen 49 + upload forms)
+
+| Step | Where | What it actually does |
+|---|---|---|
+| Validate | `MediaStore::uploadRules()` | `storage.max_upload_mb` and `storage.types` from the storage screen; messages say the limit in MB, not in kilobytes |
+| Decode | `ImageCompressor::compress()` | GD → `imagecreatefrom*`; EXIF orientation applied, then all metadata dropped (EXIF can carry GPS) |
+| Resize | presets `hero 1600` / `card 1280` / `thumb 400` longest edge | never upscales |
+| Encode | WebP when GD has it, else JPEG | the smaller of the two encodes wins; quality starts at the saved preset quality and is only lowered when a dense photo exceeds the byte budget, floor 60% |
+| Guard | — | if the result would be bigger than the upload, the original bytes are stored and the log says so |
+| Store | `MediaStore::storeListingPhoto()` | disk = `public` locally, `r2` when the driver is R2/S3; local URLs are `/storage/…`, remote ones are absolute |
+| Record | `admin_settings.storage.compression_log` | last 20 uploads with real before/after bytes, stored dimensions, disk and time — the panel sums them, it does not estimate |
+
+Measured on the sandbox with a synthetic 9.4 MB 4000×3000 phone photo
+(`/tmp/big.jpg`, written by `/tmp/mkbig.php`):
+
+| Upload | card preset result |
+|---|---|
+| 9.4 MB JPEG | 500 KB WebP 1280×960 — **95% smaller**, served `200 image/webp` from `/storage/listings/2026/12/…webp` |
+
+A dense/noise 2.4 MB image lands at 565 KB (77% smaller) and the same photo passed twice
+is never re-compressed into a bigger file. Non-image uploads (PDF) pass through untouched
+with an honest note.

@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
 use App\Models\Listing;
+use App\Support\ImageCompressor;
+use App\Support\MediaStore;
+use App\Support\R2Config;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -120,6 +123,46 @@ class SystemSettingsController extends Controller
 
     /* --------------------------------------------------------------- STORAGE */
 
+    /**
+     * The smallest of the three PHP/web-server limits that can reject an upload
+     * before Laravel ever validates it. Reported in MB so the screen can warn
+     * honestly instead of letting a user pick 25 MB against a 2 MB php.ini.
+     */
+    private function effectiveUploadLimitMb(): array
+    {
+        $parts = [];
+
+        foreach (['upload_max_filesize', 'post_max_size', 'memory_limit'] as $key) {
+            $raw = trim((string) ini_get($key));
+            if ($raw === '' || $raw === '-1') {
+                continue;                       // -1 means unlimited
+            }
+            $value = (float) $raw;
+            $unit = strtoupper(substr($raw, -1));
+            $bytes = match ($unit) {
+                'G' => $value * 1024 * 1024 * 1024,
+                'M' => $value * 1024 * 1024,
+                'K' => $value * 1024,
+                default => $value,
+            };
+            // post_max_size also has to carry the multipart envelope (~1%).
+            $parts[$key] = $key === 'post_max_size' ? $bytes / 1.01 : $bytes;
+        }
+
+        if ($parts === []) {
+            return ['bytes' => null, 'mb' => null, 'key' => null, 'parts' => []];
+        }
+
+        $key = array_search(min($parts), $parts, true);
+
+        return [
+            'bytes' => (int) min($parts),
+            'mb' => round(min($parts) / 1048576, 2),
+            'key' => $key,
+            'parts' => $parts,
+        ];
+    }
+
     public function storage(): View
     {
         $disk = Storage::disk('public');
@@ -134,11 +177,30 @@ class SystemSettingsController extends Controller
 
         // "Orphan" means: a file in the public disk that no listing points at.
         // Derived from listings.photo_paths, so it is a real answer, not a guess.
+        // Accept every shape a photo reference can take: a bare relative path
+        // (/images/x.jpg), a public-disk path, a /storage/ URL, and an absolute
+        // URL (R2 or APP_URL + /storage/…) as MediaStore writes it. Missing the
+        // absolute form made live uploads look like orphans — and the sweep button
+        // would then have offered to delete a photo that is in use.
         $referenced = Listing::query()->pluck('photo_paths')->flatten()->filter()->map(function ($p) {
-            return ltrim(str_replace(['/storage/', 'storage/'], '', (string) $p), '/');
-        })->unique()->values()->all();
+            $path = parse_url((string) $p, PHP_URL_PATH) ?: (string) $p;   // drop scheme+host+query
+            $path = ltrim($path, '/');
 
-        $orphans = $sizes->reject(fn ($f) => in_array($f['path'], $referenced, true))->values();
+            foreach (['storage/', 'public/'] as $prefix) {
+                if (str_starts_with($path, $prefix)) {
+                    $path = substr($path, strlen($prefix));
+                }
+            }
+
+            return $path;
+        })->filter()->unique()->values()->all();
+
+        // Dot-files on the public disk (.gitignore & friends) are Laravel's own
+        // scaffolding, not stray uploads — never offer to delete them.
+        $orphans = $sizes
+            ->reject(fn ($f) => in_array($f['path'], $referenced, true))
+            ->reject(fn ($f) => str_starts_with(basename($f['path']), '.'))
+            ->values();
 
         return view('pages.admin.settings-storage', [
             'storage' => [
@@ -157,6 +219,32 @@ class SystemSettingsController extends Controller
                     'logs' => $this->dirSize(storage_path('logs')),
                 ],
             ],
+            'r2' => R2Config::values(),
+            'r2Configured' => R2Config::isConfigured(),
+            'r2AdapterInstalled' => class_exists(\League\Flysystem\AwsS3V3\AwsS3V3Adapter::class),
+            'compressor' => [
+                'available' => ImageCompressor::available(),
+                'webp' => function_exists('imagewebp'),
+                'presets' => ImageCompressor::PRESETS,
+                'log' => MediaStore::compressionLog(),
+            ],
+            // Totals over the same measured log — never an estimate.
+            'compressStats' => (function () {
+                $log = MediaStore::compressionLog();
+                $before = array_sum(array_map(fn ($e) => (int) ($e['before'] ?? 0), $log));
+                $after = array_sum(array_map(fn ($e) => (int) ($e['after'] ?? 0), $log));
+
+                return [
+                    'count' => count($log),
+                    'before' => MediaStore::humanBytes($before),
+                    'after' => MediaStore::humanBytes($after),
+                    'saved_pct' => $before > 0 ? (int) round(100 - ($after / $before * 100)) : 0,
+                ];
+            })(),
+            'activeDisk' => MediaStore::disk(),
+            // v2 screen 49: the screen promised a "PHP limit" that was never computed.
+            // Now it is measured from ini_get() on every render.
+            'phpLimit' => $this->effectiveUploadLimitMb(),
             'orphans' => $orphans->take(20),
             'orphanCount' => $orphans->count(),
             'referencedCount' => count($referenced),
@@ -166,7 +254,7 @@ class SystemSettingsController extends Controller
     public function saveStorage(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'driver' => ['required', 'in:local,s3,cdn'],
+            'driver' => ['required', 'in:local,r2,s3,cdn'],
             'max_upload_mb' => ['required', 'integer', 'min:1', 'max:200'],
             'types' => ['required', 'string', 'max:200'],
             'thumb' => ['required', 'integer', 'min:40', 'max:100'],
@@ -177,6 +265,18 @@ class SystemSettingsController extends Controller
         AdminSetting::put('storage.driver', $data['driver']);
         AdminSetting::put('storage.max_upload_mb', (int) $data['max_upload_mb']);
         AdminSetting::put('storage.types', $data['types']);
+        // R2 credentials travel with the same save so a steward can switch the
+        // driver and fill the bucket in one pass.
+        R2Config::save([
+            'bucket' => $request->input('r2_bucket'),
+            'endpoint' => $request->input('r2_endpoint'),
+            'public_url' => $request->input('r2_public_url'),
+            'access_key' => $request->input('r2_access_key'),
+            'secret' => $request->input('r2_secret'),
+            'region' => $request->input('r2_region', 'auto'),
+            'path_style' => $request->has('r2_path_style'),
+        ]);
+
         AdminSetting::put('storage.presets', [
             'thumbnail' => ['size' => '200x200', 'quality' => (int) $data['thumb']],
             'card' => ['size' => '640x480', 'quality' => (int) $data['card']],
@@ -184,6 +284,23 @@ class SystemSettingsController extends Controller
         ]);
 
         return back()->with('status', 'Storage settings saved. Image presets are recorded — see the note about the missing processing driver below.');
+    }
+
+    /**
+     * v2 screen 49 — real round-trip against the configured R2 bucket.
+     *
+     * Writes one tiny object, reads it back, deletes it. Nothing is reported as
+     * working unless all three steps succeed.
+     */
+    public function testR2(): RedirectResponse
+    {
+        $result = R2Config::test();
+
+        if (! $result['ok']) {
+            return back()->withErrors(['r2' => $result['message']]);
+        }
+
+        return back()->with('status', $result['message'].' ('.($result['latency_ms'] ?? 0).' ms round-trip)');
     }
 
     /**
@@ -282,10 +399,16 @@ class SystemSettingsController extends Controller
         'donation_receipt' => false,
     ];
 
+    /**
+     * Preset qualities shown on the screen. The widths here are labels only — the
+     * real geometry (longest edge) lives in ImageCompressor::PRESETS, and the
+     * compressor reads the quality saved here, so editing a number on this screen
+     * changes what gets encoded. Nothing claims a size the encoder does not apply.
+     */
     private const DEFAULT_PRESETS = [
-        'thumbnail' => ['size' => '200x200', 'quality' => 75],
-        'card' => ['size' => '640x480', 'quality' => 82],
-        'hero' => ['size' => '1440x600', 'quality' => 88],
+        'thumbnail' => ['size' => '400px', 'quality' => 75],
+        'card' => ['size' => '1280px', 'quality' => 82],
+        'hero' => ['size' => '1600px', 'quality' => 88],
     ];
 
     private const DEFAULT_MAINTENANCE = 'হীবা প্ল্যাটফর্মের নির্ধারিত রক্ষণাবেক্ষণ কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর পুনরায় চেষ্টা করুন।';

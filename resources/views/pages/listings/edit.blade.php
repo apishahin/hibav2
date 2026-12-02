@@ -72,8 +72,49 @@
         </section>
 
         {{-- Section 01 --}}
-        <form method="POST" action="{{ route('listings.update', $listing) }}" class="flex flex-col gap-space-md">
+        <form method="POST" action="{{ route('listings.update', $listing) }}" enctype="multipart/form-data" class="flex flex-col gap-space-md">
             @csrf
+
+            {{-- v2 screens 20 + 49: real uploads, compressed before storage. --}}
+            <section class="{{ $block }}">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm font-semibold">Photos</span>
+                    <h2 class="font-title-sm text-title-sm text-on-surface font-bold flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px] text-primary">add_a_photo</span> ছবি যোগ করুন
+                    </h2>
+                </div>
+                <p class="{{ $hint }}">
+                    Photos are resized, stripped of metadata and re-encoded as WebP before they are stored —
+                    a phone photo becomes a few hundred KB, not several MB.
+                </p>
+                @php $currentPhotos = array_values(array_filter((array) $listing->photo_paths)); @endphp
+                @if($currentPhotos !== [])
+                    <div class="flex flex-wrap gap-2">
+                        @foreach($currentPhotos as $i => $photo)
+                            <figure class="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container">
+                                @php
+                                    // Stored shapes: "/images/x.jpg", "/storage/listings/…webp" (local disk)
+                                    // or a full https URL (R2). Only the /storage/ prefix has to stay.
+                                    $src = \Illuminate\Support\Str::startsWith($photo, ['http://', 'https://'])
+                                        ? $photo
+                                        : '/'.ltrim((string) $photo, '/');
+                                @endphp
+                                <img src="{{ $src }}"
+                                     alt="Photo {{ $i + 1 }} of {{ $listing->title }}"
+                                     class="w-full h-full object-cover" loading="lazy"/>
+                                <figcaption class="absolute inset-x-0 bottom-0 bg-inverse-surface/70 text-inverse-on-surface font-label-sm text-label-sm text-center py-0.5">
+                                    {{ $i + 1 }}
+                                </figcaption>
+                            </figure>
+                        @endforeach
+                    </div>
+                    <p class="{{ $hint }}">{{ count($currentPhotos) }} of 6 photos on this listing. Uploading adds new ones after these.</p>
+                @endif
+                <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple
+                       class="block w-full text-body-sm text-on-surface file:mr-3 file:h-10 file:px-4 file:rounded-lg file:border-0 file:bg-primary file:text-on-primary file:font-label-md"/>
+                @error('photos.*')<p class="font-label-sm text-label-sm text-error">{{ $message }}</p>@enderror
+                <p class="{{ $hint }}">Up to 6 photos in total. New ones are added after the existing ones.</p>
+            </section>
 
             <section class="{{ $block }}">
                 <div class="flex items-center gap-2">
