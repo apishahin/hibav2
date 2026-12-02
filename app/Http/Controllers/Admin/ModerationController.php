@@ -61,6 +61,102 @@ class ModerationController extends Controller
         return back()->with('status', "“{$listing->title}” removed from the public feed.");
     }
 
+    /**
+     * v2 screen 35 — one moderation queue for both listings and abuse reports
+     * (/admin/moderation). The two older pages stay reachable; both are linked
+     * back here so a steward never has to guess where the decision lives.
+     */
+    public function catalog(Request $request): View
+    {
+        $tab = $request->string('tab', 'listings')->toString();
+        $tab = in_array($tab, ['listings', 'reports'], true) ? $tab : 'listings';
+        $q = trim($request->string('q')->toString());
+        $risk = $request->string('risk', 'all')->toString();
+
+        $listingsQuery = Listing::with(['giver', 'safeHub'])->latest('created_at');
+        if ($q !== '') {
+            $listingsQuery->where(fn ($w) => $w->where('title', 'like', "%{$q}%")
+                ->orWhereHas('giver', fn ($g) => $g->where('name', 'like', "%{$q}%")));
+        }
+        // "Risk" is derived, not stored: an item that already has community
+        // reports or belongs to a paused account is the one that needs eyes.
+        $listingsQuery->withCount(['abuseReports as open_reports_count' => fn ($w) => $w->whereIn('status', ['open', 'reviewing'])]);
+        if ($risk === 'flagged') {
+            // whereHas, not having(): the alias is not groupable on SQLite.
+            $listingsQuery->whereHas('abuseReports', fn ($w) => $w->whereIn('status', ['open', 'reviewing']));
+        }
+        $listings = $listingsQuery->paginate(10)->withQueryString();
+
+        $reportsQuery = AbuseReport::with(['reporter', 'listing', 'reportedUser'])->latest('created_at');
+        if ($q !== '') {
+            $reportsQuery->where(fn ($w) => $w->where('reference', 'like', "%{$q}%")
+                ->orWhere('reason', 'like', "%{$q}%")
+                ->orWhereHas('listing', fn ($l) => $l->where('title', 'like', "%{$q}%")));
+        }
+        if ($risk === 'flagged') {
+            $reportsQuery->whereIn('status', ['open', 'reviewing']);
+        }
+        $reports = $reportsQuery->paginate(10, ['*'], 'rpage')->withQueryString();
+
+        return view('pages.admin.moderation', [
+            'tab' => $tab,
+            'q' => $q,
+            'risk' => $risk,
+            'listings' => $listings,
+            'reports' => $reports,
+            'counts' => [
+                'listings' => Listing::where('claim_status', 'available')->count(),
+                'reports' => AbuseReport::whereIn('status', ['open', 'reviewing'])->count(),
+                'flagged_listings' => Listing::whereHas('abuseReports', fn ($w) => $w->whereIn('status', ['open', 'reviewing']))->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Bulk decision from the queue. Rejections must carry a reason (v2 keeps it
+     * mandatory), approvals do not — both are written to the same statuses the
+     * single-item buttons use, so nothing downstream has to learn a new state.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'in:approve,reject,resolve,dismiss'],
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (in_array($data['action'], ['reject', 'dismiss'], true) && blank($data['reason'])) {
+            return back()->withErrors(['reason' => 'A reason is mandatory when rejecting or dismissing.']);
+        }
+
+        $touched = 0;
+
+        if ($data['action'] === 'approve') {
+            $touched = Listing::whereIn('id', $data['ids'])->where('claim_status', '!=', 'available')
+                ->update(['claim_status' => 'available', 'published_at' => now()]);
+        } elseif ($data['action'] === 'reject') {
+            $touched = Listing::whereIn('id', $data['ids'])
+                ->update(['claim_status' => 'withdrawn', 'published_at' => null]);
+        } elseif ($data['action'] === 'resolve') {
+            $touched = AbuseReport::whereIn('id', $data['ids'])->update([
+                'status' => 'resolved',
+                'resolution_note' => $data['reason'],
+                'handled_by' => $request->user()->id,
+                'resolved_at' => now(),
+            ]);
+        } else {
+            $touched = AbuseReport::whereIn('id', $data['ids'])->update([
+                'status' => 'dismissed',
+                'resolution_note' => $data['reason'],
+                'handled_by' => $request->user()->id,
+                'resolved_at' => now(),
+            ]);
+        }
+
+        return back()->with('status', ucfirst($data['action']).'d '.$touched.' item(s) from the moderation queue.');
+    }
+
     public function abuse(Request $request): View
     {
         $status = $request->query('status', 'open');

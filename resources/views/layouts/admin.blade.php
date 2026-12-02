@@ -32,6 +32,7 @@
             ['admin.analytics', 'analytics', 'Analytics'],
         ],
         'Moderation & Safety' => [
+            ['admin.moderation', 'rule', 'Moderation Queue'],
             ['admin.listings', 'inventory_2', 'Listings Queue'],
             ['admin.abuse', 'gavel', 'Abuse Reports'],
             ['admin.verifications', 'verified_user', 'Verifications'],
@@ -59,6 +60,7 @@
         'admin.analytics' => 'Analytics',
         'admin.audits' => 'Audit trail',
         'admin.search' => 'Search portal',
+        'admin.moderation' => 'Moderation Queue',
         'admin.listings' => 'Listings Queue',
         'admin.abuse' => 'Abuse Reports',
         'admin.verifications' => 'Verifications',

@@ -138,8 +138,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/search', [\App\Http\Controllers\Admin\DashboardController::class, 'search'])->name('search');
     Route::get('/analytics', [\App\Http\Controllers\Admin\DashboardController::class, 'analytics'])->name('analytics');
     Route::get('/audits', [\App\Http\Controllers\Admin\DashboardController::class, 'audits'])->name('audits');
+    Route::get('/audits/export', [\App\Http\Controllers\Admin\DashboardController::class, 'exportAudits'])->name('audits.export');
 
     // Moderation & safety
+    // v2 screen 35: one queue for listings + abuse reports.
+    Route::get('/moderation', [\App\Http\Controllers\Admin\ModerationController::class, 'catalog'])->name('moderation');
+    Route::post('/moderation/bulk', [\App\Http\Controllers\Admin\ModerationController::class, 'bulk'])->name('moderation.bulk');
+
     Route::get('/listings-queue', [\App\Http\Controllers\Admin\ModerationController::class, 'listings'])->name('listings');
     Route::post('/listings/{listing}/approve', [\App\Http\Controllers\Admin\ModerationController::class, 'approveListing'])->name('listings.approve');
     Route::post('/listings/{listing}/unlist', [\App\Http\Controllers\Admin\ModerationController::class, 'unlistListing'])->name('listings.unlist');

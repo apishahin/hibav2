@@ -12,6 +12,7 @@ use App\Models\Listing;
 use App\Models\Request as ItemRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -125,5 +126,29 @@ class DashboardController extends Controller
         return view('pages.admin.audits', [
             'logs' => $logs->concat($settingLogs)->sortByDesc('when')->take(40),
         ]);
+    }
+
+    /**
+     * What the audit screen exports: the same two sources it displays, as CSV.
+     * Kept identical to audits() on purpose — an export that shows different
+     * rows than the screen is worse than no export.
+     */
+    public function exportAudits(): SymfonyStreamedResponse
+    {
+        $rows = AbuseReport::whereNotNull('handled_by')->latest('resolved_at')->take(500)->get()
+            ->map(fn ($r) => [$r->resolved_at?->toDateTimeString(), $r->handled_by, 'report', $r->reference, $r->status, $r->resolution_note])
+            ->concat(
+                AdminSetting::latest('updated_at')->take(200)->get()
+                    ->map(fn ($s) => [$s->updated_at?->toDateTimeString(), $s->updated_by ?? 'system', 'setting', $s->key, 'updated', ''])
+            )->sortByDesc(fn ($r) => $r[0]);
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['occurred_at', 'actor', 'scope', 'target', 'action', 'note']);
+            foreach ($rows as $row) {
+                fputcsv($out, $row);
+            }
+            fclose($out);
+        }, 'hiba-audit-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);
     }
 }
