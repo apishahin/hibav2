@@ -75,12 +75,22 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-                <button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-1 shadow-sm"
-                        onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver->name), @js($listing->area))"
-                        type="button">
-                    <span>Request</span>
-                    <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
-                </button>
+                {{-- Cards for a reserved / finished gift open the gift page instead of
+                     offering a request the database would refuse. --}}
+                @if($listing->isAvailable())
+                    <button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-1 shadow-sm"
+                            onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver->name), @js($listing->area))"
+                            type="button">
+                        <span>Request</span>
+                        <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+                    </button>
+                @else
+                    <a href="{{ route('listings.show', $listing) }}"
+                       class="w-full py-2 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1">
+                        <span>{{ $listing->claim_status === 'requested' ? 'Reserved' : 'Completed' }}</span>
+                        <span class="material-symbols-outlined text-[14px]">visibility</span>
+                    </a>
+                @endif
 
                 <form method="POST" action="{{ route('listings.thanks', $listing) }}">
                     @csrf

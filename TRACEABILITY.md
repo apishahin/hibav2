@@ -190,6 +190,28 @@ Two of the four were not "design copy" but bugs in what §H claimed to have fini
 | `/stories` read `6 1 9 ৳0` when only `৳0` was true | the five seeded `gratitude_notes` rows had **no** `handover_id`, so "completed handovers" counted 0 — and a story could not open a receipt | `php artisan hiba:link-demo-handovers` creates the handover each seeded note implies (donor = the note's recipient, gift = one of that donor's listings, `status=verified`, linked both ways) and is idempotent | dry run lists 5 pairs (`Kamrul Islam → Nusrat Jahan · #2 "Grade 9-10 NCTB Textbooks Complete Set"`, …); real run `6 notes / 6 handovers / 9 givers`, second run `Nothing to do` |
 | one screen said the steward may read the handover code, while another said only the donor may | `journey` lets only the donor see the digits; `listings/{id}` treated the mediator as a party and printed the digits to them; `POST /handovers/{id}/verify` accepted the mediator's submission | one rule in all three places: donor + recipient read and can close; a steward keeps the status, stage and hub and is told to ask the donor | `member@hiba.org` (recipient) still sees `7 2 4 9 1 0`; `tanvir@hiba.org` (mediator of handover 1) gets `visibility_off` and `403` on the POST, `handovers.status` stays `scheduled` |
 
+### H.2 Round 3 — the gift page after round 2 (2 Dec 2026)
+
+Round 2 shipped a command that closed a gift nobody had received. The user caught it on
+`/listings/2`, and the same screen carried a second, older falsehood.
+
+| What the screen said | What was true | What it says now |
+|---|---|---|
+| `উন্মুক্ত উপহার · Available gift` pill next to `এই উপহারটি এখন অন্য কারও জন্য নির্ধারিত` in the action panel | the row was `claim_status = completed`, closed by round 2's command, **while a scheduled handover was still waiting** — and the panel could not tell "reserved" from "handed over" | `hiba:repair-demo-fixtures` puts any listing with a scheduled handover back to `requested`; the pill now distinguishes `হস্তান্তর নির্ধারিত · আর আবেদন নয়` (Reserved) from `হস্তান্তর সম্পন্ন · আর আবেদন নয়` (Completed) and from an actual pending claim |
+| `৬-ডিজিট OTP` chip on a finished gift | there was no live handover, so no code existed | the chip renders only while `$activeHandover` exists |
+| action panel with no way forward | it printed one line of text and stopped | "this gift is already handed over — it is not reserved for anyone" plus a link to the other gifts; a *reserved* gift says it is under discussion and offers the same link |
+| `Request` button inside listing cards, everywhere | `Request` posted nothing on an unavailable row — the request store would refuse it | cards for a reserved/completed gift link to the gift page and label themselves `Reserved` / `Completed` |
+| a `Request` button under a listing that already has a scheduled handover | `$listing->isAvailable()` was checked without checking `$activeHandover`, so `requested` rows still offered it | the button requires `isAvailable() && ! $activeHandover` |
+
+Verified with `member@hiba.org` at 1440 px and 390 px on `/listings/2`, `/listings/1` and
+`/stories`: reserved text present only on `/listings/2`, no apply button there, no OTP chip,
+PIN `7 2 4 9 1 0` still visible to the recipient, 0 px horizontal overflow, and the 22-view
+QA sweep still reports **problems: none**.
+
+Still open (not silently "fixed"): seeded note #3 thanks Tanvir Hasan for a quilt that is
+Tanvir's own listing, so the story names one person twice. Choosing the right neighbour for
+that story is a content decision, so `hiba:repair-demo-fixtures` only warns about it.
+
 ### Still design copy (not touched, listed on purpose)
 
 `GET /handovers/{id}/schedule`, `/scan`, `/exchange`, `/journey`, `/protocol` and the

@@ -54,10 +54,13 @@
     $threadMessages = $conversation ? $conversation->messages()->with('sender')->latest()->take(8)->get()->reverse() : collect();
 
     $related = $related ?? collect();
+    // A completed handover closes the gift: the pill used to say "Available gift" while the
+    // panel next to it said nothing could be requested. One state, one label.
     $statusLabel = match (true) {
-        $listing->claim_status === 'requested' => ['উন্মুক্ত নয় · আলোচনাধীন', 'Pending claim', 'bg-secondary-fixed text-on-secondary-fixed'],
-        $listing->claim_status === 'given'     => ['হস্তান্তরিত', 'Handed over', 'bg-surface-container-high text-on-surface-variant'],
-        default                                => ['উন্মুক্ত উপহার', 'Available gift', 'bg-primary-fixed text-on-primary-fixed'],
+        in_array($listing->claim_status, ['completed', 'given'], true) => ['হস্তান্তর সম্পন্ন · আর আবেদন নয়', 'Completed', 'bg-surface-container-high text-on-surface-variant'],
+        $activeHandover !== null                => ['হস্তান্তর নির্ধারিত · আর আবেদন নয়', 'Reserved', 'bg-secondary-fixed text-on-secondary-fixed'],
+        $listing->claim_status === 'requested'  => ['উন্মুক্ত নয় · আলোচনাধীন', 'Pending claim', 'bg-secondary-fixed text-on-secondary-fixed'],
+        default                                 => ['উন্মুক্ত উপহার', 'Available gift', 'bg-primary-fixed text-on-primary-fixed'],
     };
     $conditionLabel = ['new' => 'নতুন', 'gently-used' => 'সামান্য ব্যবহৃত', 'functional' => 'কাজ চলে'] [$listing->condition] ?? $listing->condition;
 @endphp
@@ -308,9 +311,11 @@
                         <span class="material-symbols-outlined text-[18px] text-primary">volunteer_activism</span>
                         {{ $openRequests }} জন আবেদন করেছেন
                     </p>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
-                        <span class="material-symbols-outlined text-[13px]">lock</span> ৬-ডিজিট OTP
-                    </span>
+                    @if($activeHandover)
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+                            <span class="material-symbols-outlined text-[13px]">lock</span> ৬-ডিজিট OTP
+                        </span>
+                    @endif
                 </div>
 
                 @if($isOwner)
@@ -324,7 +329,7 @@
                         <span class="material-symbols-outlined text-[18px]">hourglass_top</span>
                         আপনার আবেদন: {{ ['pending' => 'অপেক্ষমাণ', 'approved' => 'অনুমোদিত', 'declined' => 'প্রত্যাখ্যাত', 'withdrawn' => 'প্রত্যাহৃত'][$myRequest->status] ?? $myRequest->status }}
                     </a>
-                @elseif($listing->isAvailable())
+                @elseif($listing->isAvailable() && ! $activeHandover)
                     @auth
                         <button type="button"
                                 onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver?->name ?? 'প্রতিবেশী'), @js($listing->area))"
@@ -338,10 +343,22 @@
                             <span class="material-symbols-outlined text-[18px]">login</span> আবেদন করতে সাইন ইন করুন
                         </a>
                     @endauth
-                @else
-                    <p class="w-full text-center px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg">
-                        এই উপহারটি এখন অন্য কারও জন্য নির্ধারিত
+                @elseif($listing->claim_status === 'requested')
+                    <p class="w-full text-center px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md">
+                        এই উপহারটি নিয়ে দাতা আরেক প্রতিবেশীর সঙ্গে আলোচনা করছেন — এখন নতুন আবেদন নেওয়া হচ্ছে না।
                     </p>
+                    <a href="{{ route('listings.index') }}"
+                       class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg">
+                        <span class="material-symbols-outlined text-[18px]">inventory_2</span> কাছাকাছি আরও উপহার দেখুন
+                    </a>
+                @elseif(! $listing->isAvailable())
+                    <p class="w-full text-center px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md">
+                        এই উপহারটি ইতিমধ্যে হস্তান্তরিত হয়েছে — তাই এটি আর কারও জন্য নির্ধারিত নয়, কেউ এটি দাবিও করতে পারে না।
+                    </p>
+                    <a href="{{ route('listings.index') }}"
+                       class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg">
+                        <span class="material-symbols-outlined text-[18px]">inventory_2</span> কাছাকাছি আরও উপহার দেখুন
+                    </a>
                 @endif
 
                 @auth
