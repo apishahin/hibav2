@@ -181,6 +181,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Integrations
     Route::get('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'sms'])->name('sms');
     Route::post('/sms-gateways', [\App\Http\Controllers\Admin\SettingsController::class, 'saveSms'])->name('sms.save');
+    // v2 screen 51: partner API tokens (read-only scopes).
+    Route::get('/api-access', [\App\Http\Controllers\Admin\ApiAccessController::class, 'index'])->name('api-access');
+    Route::post('/api-access', [\App\Http\Controllers\Admin\ApiAccessController::class, 'store'])->name('api-access.store');
+    Route::post('/api-access/{token}/revoke', [\App\Http\Controllers\Admin\ApiAccessController::class, 'revoke'])->name('api-access.revoke');
+
     Route::get('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'courier'])->name('courier');
     Route::post('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'saveCourier'])->name('courier.save');
 

@@ -11,21 +11,6 @@
         bn="লগইন ও প্রমাণীকরণ সেটিংস"
         description="Phone OTP, admin two-factor protection, login attempt limits and the password policy the sign-up and change-password forms actually enforce." />
 
-    @if(session('status'))
-        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-primary-fixed/60 px-space-md py-space-sm">
-            <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
-            <p class="font-body-sm text-body-sm text-on-primary-fixed">{{ session('status') }}</p>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-error-container px-space-md py-space-sm">
-            <span class="material-symbols-outlined text-on-error-container text-[20px]">error</span>
-            <div class="font-body-sm text-body-sm text-on-error-container">
-                @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
-            </div>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('admin.security.save') }}" class="flex flex-col gap-space-lg">
         @csrf
 

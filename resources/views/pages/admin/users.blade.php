@@ -16,23 +16,6 @@
         description="Every member, mediator and steward on the platform. Roles control what each person can do; suspension hides them from public listings and chat.">
     </x-admin.page-header>
 
-    @if(session('status'))
-        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-primary-fixed/60 px-space-md py-space-sm">
-            <span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
-            <p class="font-body-sm text-body-sm text-on-primary-fixed">{{ session('status') }}</p>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="mb-space-md flex items-start gap-2 rounded-xl bg-error-container px-space-md py-space-sm">
-            <span class="material-symbols-outlined text-on-error-container text-[20px]">error</span>
-            <div class="font-body-sm text-body-sm text-on-error-container">
-                @foreach($errors->all() as $error)
-                    <p>{{ $error }}</p>
-                @endforeach
-            </div>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md mb-space-xl">
         @foreach([
             ['Total accounts', number_format($totals['all']), 'group'],

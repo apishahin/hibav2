@@ -43,6 +43,7 @@
             ['admin.users', 'group', 'Users'],
         ],
         'Integrations' => [
+            ['admin.api-access', 'vpn_key', 'API Access'],
             ['admin.courier', 'local_shipping', 'Courier APIs'],
             ['admin.sms', 'sms', 'SMS/OTP Gateways'],
         ],
@@ -69,6 +70,7 @@
         'admin.stories' => 'Stories Wall',
         'admin.users' => 'Users',
         'admin.courier' => 'Courier APIs',
+        'admin.api-access' => 'API Access',
         'admin.sms' => 'SMS / OTP Gateways',
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
