@@ -154,6 +154,48 @@ The Drive set is a separate v2 design system (Bangla-first, 54 screens). Decisio
 Cases live in `moderation_cases` (migration `2026_12_02_000001`): reference, type, status,
 decision, mandatory reason, notes, handler, closed_at.
 
+## H. Phase 3 — public free wins (2 Dec 2026)
+
+The four phases of §G were about screens that did not exist. This phase was about screens
+that existed and **lied** — seeded demo rows rendered as if they were live data, and buttons
+that answered with a toast instead of doing anything. Each row below was rebuilt against the
+tables that already exist, and each was checked in a browser at 1440 px and 390 px.
+
+| Screen | Was (before this phase) | Is now | Proof |
+|---|---|---|---|
+| `GET /notifications` | controller passed `$notifications`/`$unread`, the view ignored both and drew **five hardcoded cards** with a fake OTP `742-910` and "3 alerts" | every row is a `hiba_notifications` row (type icon + label, title, body, listing chip, relative time, unread dot); chips and their numbers are counted from the rows; "Clear Unread" and per-row "পড়া হয়েছে" write `is_read`; empty state when the table has none | member sees 5 cards / 4 unread, chips `Handover 2 · Request 1 · Dua 1 · Local need 1`; steward sees the empty state |
+| `GET /listings/{listing}` | invented item ("Baby Wooden Crib"), invented donor and neighbour, 4 stock photos, `PIN 742910` printed for **everyone**, invented courier waybill, invented chat thread | title/description/condition/weight/category/area/photos from the row; giver name, `duas_count` and the pending-request count from the DB; hub name, gate, daylight, CCTV, rain canopy from `safe_hubs`; the **real** conversation is shown and its composer POSTs to `messages.store`; the 6-digit code renders **only** for donor and recipient (a steward keeps the process, not the secret), everybody else gets a locked panel; no courier partner is implied (the row says the integration is not built) | recipient sees `7 2 4 9 1 0` and `কোড দিন`; steward `tanvir@hiba.org` gets `visibility_off`, no digits and `POST /handovers/1/verify` → **403**; 0 broken images, 0 dead `href="#"` |
+| `GET /handovers/{id}/pin` | "Baby Crib", "Nusrat Jahan", "Tanvir Hasan", hardcoded "18m left" | real item, real donor/recipient/steward, real `scheduled_at`, real hub + micro-spots; the recipient (or steward) types the code on the keypad, the donor sees the digits and **cannot** type them, finished handovers show the receipt link | wrong PIN → `ভুল ৬-সংখ্যার কোড…` banner stays on the page; right PIN → `302` to `/handovers/7/complete`, `handovers.status=verified`, `donor.karma_points +25`, `listings.claim_status=completed` |
+| `GET /handovers/{id}/complete` | "Baby Wooden Crib", `PIN 724916`, `+25 Karma`, `14 kg`, "164 duas", a composer that posted nothing | real item, both participants, real PIN + `verified_at`, impact numbers from the row (৳0, item weight, donor karma); the gratitude composer **writes** `gratitude_notes`; the other side's note appears for you; the composer disappears once you have written | note saved (`কৃতজ্ঞতা প্রকাশিত হয়েছে। ধন্যবাদ!`), duplicate refused, donor sees `Rehana Akter আপনার জন্য লিখেছেন (3 seconds ago)` |
+| `GET /stories` | eight hardcoded neighbour stories, fake HB numbers, fake dua counts, a filter bar wired to nothing, a "Live Community Warmth" ticker with invented names, a thank-you modal that validated an invented "handover reference" | the wall **is** the `gratitude_notes` table (paginated), headline stats are counts (`notes`, completed handovers, distinct givers), the ticker is the five newest real notes, the leaderboard is `ORDER BY gifts_given_count`, the fake filter bar and fake modal are gone | new note appears on the wall with author + area + `#HB-0007` + item link |
+| `GET /admin/branding-and-appearance` | the screen claimed its palettes were "WCAG AA calibrated" with nothing measured | `App\Support\Contrast` computes WCAG 2.1 ratios for the nine pairs that actually appear in the UI and prints each ratio (`5.87:1`, …) plus a pass badge, on desktop **and** in the phone partial; the four presets were nudged until each passes 9/9 | emerald `#B45309` secondary (was `3.19:1`), sunlight primary `#B45309` / secondary `#047857`; live screen shows `8/9 পাস · 1টি ব্যর্থ` for the currently saved tokens (the saved amber secondary `#D97706` on white is the one failure) |
+| `GET /hubs/map` | "24/7 Smart Lockers · 750 m · 4 lockers free" and "Mamun Bhai's Cha Stall #12" were hardcoded rows; "View all (n+2)" invented two hubs | only `safe_hubs` rows, honest "no second hub yet" line, the locker/tea filters and the "5 lockers" pin removed, `/safe-hubs` 301s here | **this row was wrong** — see §H.1: the list was cleaned but the map canvas still carried a hardcoded pin, a "Radius 1.5 km" chip and an "Open now" badge |
+| `GET /dashboard`, `GET /give-an-item` | header name and donor chip were the seeded "Nusrat Jahan" (audit item **D2**) | signed-in member's name / avatar glyph / trust line | — |
+| `resources/views/pages/messages/show-mobile.blade.php` | dead file, referenced by nothing (audit item **D3**) | deleted | `git grep show-mobile` → empty |
+
+Also fixed on the way: `POST /notifications/{n}/read` now accepts `GET` (a notification row is a
+link, and a link that answers `405` is a dead end on a phone), the gift page's copy-link button
+really copies and confirms, and "Give Another" on the publish modal is a link to the form
+instead of a call to a JavaScript function that does not exist.
+
+### H.1 Round 2 — the four things the live site still got wrong (2 Dec 2026)
+
+Everything below was reported from the running site, reproduced here, fixed, and re-checked.
+Two of the four were not "design copy" but bugs in what §H claimed to have finished.
+
+| Symptom the user saw | What the code was actually doing | What it does now | Proof |
+|---|---|---|---|
+| `/admin/branding-and-appearance`: the measured-contrast panel was a narrow strip at the far left | the section borrowed `xl:col-span-12`; that class is not in the compiled Tailwind bundle, so at every width the panel had no column | the section carries `style="grid-column: 1 / -1;"` — no CSS rebuild required, works on the stylesheet already deployed | `getComputedStyle` → `gridColumn: 1 / -1`, panel width 1024 px inside a 1024 px column at 1440 px; phone layout unchanged |
+| `/hubs/map` "static" | §H only cleaned the *list*: the canvas above it still drew a hardcoded `Rabindra Sarobar` pin with a fake neighbour count, a hardcoded `Ward 15 Library` and `Cha Stall #12`, a `Radius: 1.5 km (Ward 15)` chip, an `Open now` badge, and `Solar lit` / `Benches` chips for columns that do not exist. The page was also locked to `max-w-[480px]`, so on a 1440 px screen it was a phone column floating on grey | one pin per `safe_hubs` row, positioned from that row's `latitude`/`longitude` (clamped to the canvas); the chip names the ward it filters by instead of inventing a radius; facilities come from `has_cctv`, `has_rain_canopy`, `daylight_score`; the badge says `যাচাইকৃত হাব`; `Directions` opens the row's real coordinates (or says the address is missing); `Schedule` → the hub's gifts; the canvas fills the desktop width; the photo carries `পটভূমি: অলংকরণমূলক ছবি · পিন আসল অবস্থান অনুযায়ী` | 1440 px: card 1264 px wide, 1 pin, `fake: []`; 390 px: 358 px, same strings absent; `/hubs/map` `200` on both widths |
+| `/stories` read `6 1 9 ৳0` when only `৳0` was true | the five seeded `gratitude_notes` rows had **no** `handover_id`, so "completed handovers" counted 0 — and a story could not open a receipt | `php artisan hiba:link-demo-handovers` creates the handover each seeded note implies (donor = the note's recipient, gift = one of that donor's listings, `status=verified`, linked both ways) and is idempotent | dry run lists 5 pairs (`Kamrul Islam → Nusrat Jahan · #2 "Grade 9-10 NCTB Textbooks Complete Set"`, …); real run `6 notes / 6 handovers / 9 givers`, second run `Nothing to do` |
+| one screen said the steward may read the handover code, while another said only the donor may | `journey` lets only the donor see the digits; `listings/{id}` treated the mediator as a party and printed the digits to them; `POST /handovers/{id}/verify` accepted the mediator's submission | one rule in all three places: donor + recipient read and can close; a steward keeps the status, stage and hub and is told to ask the donor | `member@hiba.org` (recipient) still sees `7 2 4 9 1 0`; `tanvir@hiba.org` (mediator of handover 1) gets `visibility_off` and `403` on the POST, `handovers.status` stays `scheduled` |
+
+### Still design copy (not touched, listed on purpose)
+
+`GET /handovers/{id}/schedule`, `/scan`, `/exchange`, `/journey`, `/protocol` and the
+`honors/*` screens still render the exported mock content. They are next; nothing in the
+code claims otherwise, but they are not "done" and this table says so.
+
 ---
 
 ## Coverage

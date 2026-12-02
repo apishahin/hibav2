@@ -59,6 +59,7 @@ class HubMapController extends Controller
 
         foreach ($hubs->where('id', '!=', $featured?->id)->take(2) as $hub) {
             $rows[] = [
+                'id' => $hub->id,
                 'icon' => $hub->has_cctv ? 'videocam' : 'local_library',
                 'distance' => $hub->latitude && $hub->longitude ? null : 'দূরত্ব অজানা',
                 'title' => $hub->name_en,

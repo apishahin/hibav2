@@ -31,6 +31,10 @@
     $activeHandover = $handovers->first(fn ($h) => $h->status === 'scheduled');
     $isParticipant = $viewer && $activeHandover
         && in_array($viewer->id, [$activeHandover->donor_id, $activeHandover->recipient_id, $activeHandover->mediator_id], true);
+    // The mediator holds the process, not the secret: like the journey screen, only the
+    // two parties swapping the item read the digits. Everyone else is told to ask the donor.
+    $canReadPin = $viewer && $activeHandover
+        && in_array($viewer->id, [$activeHandover->donor_id, $activeHandover->recipient_id], true);
     $handoverDone = $handovers->first(fn ($h) => in_array($h->status, ['completed', 'verified'], true));
 
     // The recipient of the scheduled swap, for the "swap" strip.
@@ -365,7 +369,7 @@
                         </span>
                     </div>
 
-                    @if($isParticipant)
+                    @if($canReadPin)
                         <div class="flex items-center justify-center gap-1.5 py-1">
                             @foreach(str_split((string) $activeHandover->verification_pin) as $digit)
                                 <span class="w-10 h-[52px] rounded-xl bg-surface-container-low shadow-sm flex items-center justify-center font-headline-md text-headline-md text-primary font-mono font-bold">{{ $digit }}</span>
@@ -388,7 +392,7 @@
                         <div class="p-space-sm rounded-xl bg-surface-container-low flex items-start gap-2">
                             <span class="material-symbols-outlined text-on-surface-variant text-[20px] shrink-0">visibility_off</span>
                             <p class="font-body-sm text-body-sm text-on-surface-variant">
-                                এই উপহারের হস্তান্তর নির্ধারিত হয়েছে। ৬-সংখ্যার কোডটি শুধু দাতা, গ্রহীতা ও দায়িত্বপ্রাপ্ত স্টুয়ার্ড দেখতে পান —
+                                এই উপহারের হস্তান্তর নির্ধারিত হয়েছে। ৬-সংখ্যার কোডটি শুধু দাতা ও গ্রহীতা দেখতে পান — স্টুয়ার্ড প্রক্রিয়াটি সামলান, কোডটি নন।
                                 @guest আপনি সাইন ইন করলে নিজের অংশ দেখতে পাবেন। @endguest
                             </p>
                         </div>

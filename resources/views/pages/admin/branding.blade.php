@@ -89,7 +89,7 @@
 {{-- ── Measured contrast, not a claim ──
      Every pair below is computed with WCAG 2.1 maths from the tokens that are
      actually saved, so the screen can say 3.19:1 instead of "accessible". --}}
-<section class="xl:col-span-12 rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg flex flex-col gap-space-sm">
+<section style="grid-column: 1 / -1;" class="rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg flex flex-col gap-space-sm">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div class="flex flex-col min-w-0">
             <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">

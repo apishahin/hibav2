@@ -34,7 +34,14 @@ class HandoverController extends Controller
      */
     public function verify(Request $request, Handover $handover): RedirectResponse
     {
-        $this->authorizeParticipant($request, $handover);
+        // Entering the code completes the swap between two parties. A mediator can open
+        // the screen and read the status, but cannot close someone else's handover with
+        // a code they were never shown.
+        abort_unless(
+            in_array($request->user()->id, [$handover->donor_id, $handover->recipient_id], true),
+            403,
+            'Only the donor or the recipient can enter the handover code.'
+        );
 
         $validated = $request->validate([
             'pin' => ['required', 'string', 'size:6'],

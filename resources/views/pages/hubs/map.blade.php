@@ -12,7 +12,7 @@
     $lockers = 4;
 @endphp
 
-<div class="flex flex-col w-full max-w-[480px] mx-auto pb-32">
+<div class="flex flex-col w-full max-w-[1360px] mx-auto pb-24 lg:px-margin">
 
     {{-- Search + filters --}}
     <div class="px-gutter-mobile pt-space-sm pb-space-sm bg-surface-container-lowest shadow-sm flex flex-col gap-space-sm">
@@ -45,46 +45,51 @@
     <div class="relative w-full h-[340px] bg-surface-container overflow-hidden select-none">
         <img src="{{ $photo }}" alt="{{ $ward?->name_en ?? 'Ward map' }}" class="w-full h-full object-cover"/>
 
-        {{-- Featured hub pin --}}
-        <a href="#featured-hub" class="absolute left-[54%] top-[62%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-20">
-            <span class="absolute w-12 h-12 rounded-full bg-primary/20 animate-ping"></span>
-            <span class="absolute w-8 h-8 rounded-full bg-primary/30 animate-pulse"></span>
-            <span class="relative w-10 h-10 rounded-full bg-primary shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined text-on-primary text-[20px]">handshake</span>
-            </span>
-            <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-secondary-container border-2 border-surface-container-lowest flex items-center justify-center text-[8px] font-bold text-on-secondary-fixed">{{ $mediatorCount }}</span>
-            <span class="mt-1 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center gap-1.5 whitespace-nowrap">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                <span class="font-label-sm text-label-sm text-on-surface font-semibold">Rabindra Sarobar</span>
-                <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium">রবীন্দ্র সরোবর</span>
-            </span>
-        </a>
+        {{-- Pins: one per safe_hubs row, at real coordinates. Nothing here is drawn
+             unless the row exists; the only image is the ward's illustrative photo. --}}
+        @foreach($hubs as $i => $pin)
+            @php
+                $isFeatured = $featured && $pin->id === $featured->id;
+                // lat/long → percentage inside Dhaka's bounding box, clamped to the canvas
+                $left = $pin->longitude ? min(88, max(12, (($pin->longitude - 90.34) / 0.10) * 100)) : 50;
+                $top  = $pin->latitude  ? min(74, max(22, ((23.90 - $pin->latitude) / 0.09) * 100)) : 45;
+            @endphp
+            <a href="#hub-{{ $pin->id }}"
+               class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group z-20"
+               style="left: {{ $left }}%; top: {{ $top }}%;">
+                @if($isFeatured)
+                    <span class="absolute w-12 h-12 rounded-full bg-primary/20 animate-ping"></span>
+                    <span class="absolute w-8 h-8 rounded-full bg-primary/30 animate-pulse"></span>
+                @endif
+                <span class="relative w-10 h-10 rounded-full {{ $isFeatured ? 'bg-primary' : 'bg-primary-container' }} shadow-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-on-primary text-[20px]">handshake</span>
+                </span>
+                @if($isFeatured)
+                    <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-secondary-container border-2 border-surface-container-lowest flex items-center justify-center text-[8px] font-bold text-on-secondary-fixed">{{ $mediatorCount }}</span>
+                @endif
+                <span class="mt-1 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center gap-1.5 whitespace-nowrap max-w-[70vw]">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $isFeatured ? 'bg-primary-container' : 'bg-outline' }}"></span>
+                    <span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">{{ $pin->name_en }}</span>
+                    <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium truncate">{{ $pin->name_bn }}</span>
+                </span>
+            </a>
+        @endforeach
 
-        {{-- Secondary pins --}}
-        
+        @if($hubs->isEmpty())
+            <div class="absolute inset-0 flex items-center justify-center p-6">
+                <p class="bg-surface-container-lowest/95 rounded-xl px-4 py-3 font-body-sm text-body-sm text-on-surface-variant text-center max-w-xs">
+                    এখনো কোনো নিরাপদ হাব যোগ করা হয়নি — স্টুয়ার্ড প্যানেল থেকে হাব যোগ হলে এখানে পিন দেখা যাবে।
+                </p>
+            </div>
+        @endif
 
-        <div class="absolute left-[78%] top-[24%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
-            <span class="w-8 h-8 rounded-full bg-surface-container-highest shadow-md flex items-center justify-center">
-                <span class="material-symbols-outlined text-primary text-[17px]">local_library</span>
-            </span>
-            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm flex items-center gap-1 whitespace-nowrap">
-                <span class="font-label-sm text-label-sm text-on-surface">Ward 15 Library</span>
-            </span>
+        {{-- Location chip: the ward the list is filtered by, no invented radius. --}}
+        <div class="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-sm flex items-center gap-1.5 max-w-[70%]">
+            <span class="material-symbols-outlined text-primary text-[15px] shrink-0">radar</span>
+            <span class="font-label-sm text-label-sm text-on-surface font-medium truncate">{{ $ward?->name_en ?? 'সব ওয়ার্ড' }}@if(auth()->user()?->area) · {{ auth()->user()->area }}@endif</span>
         </div>
-
-        <div class="absolute left-[14%] top-[72%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-10">
-            <span class="w-8 h-8 rounded-full bg-secondary-container shadow-md flex items-center justify-center">
-                <span class="material-symbols-outlined text-on-secondary-fixed text-[17px]">local_cafe</span>
-            </span>
-            <span class="mt-1 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm flex items-center gap-1 whitespace-nowrap">
-                <span class="font-label-sm text-label-sm text-on-surface">Cha Stall #12</span>
-            </span>
-        </div>
-
-        {{-- Radius chip --}}
-        <div class="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-sm flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-primary text-[15px]">radar</span>
-            <span class="font-label-sm text-label-sm text-on-surface font-medium">Radius: 1.5 km (Ward 15)</span>
+        <div class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-inverse-surface/60 text-inverse-on-surface font-label-sm text-[11px] max-w-[55%]">
+            পটভূমি: অলংকরণমূলক ছবি · পিন আসল অবস্থান অনুযায়ী
         </div>
 
         {{-- Map controls --}}
@@ -115,8 +120,8 @@
                     </span>
                 </div>
                 <span class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant whitespace-nowrap shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    <span class="font-label-sm text-label-sm font-semibold">Open now</span>
+                    <span class="material-symbols-outlined text-[13px]">verified</span>
+                    <span class="font-label-sm text-label-sm font-semibold">{{ config('app.name') === 'Hiba' ? 'যাচাইকৃত হাব' : 'যাচাইকৃত হাব' }}</span>
                 </span>
             </div>
 
@@ -161,9 +166,8 @@
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
                 @foreach(array_filter([
                     $featured?->has_cctv ? ['videocam', 'CCTV monitored'] : null,
-                    ['solar_power', 'Solar lit'],
                     $featured?->has_rain_canopy ? ['umbrella', 'Rain canopy'] : null,
-                    ['chair', 'Benches'],
+                    $featured?->daylight_score ? ['light_mode', 'দিনের আলো '.$featured->daylight_score.'%'] : null,
                 ]) as [$icon, $label])
                     <span class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
                         <span class="material-symbols-outlined text-[14px]">{{ $icon }}</span>{{ $label }}
@@ -180,14 +184,21 @@
             </div>
 
             <div class="grid grid-cols-2 gap-space-sm pt-1">
-                <a href="{{ route('claims.show', \App\Models\Listing::where('claim_status', 'available')->first() ?? 1) }}"
+                <a href="{{ route('listings.index') }}"
                    class="h-11 rounded-lg bg-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">event_available</span>Schedule
+                    <span class="material-symbols-outlined text-[18px]">inventory_2</span>হাবের উপহার
                 </a>
-                <a href="{{ route('safety.index') }}"
-                   class="h-11 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm">
-                    <span class="material-symbols-outlined text-[18px]">directions</span>Directions
-                </a>
+                @if($featured?->latitude && $featured?->longitude)
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ $featured->latitude }},{{ $featured->longitude }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="h-11 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm">
+                        <span class="material-symbols-outlined text-[18px]">directions</span>Directions
+                    </a>
+                @else
+                    <span class="h-11 rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-[18px]">location_off</span>ঠিকানা নেই
+                    </span>
+                @endif
             </div>
         </div>
 
@@ -208,7 +219,7 @@
             @endif
 
             @foreach($nearby as $row)
-                <div class="hub-card bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2" data-kind="{{ $row['icon'] === 'local_cafe' ? 'open' : 'lockers' }}">
+                <div id="hub-{{ $row['id'] }}" class="hub-card bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2">
                     <div class="flex items-start gap-3 min-w-0">
                         <span class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-[18px] text-primary">{{ $row['icon'] }}</span>
