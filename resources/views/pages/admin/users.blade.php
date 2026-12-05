@@ -9,23 +9,28 @@
      compiled bundle, so the tracks are declared here, once, without a CSS rebuild. --}}
 <style>
     .hiba-users { display: grid; grid-template-columns: 1fr; gap: .75rem; align-items: center; }
-    /* The sidebar takes 260px, so the table only has ~1160px at a 1440px window. The tracks
-       are therefore sized to their content, and the Account column can drop to icons only. */
+    /* The sidebar takes 260px, so the table only has ~1160px at a 1440px window. Every track is
+       either fixed or a fr — never `auto`. Each row is its own grid, so an `auto` track sized
+       from the row's own content (Account: two buttons in one row, none in another) silently
+       gave every row different column widths and knocked the headings out of line with the
+       cells underneath. Fixed widths keep header and rows on exactly the same tracks. */
     @media (min-width: 1024px) {
         .hiba-users {
             grid-template-columns:
                 3.25rem                 /* id    #0003 */
-                minmax(9rem, 1fr)       /* member + area */
+                minmax(9rem, 1.15fr)    /* member + area */
                 7.5rem                  /* mobile 01745408401 */
-                minmax(11rem, 1.35fr)   /* email */
+                minmax(10rem, 1.5fr)    /* email */
                 3.5rem                  /* karma (right) */
                 3.5rem                  /* gifts (right) */
                 7rem                    /* role */
-                auto;                   /* account */
+                9.5rem;                 /* account (fixed: buttons, not text) */
         }
     }
     .hiba-users > * { min-width: 0; }
     .hiba-users__num { text-align: right; }
+    /* Header and cell must agree: the Account heading sits on the same left edge as the buttons. */
+    .hiba-users__acc { display: flex; align-items: center; gap: .375rem; min-width: 0; }
     /* Account cell: icons until there is room for the word. */
     .hiba-users__acc-text { display: none; }
     @media (min-width: 1500px) { .hiba-users__acc-text { display: inline; } }
@@ -99,7 +104,7 @@
             <div class="hiba-users__num">Karma</div>
             <div class="hiba-users__num">Gifts</div>
             <div>Role</div>
-            <div class="hiba-users__num">Account</div>
+            <div>Account</div>
         </div>
 
         @forelse($users as $user)
@@ -154,7 +159,7 @@
                     @endif
                 </div>
 
-                <div class="flex items-center lg:justify-end gap-1.5">
+                <div class="hiba-users__acc">
                     <button type="button" onclick="openMemberDrawer({{ $user->id }})"
                             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm transition-colors">
                         <span class="material-symbols-outlined text-[16px]">badge</span> <span class="hiba-users__acc-text">Manage</span>
