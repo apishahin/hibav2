@@ -18,6 +18,8 @@ class Listing extends Model
         'ready_today' => 'boolean',
         'mediator_assisted' => 'boolean',
         'distance_km' => 'float',
+        'latitude' => 'float',
+        'longitude' => 'float',
         'item_weight_kg' => 'float',
         'published_at' => 'datetime',
     ];
@@ -25,6 +27,12 @@ class Listing extends Model
     public function giver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /** ধাপ B — the tree node the gift is handed over from. */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
     }
 
     public function safeHub(): BelongsTo
@@ -101,6 +109,14 @@ class Listing extends Model
                 fn (Builder $q) => $q->where('category', $filters['category']))
             ->when(filled($filters['area'] ?? null) && $filters['area'] !== 'dhaka-all',
                 fn (Builder $q) => $q->where('area_key', $filters['area']))
+            // ধাপ B: a tree node filters its whole subtree, so "Dhaka" finds a gift in
+            // Mirpur and "Dhaka district" does not also return Sylhet's listings.
+            ->when(! empty($filters['location_id']), function (Builder $q) use ($filters) {
+                $node = \App\Models\Location::find($filters['location_id']);
+                if ($node) {
+                    $q->whereIn('location_id', $node->subtreeIds());
+                }
+            })
             ->when(filled($filters['condition'] ?? null) && $filters['condition'] !== 'all',
                 fn (Builder $q) => $q->where('condition', $filters['condition']))
             ->when(filled($filters['handover'] ?? null) && $filters['handover'] !== 'all',

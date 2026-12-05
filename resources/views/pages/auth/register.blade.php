@@ -47,10 +47,12 @@
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label class="font-label-lg text-label-lg text-on-surface" for="area">Neighborhood / area</label>
-                    <input id="area" name="area" type="text" required value="{{ old('area') }}"
+                    <span class="font-label-lg text-label-lg text-on-surface">Neighborhood / area</span>
+                    {{-- ধাপ B: pick from the tree, or let the browser suggest one. --}}
+                    <x-location-picker :chain="\App\Support\LocationPicker::chainFor(null, null)" />
+                    <input id="area" name="area" type="text" value="{{ old('area') }}"
                            class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
-                           placeholder="Dhanmondi 8A"/>
+                           placeholder="Dhanmondi 8A (optional)"/>
                     <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">আপনার এলাকা শুধু আনুমানিক দেখানো হবে। ফোন নম্বর কখনো প্রকাশ্যে আসবে না।</span>
                 </div>
 

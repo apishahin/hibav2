@@ -28,19 +28,31 @@
 
             <div class="flex flex-wrap items-center gap-space-xs">
 
-                <!-- Area Selector -->
+                <!-- Area Selector — ধাপ B: the location tree, not a hard-coded list of
+                     eight neighbourhoods. Picking a division returns its whole subtree. -->
+                @php
+                    $treeNodes = \App\Support\Locations::tree();
+                    $divisions = $treeNodes->where('level', 'division');
+                    $selectedLocation = (int) request('location_id');
+                @endphp
                 <div class="relative inline-flex items-center">
                     <span class="material-symbols-outlined text-[18px] text-primary absolute left-3 pointer-events-none">pin_drop</span>
-                    <select name="area" onchange="this.form.submit()"
+                    <select name="location_id" onchange="this.form.submit()"
+                            aria-label="Area"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm pl-9 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
-                        <option value="dhaka-all" @selected(request('area', 'dhaka-all') === 'dhaka-all')>Dhaka: All Thanas &amp; Wards</option>
-                        <option value="mirpur" @selected(request('area') === 'mirpur')>Mirpur (1, 2, 10, 11, DOHS)</option>
-                        <option value="dhanmondi" @selected(request('area') === 'dhanmondi')>Dhanmondi &amp; Mohammadpur</option>
-                        <option value="uttara" @selected(request('area') === 'uttara')>Uttara (Sectors 1-14)</option>
-                        <option value="gulshan" @selected(request('area') === 'gulshan')>Gulshan, Banani &amp; Baridhara</option>
-                        <option value="badda" @selected(request('area') === 'badda')>Badda, Rampura &amp; Khilgaon</option>
-                        <option value="chittagong" @selected(request('area') === 'chittagong')>Chittagong (Agrabad, Nasirabad)</option>
-                        <option value="sylhet" @selected(request('area') === 'sylhet')>Sylhet (Zindabazar, Amberkhana)</option>
+                        <option value="" @selected(! $selectedLocation)>সব এলাকা (All areas)</option>
+                        @foreach($divisions as $division)
+                            <optgroup label="{{ $division->name_bn }} ({{ $division->name_en }})">
+                                <option value="{{ $division->id }}" @selected($selectedLocation === $division->id)>
+                                    সব {{ $division->name_bn }}
+                                </option>
+                                @foreach($treeNodes->where('parent_id', $division->id) as $district)
+                                    <option value="{{ $district->id }}" @selected($selectedLocation === $district->id)>
+                                        {{ $district->name_bn }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
                     </select>
                     <span class="material-symbols-outlined text-[16px] text-outline absolute right-2 pointer-events-none">expand_more</span>
                 </div>

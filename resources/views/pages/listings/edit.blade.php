@@ -194,8 +194,10 @@
                     </div>
 
                     <div class="flex flex-col gap-1">
-                        <label for="area" class="{{ $label }}">এলাকা (Area) *</label>
-                        <input id="area" name="area" required maxlength="80" value="{{ old('area', $listing->area) }}" class="{{ $field }}"/>
+                        <span class="{{ $label }}">এলাকা (Area)</span>
+                        {{-- ধাপ B: the same cascade as the publish form. The old typed text
+                             is what `area` still falls back to when no node is picked. --}}
+                        <x-location-picker :chain="$chain" />
                     </div>
 
                     <div class="sm:col-span-2 flex flex-col gap-1.5">

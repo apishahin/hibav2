@@ -45,9 +45,9 @@
             <span class="material-symbols-outlined text-secondary text-[18px] shrink-0">pin_drop</span>
             <div class="flex flex-col min-w-0">
                 <span class="font-label-sm text-label-sm font-semibold truncate">{{ $listing->hubLine() }}</span>
+                @php $dist = \App\Support\Distance::toListing($listing); @endphp
                 <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">
-                    {{ rtrim(rtrim(number_format((float) $listing->distance_km, 1), '0'), '.') }} km away •
-                    {{ $listing->mediator_assisted ? 'mediator present' : 'safe daylight hub' }}
+                    {{ $dist ? $dist['label'].' দূরে • ' : '' }}{{ $listing->mediator_assisted ? 'mediator present' : 'safe daylight hub' }}
                 </span>
             </div>
         </div>

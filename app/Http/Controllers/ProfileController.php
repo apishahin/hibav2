@@ -113,8 +113,21 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:60'],
             'area' => ['nullable', 'string', 'max:60'],
             'ward_id' => ['nullable', 'exists:wards,id'],
+            // ধাপ B — the tree node and, when the member allowed it, their position.
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'phone' => ['nullable', 'string', 'max:20'],
         ]);
+
+        // ধাপ B: when a tree node is chosen it names the area, so the profile card and every
+        // card that prints `area` stay in step with the filter that found it.
+        if (! empty($validated['location_id'])) {
+            $node = \App\Models\Location::find($validated['location_id']);
+            if ($node) {
+                $validated['area'] = $validated['area'] ?: $node->name_bn;
+            }
+        }
 
         $user->update($validated);
 

@@ -48,6 +48,7 @@
             ['admin.sms', 'sms', 'SMS/OTP Gateways'],
         ],
         'System Settings' => [
+            ['admin.locations', 'pin_drop', 'Locations'],
             ['admin.branding', 'palette', 'Branding & Appearance'],
             ['admin.languages', 'translate', 'Languages'],
             ['admin.settings', 'tune', 'General Settings'],
@@ -75,6 +76,7 @@
         'admin.courier' => 'Courier APIs',
         'admin.api-access' => 'API Access',
         'admin.sms' => 'SMS / OTP Gateways',
+        'admin.locations' => 'Locations',
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',

@@ -18,6 +18,12 @@ class SafeHub extends Model
         'longitude' => 'float',
     ];
 
+    /** ধাপ B — where this hub sits in the division → union tree. */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+
     public function ward(): BelongsTo
     {
         return $this->belongsTo(Ward::class);

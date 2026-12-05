@@ -316,37 +316,14 @@
               </p>
 </div>
 </div>
-<!-- Fuzzy Geolocation Selector Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md">
-<!-- Division -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-sm text-label-sm text-on-surface-variant" for="divSelect">Division (বিভাগ)</label>
-<select class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="divSelect">
-<option selected="" value="Dhaka">Dhaka (ঢাকা)</option>
-<option value="Chittagong">Chittagong (চট্টগ্রাম)</option>
-<option value="Sylhet">Sylhet (সিলেট)</option>
-<option value="Rajshahi">Rajshahi (রাজশাহী)</option>
-<option value="Khulna">Khulna (খুলনা)</option>
-</select>
-</div>
-<!-- Thana / Area -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-sm text-label-sm text-on-surface-variant" for="areaSelect">Area / Thana (থানা / এলাকা)</label>
-<select name="area" required id="areaSelect" onchange="syncLocation(this.value)"
-        class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('area') ? 'ring-2 ring-error' : '' }}">
-<option value="Dhanmondi 27" @selected(old('area') === 'Dhanmondi 27')>Dhanmondi (ধানমন্ডি)</option>
-<option value="Mirpur 10" @selected(old('area') === 'Mirpur 10')>Mirpur (মিরপুর)</option>
-<option value="Uttara Sector 7" @selected(old('area') === 'Uttara Sector 7')>Uttara (উত্তরা)</option>
-<option value="Mohammadpur" @selected(old('area') === 'Mohammadpur')>Mohammadpur (মোহাম্মদপুর)</option>
-<option value="Banani" @selected(old('area') === 'Banani')>Banani (বনানী)</option>
-<option value="Old Dhaka" @selected(old('area') === 'Old Dhaka')>Old Dhaka (পুরান ঢাকা)</option>
-</select>
-</div>
-<!-- Landmark / Ward -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-sm text-label-sm text-on-surface-variant" for="landmarkInput">Safe Daylight Landmark (পরিচিত স্থান)</label>
-<input class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" id="landmarkInput" placeholder="e.g. Near Star Kabab, Dhanmondi 2" type="text" value="Near Bengal Shilpalay / 27"/>
-</div>
+<!-- Location tree (ধাপ B) — division → district → upazila → union/pourashava, plus
+     auto-detect and a typed-name search. The free-text area trio that used to sit here
+     was three dead selects (none had a name, so none of them posted). -->
+<div class="flex flex-col gap-space-sm">
+<x-location-picker :chain="$chain" />
+<p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+    এলাকা না মিললে হাতে বেছে নিন — আপনার সঠিক ঠিকানা বা বাসা নম্বর কখনো প্রকাশ করা হয় না।
+</p>
 </div>
 <!-- Safe Hub (the handover PIN happens here, so the listing has to name one) -->
 <div class="flex flex-col gap-space-xs">
@@ -643,10 +620,25 @@ function syncPreviewDesc(value) {
     var out = document.getElementById('previewDesc');
     if (out) out.textContent = value || 'Your note to neighbours appears here.';
 }
-function syncLocation(value) {
+// The preview card follows the tree picker's deepest selection, so the card on the right
+// shows the area that will actually be published.
+function syncLocationPreview() {
     var out = document.getElementById('previewLocation');
-    if (out) out.textContent = value || 'Area shown to neighbours';
+    if (!out) return;
+    var picker = document.querySelector('.location-picker');
+    var chosen = picker ? picker.querySelector('select[data-lp]:not(:disabled)') : null;
+    var labels = [];
+    picker?.querySelectorAll('select[data-lp]').forEach(function (sel) {
+        if (sel.value) {
+            var opt = sel.options[sel.selectedIndex];
+            labels.push(opt ? opt.textContent.replace(' ~', '') : '');
+        }
+    });
+    out.textContent = labels.length ? labels[labels.length - 1] : 'Area shown to neighbours';
 }
+document.addEventListener('change', function (e) {
+    if (e.target.closest && e.target.closest('.location-picker')) syncLocationPreview();
+});
 
 // Local preview of the chosen photos — nothing has been uploaded at this point.
 function syncPhotoPreview(input) {

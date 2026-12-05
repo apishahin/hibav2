@@ -43,9 +43,12 @@
     <div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
         <div class="flex flex-col">
             <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mb-1">
+                @php $dist = \App\Support\Distance::toListing($listing); @endphp
                 <span class="flex items-center gap-1 text-primary font-medium">
                     <span class="material-symbols-outlined text-[14px]">location_on</span>
-                    {{ $listing->area }} • {{ rtrim(rtrim(number_format($listing->distance_km, 2), '0'), '.') }} km away
+                    {{-- ধাপ B: a measured distance when this viewer has a position, otherwise the
+                         area alone — the old line printed the seeded sort weight as "km away". --}}
+                    {{ $listing->area }}@if($dist) • {{ $dist['label'] }} দূরে@endif
                 </span>
                 <span class="text-on-surface-variant">{{ $listing->published_at?->diffForHumans(short: true) ?? 'just now' }}</span>
             </div>

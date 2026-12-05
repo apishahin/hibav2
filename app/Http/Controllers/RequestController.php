@@ -31,6 +31,20 @@ class RequestController extends Controller
             ->latest()
             ->get();
 
+        // ধাপ B: how far each requester is from the donor's own position. Null (printed as
+        // "দূরত্ব অজানা") when either side has no coordinate — never 0 km.
+        $originLat = $user->latitude ?? $incoming->first()?->listing?->latitude;
+        $originLng = $user->longitude ?? $incoming->first()?->listing?->longitude;
+        $incomingDistances = $incoming->mapWithKeys(function (GiftRequest $r) use ($originLat, $originLng) {
+            $km = \App\Support\Geo::between(
+                $originLat, $originLng,
+                $r->latitude ?? $r->requester?->latitude,
+                $r->longitude ?? $r->requester?->longitude,
+            );
+
+            return [$r->id => $km === null ? null : \App\Support\Geo::format($km)];
+        })->all();
+
         $scheduled = $outgoing->filter(fn ($r) => $r->status === 'approved')->count()
             + $incoming->filter(fn ($r) => $r->status === 'approved')->count();
 
@@ -45,6 +59,7 @@ class RequestController extends Controller
         return view('pages.requests.index', [
             'outgoing' => $outgoing,
             'incoming' => $incoming,
+            'incomingDistances' => $incomingDistances,
             'counts' => [
                 'pending' => $outgoing->where('status', 'pending')->count()
                     + $incoming->where('status', 'pending')->count(),
@@ -77,6 +92,10 @@ class RequestController extends Controller
                 'message' => $validated['message'],
                 'intended_use' => $validated['intended_use'] ?? null,
                 'status' => 'pending',
+                // ধাপ B: where the requester was when they asked — a later move must not
+                // rewrite the distance the handover was planned around.
+                'latitude' => $request->user()->latitude,
+                'longitude' => $request->user()->longitude,
             ]
         );
 

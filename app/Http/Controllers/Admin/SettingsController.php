@@ -129,6 +129,14 @@ class SettingsController extends Controller
                 'maintenance' => (bool) AdminSetting::get('general.maintenance', false),
             ],
             'wards' => Ward::orderBy('name_en')->get(),
+            // ধাপ B — everything the location tree does is decided here.
+            'location' => [
+                'default_division' => (int) AdminSetting::get('location.default_division', \App\Models\Location::level('division')->orderBy('position')->value('id')),
+                'distance_unit' => (string) AdminSetting::get('location.distance_unit', 'km'),
+                'show_distance_public' => (bool) AdminSetting::get('location.show_distance_public', true),
+                'detect_default' => (string) AdminSetting::get('location.detect_default', 'auto'),
+            ],
+            'divisions' => \App\Models\Location::level('division')->orderBy('position')->get(),
         ]);
     }
 
@@ -147,6 +155,19 @@ class SettingsController extends Controller
 
         AdminSetting::put('general.show_phone', $request->boolean('show_phone'));
         AdminSetting::put('general.maintenance', $request->boolean('maintenance'));
+
+        // ধাপ B — the location block on the same form.
+        $location = $request->validate([
+            'default_division' => ['nullable', 'exists:locations,id'],
+            'distance_unit' => ['nullable', 'in:km,mi'],
+            'detect_default' => ['nullable', 'in:auto,manual'],
+        ]);
+
+        AdminSetting::put('location.default_division', $location['default_division'] ?? null);
+        AdminSetting::put('location.distance_unit', $location['distance_unit'] ?? 'km');
+        AdminSetting::put('location.detect_default', $location['detect_default'] ?? 'auto');
+        AdminSetting::put('location.show_distance_public', $request->boolean('show_distance_public'));
+        \App\Support\Locations::forget();
 
         return back()->with('status', 'General settings saved.');
     }

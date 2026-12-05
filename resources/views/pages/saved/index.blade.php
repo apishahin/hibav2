@@ -183,7 +183,8 @@
                                 <div class="flex items-center justify-between gap-2 text-on-surface-variant font-label-sm text-label-sm">
                                     <span class="flex items-center gap-1 text-primary font-medium min-w-0">
                                         <span class="material-symbols-outlined text-[14px] shrink-0">location_on</span>
-                                        <span class="truncate">{{ $listing->area }}{{ $listing->distance_km ? ' • '.rtrim(rtrim(number_format($listing->distance_km, 1), '0'), '.').' km away' : '' }}</span>
+                                        @php $dist = \App\Support\Distance::toListing($listing); @endphp
+                                        <span class="truncate">{{ $listing->area }}@if($dist) • {{ $dist['label'] }} দূরে@endif</span>
                                     </span>
                                     <span class="shrink-0">{{ $listing->listedAgo() }}</span>
                                 </div>

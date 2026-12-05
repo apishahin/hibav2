@@ -172,6 +172,11 @@
                                         <p class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant min-w-0">
                                             <span class="material-symbols-outlined text-[13px] text-secondary shrink-0">star</span>
                                             <span class="truncate">ডিগনিটি স্কোর: {{ $dignity }}% • {{ $requester?->area ?? 'ঢাকা' }}</span>
+                                            @php $distLabel = $incomingDistances[$request->id] ?? null; @endphp
+                                            <span class="truncate flex items-center gap-1 {{ $distLabel ? 'text-primary' : 'text-outline' }}">
+                                                <span class="material-symbols-outlined text-[13px]">near_me</span>
+                                                {{ $distLabel ? $distLabel.' দূরে' : 'দূরত্ব অজানা' }}
+                                            </span>
                                         </p>
                                     </div>
                                 </div>

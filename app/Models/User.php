@@ -18,6 +18,8 @@ class User extends Authenticatable
         'xp_points', 'civic_tier', 'dignity_score', 'gifts_given_count', 'duas_received_count',
         'waste_diverted_kg', 'is_active_mediator', 'mediator_license_id', 'mediator_verified_at',
         'role', 'avatar_initial', 'area', 'phone', 'bio', 'trust_label',
+        // step B: the location tree, the privacy-safe coordinates and the new profile fields
+        'location_id', 'latitude', 'longitude', 'name_bn',
     ];
 
     protected $hidden = [
@@ -37,7 +39,15 @@ class User extends Authenticatable
             // is the remembered default rather than an opt-in.
             'stay_signed_in' => 'boolean',
             'waste_diverted_kg' => 'decimal:2',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    /** ধাপ B — the tree node this member lives in (falls back to the legacy `area` text). */
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
     }
 
     public function ward(): BelongsTo

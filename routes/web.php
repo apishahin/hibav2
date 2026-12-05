@@ -33,6 +33,12 @@ Route::get('/locale/{locale}', function (string $locale) {
 Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerificationController::class, 'show'])
     ->name('mediators.verify');
 
+// ধাপ B — the two seams behind the location picker. Public on purpose: the sign-up form
+// uses them before an account exists, and neither returns anything the listing cards
+// do not already print.
+Route::get('/locations/detect', [\App\Http\Controllers\LocationController::class, 'detect'])->name('locations.detect');
+Route::get('/locations/suggest', [\App\Http\Controllers\LocationController::class, 'suggest'])->name('locations.suggest');
+
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 
 // Search & Advanced Filter catalog — search_and_advanced_filter_catalog_hiba
@@ -210,6 +216,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'update'])->name('branding.save');
     Route::post('/branding-and-appearance/reset', [\App\Http\Controllers\Admin\BrandingController::class, 'reset'])->name('branding.reset');
     Route::post('/branding-and-appearance/preset/{preset}', [\App\Http\Controllers\Admin\BrandingController::class, 'loadPreset'])->name('branding.preset');
+
+    // ধাপ B: the location tree — division → district → upazila → union/pourashava → ward.
+    Route::get('/locations', [\App\Http\Controllers\Admin\LocationController::class, 'index'])->name('locations');
+    Route::post('/locations', [\App\Http\Controllers\Admin\LocationController::class, 'store'])->name('locations.store');
+    Route::put('/locations/{location}', [\App\Http\Controllers\Admin\LocationController::class, 'update'])->name('locations.update');
+    Route::post('/locations/{location}/toggle', [\App\Http\Controllers\Admin\LocationController::class, 'toggle'])->name('locations.toggle');
+    Route::post('/locations/{location}/move', [\App\Http\Controllers\Admin\LocationController::class, 'move'])->name('locations.move');
+    Route::get('/locations/export.csv', [\App\Http\Controllers\Admin\LocationController::class, 'export'])->name('locations.export');
 
     Route::get('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'languages'])->name('languages');
     Route::post('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'saveLanguages'])->name('languages.save');

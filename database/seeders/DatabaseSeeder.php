@@ -12,6 +12,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            LocationSeeder::class,         // step B — 8 divisions + 64 districts
+            LocationSettingsSeeder::class, // step B — default division, unit, privacy toggles
             HibaSeeder::class,
         ]);
     }

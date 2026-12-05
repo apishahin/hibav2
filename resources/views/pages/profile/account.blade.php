@@ -157,9 +157,12 @@
                 </div>
 
                 <div class="flex flex-col gap-1">
-                    <label for="area" class="{{ $label }}">এলাকা (Neighbourhood)</label>
+                    <span class="{{ $label }}">এলাকা (Neighbourhood)</span>
+                    {{-- ধাপ B: the same tree as the gift form. `area` still posts (a member may
+                         keep a landmark name), but the tree node is what distances use. --}}
+                    <x-location-picker :chain="\App\Support\LocationPicker::chainFor(null, $member)" />
                     <input id="area" name="area" type="text" maxlength="60" value="{{ old('area', $member->area) }}"
-                           placeholder="ধানমন্ডি ২৭" class="{{ $field }}"/>
+                           placeholder="ধানমন্ডি ২৭ (ঐচ্ছিক / optional)" class="{{ $field }}"/>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-space-xs">

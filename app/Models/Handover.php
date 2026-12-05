@@ -16,6 +16,8 @@ class Handover extends Model
     protected $casts = [
         'scheduled_at' => 'datetime',
         'verified_at' => 'datetime',
+        // ধাপ B: the distance frozen when this handover was planned
+        'distance_km' => 'float',
     ];
 
     public function listing(): BelongsTo

@@ -12,6 +12,12 @@ class Request extends Model
 
     protected $guarded = ['id'];
 
+    protected $casts = [
+        // ধাপ B: the requester's position at the moment they asked
+        'latitude' => 'float',
+        'longitude' => 'float',
+    ];
+
     public function listing(): BelongsTo
     {
         return $this->belongsTo(Listing::class);

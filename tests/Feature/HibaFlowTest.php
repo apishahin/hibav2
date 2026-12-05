@@ -123,7 +123,9 @@ class HibaFlowTest extends TestCase
         $user = User::where('email', 'member@hiba.org')->firstOrFail();
 
         $this->actingAs($user)->post('/give-an-item', [])
-            ->assertSessionHasErrors(['title', 'description', 'category', 'condition', 'area', 'handover_mode', 'safe_hub_id', 'consent']);
+            // ধাপ B: `area` is no longer a required free-text field — the tree node is the
+            // area now, and an empty post is still rejected for every real field.
+            ->assertSessionHasErrors(['title', 'description', 'category', 'condition', 'handover_mode', 'safe_hub_id', 'consent']);
 
         $this->assertSame(Listing::count(), Listing::count());   // nothing was created
     }

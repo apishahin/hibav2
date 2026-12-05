@@ -242,7 +242,10 @@
                         <span class="material-symbols-outlined text-[16px] text-primary">volunteer_activism</span>
                         কোনো টাকা বা বিনিময় ছাড়াই দেওয়া উপহার
                     </span>
-                    <span class="text-outline">{{ $listing->area }}</span>
+                    @php $dist = \App\Support\Distance::labelFor($listing, guest: auth()->guest()); @endphp
+                    <span class="text-outline">
+                        {{ $listing->area }}@if($dist) · আপনার থেকে {{ $dist }}@endif
+                    </span>
                 </div>
             </div>
 

@@ -19,6 +19,9 @@ class ListingController extends Controller
         $filters = [
             'category' => $request->string('category', 'all')->toString(),
             'area' => $request->string('area', 'dhaka-all')->toString(),
+            // ধাপ B: a tree node, so "Dhaka" finds a gift in Mirpur. The old area_key
+            // filter keeps working for links that still carry it.
+            'location_id' => $request->integer('location_id') ?: null,
             'condition' => $request->string('condition', 'all')->toString(),
             'handover' => $request->string('handover', 'all')->toString(),
             'sort' => $request->has('sort') ? $request->string('sort')->toString() : 'curated',
@@ -42,21 +45,31 @@ class ListingController extends Controller
     {
         $listing->load(['giver', 'safeHub.ward']);
 
+        // ধাপ B: the handover hub, in the tree, so the page can say where it is
+        // ("ধানমন্ডি · ঢাকা · ঢাকা") instead of two levels of ward string.
+        $listing->loadMissing('location', 'safeHub.location');
+
         return view('pages.listings.show', [
             'listing' => $listing,
+            'distance' => \App\Support\Distance::toListing($listing),
             'related' => Listing::with('giver')
                 ->where('category', $listing->category)
                 ->whereKeyNot($listing->id)
+                ->when($listing->location_id, fn ($q) => $q->orderByRaw(
+                    'case when location_id = ? then 0 else 1 end', [$listing->location_id]
+                ))
                 ->take(4)
                 ->get(),
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('pages.listings.create', [
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
             'hubs' => SafeHub::with('ward')->get(),
+            // ধাপ B: the member's own location if they have one, else the steward's default
+            'chain' => \App\Support\LocationPicker::chainFor(null, $request->user()),
             // the sidebar card used to print "1,420 Free Gifts Shared / 248 blankets this week"
             'pulse' => [
                 'open' => \App\Models\Listing::where('claim_status', 'available')->count(),
@@ -64,6 +77,33 @@ class ListingController extends Controller
                 'handed' => \App\Models\Handover::whereIn('status', ['verified', 'completed'])->count(),
             ],
         ]);
+    }
+
+    /**
+     * ধাপ B — one place that turns a picked tree node into the columns the app reads.
+     *
+     * `area` / `area_key` stay populated so every existing screen, filter and card keeps
+     * working, but they are now derived from the node instead of typed. With no node
+     * chosen the member's saved area is the honest fallback — never a made-up one.
+     */
+    protected function locationPayload(array $validated, Request $request): array
+    {
+        $location = ! empty($validated['location_id'])
+            ? \App\Models\Location::find($validated['location_id'])
+            : null;
+
+        $area = $location?->name_bn
+            ?? ($validated['area'] ?? null)
+            ?? $request->user()?->area
+            ?? 'ঢাকা';
+
+        return [
+            'location_id' => $location?->id,
+            'area' => $area,
+            'area_key' => strtolower(preg_replace('/[^a-z]/i', '', explode(' ', (string) ($location?->name_en ?? $area))[0])),
+            'latitude' => $location?->latitude ?? ($validated['latitude'] ?? null),
+            'longitude' => $location?->longitude ?? ($validated['longitude'] ?? null),
+        ];
     }
 
     /**
@@ -82,7 +122,12 @@ class ListingController extends Controller
             'description' => ['required', 'string', 'max:1000'],
             'category' => ['required', 'string'],
             'condition' => ['required', 'in:new,gently-used,functional'],
-            'area' => ['required', 'string', 'max:80'],
+            // ধাপ B: the area is now a tree node. The old free-text `area` is still
+            // accepted (and still filled from the node) so nothing that posts it breaks.
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'area' => ['nullable', 'string', 'max:80'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'handover_mode' => ['required', 'in:pickup,courier'],
             'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
             // The consent checkbox is part of the design's publish gate; the server
@@ -117,8 +162,7 @@ class ListingController extends Controller
             'photo_paths' => $photos ?: ['/images/eb491abf17c5.jpg'],
             'claim_status' => 'available',
             'item_weight_kg' => 2.0,
-            'area' => $validated['area'],
-            'area_key' => strtolower(preg_replace('/[^a-z]/i', '', explode(' ', $validated['area'])[0])),
+            ...$this->locationPayload($validated, $request),
             'distance_km' => 1.0,
             'handover_mode' => $validated['handover_mode'],
             'badge_primary' => '100% FREE GIFT',
@@ -148,7 +192,8 @@ class ListingController extends Controller
         abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
 
         return view('pages.listings.edit', [
-            'listing' => $listing->load(['safeHub', 'giver']),
+            'listing' => $listing->load(['safeHub', 'giver', 'location']),
+            'chain' => \App\Support\LocationPicker::chainFor($listing, $request->user()),
             'hubs' => SafeHub::with('ward')->get(),
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
             'claims' => $listing->requests()->with('requester')->latest()->get(),
@@ -164,7 +209,10 @@ class ListingController extends Controller
             'description' => ['required', 'string', 'max:1000'],
             'category' => ['required', 'string'],
             'condition' => ['required', 'in:new,gently-used,functional'],
-            'area' => ['required', 'string', 'max:80'],
+            'location_id' => ['nullable', 'exists:locations,id'],
+            'area' => ['nullable', 'string', 'max:80'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'handover_mode' => ['required', 'in:pickup,courier'],
             'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
             // v2 screens 19 + 49: photos are validated against the saved policy and
@@ -188,8 +236,7 @@ class ListingController extends Controller
             'description' => $validated['description'],
             'category' => $validated['category'],
             'condition' => str_replace('-', '_', $validated['condition']),
-            'area' => $validated['area'],
-            'area_key' => strtolower(preg_replace('/[^a-z]/i', '', explode(' ', $validated['area'])[0])),
+            ...$this->locationPayload($validated, $request),
             'handover_mode' => $validated['handover_mode'],
             'safe_hub_id' => $validated['safe_hub_id'],
         ];
