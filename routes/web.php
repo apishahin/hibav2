@@ -219,6 +219,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/branding-and-appearance/preset/{preset}', [\App\Http\Controllers\Admin\BrandingController::class, 'loadPreset'])->name('branding.preset');
 
     // ধাপ B: the location tree — division → district → upazila → union/pourashava → ward.
+    // Safe hubs: a steward creates them against an area of the tree, and that link is
+    // what lets the publish form pre-select the nearest one.
+    Route::get('/hubs', [\App\Http\Controllers\Admin\HubController::class, 'index'])->name('hubs');
+    Route::post('/hubs', [\App\Http\Controllers\Admin\HubController::class, 'store'])->name('hubs.store');
+    Route::put('/hubs/{hub}', [\App\Http\Controllers\Admin\HubController::class, 'update'])->name('hubs.update');
+    Route::post('/hubs/{hub}/toggle', [\App\Http\Controllers\Admin\HubController::class, 'toggle'])->name('hubs.toggle');
+    Route::post('/hubs/{hub}/address', [\App\Http\Controllers\Admin\HubController::class, 'note'])->name('hubs.address');
+
     Route::get('/locations', [\App\Http\Controllers\Admin\LocationController::class, 'index'])->name('locations');
     Route::post('/locations', [\App\Http\Controllers\Admin\LocationController::class, 'store'])->name('locations.store');
     Route::put('/locations/{location}', [\App\Http\Controllers\Admin\LocationController::class, 'update'])->name('locations.update');

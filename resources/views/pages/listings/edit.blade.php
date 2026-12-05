@@ -180,16 +180,9 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
                     <div class="flex flex-col gap-1">
                         <label for="safe_hub_id" class="{{ $label }}">সেফ হাব (Safe Hub) *</label>
-                        <div class="relative">
-                            <select id="safe_hub_id" name="safe_hub_id" required class="w-full h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25">
-                                @foreach($hubs as $hub)
-                                    <option value="{{ $hub->id }}" @selected((int) old('safe_hub_id', $listing->safe_hub_id) === $hub->id)>
-                                        {{ $hub->name_en }}{{ $hub->ward ? ' • '.$hub->ward->name_en : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
-                        </div>
+                        {{-- ধাপ B2: the same hub block as the publish form. The saved hub is
+                             kept, and any area change re-offers the nearest hub for it. --}}
+                        <x-hub-picker :payload="$hubPayload" :selected="old('safe_hub_id', $listing->safe_hub_id)" />
                         <p class="{{ $hint }}">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
                     </div>
 

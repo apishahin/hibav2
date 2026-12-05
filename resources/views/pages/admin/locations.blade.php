@@ -12,12 +12,6 @@
         description="Division → District → Upazila → Union / Pourashava → Ward. A member picks from this tree instead of typing an area, so a gift in Mirpur can be found from “Dhaka”.">
     </x-admin.page-header>
 
-    @if(session('status'))
-        <div class="rounded-xl bg-primary-container/25 px-space-lg py-space-sm mb-space-lg font-label-lg text-label-lg text-on-surface flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>{{ session('status') }}
-        </div>
-    @endif
-
     @if($errors->any())
         <div class="rounded-xl bg-error-container px-space-lg py-space-sm mb-space-lg font-label-lg text-label-lg text-on-error-container">
             @foreach($errors->all() as $error)

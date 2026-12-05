@@ -67,9 +67,16 @@ class ListingController extends Controller
     {
         return view('pages.listings.create', [
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
-            'hubs' => SafeHub::with('ward')->get(),
+            'hubs' => SafeHub::active()->with('location')->orderBy('name_en')->get(),
             // ধাপ B: the member's own location if they have one, else the steward's default
-            'chain' => \App\Support\LocationPicker::chainFor(null, $request->user()),
+            'chain' => $chain = \App\Support\LocationPicker::chainFor(null, $request->user()),
+            // ধাপ B2: the hub the form starts on — the nearest one serving that area. The
+            // member sees it pre-selected and can change it; nothing is saved until submit.
+            'hubPayload' => \App\Support\Hubs::payload(
+                collect($chain)->filter()->last() ?: null,
+                $request->user()?->latitude !== null ? (float) $request->user()->latitude : null,
+                $request->user()?->longitude !== null ? (float) $request->user()->longitude : null,
+            ),
             // the sidebar card used to print "1,420 Free Gifts Shared / 248 blankets this week"
             'pulse' => [
                 'open' => \App\Models\Listing::where('claim_status', 'available')->count(),
@@ -194,7 +201,13 @@ class ListingController extends Controller
         return view('pages.listings.edit', [
             'listing' => $listing->load(['safeHub', 'giver', 'location']),
             'chain' => \App\Support\LocationPicker::chainFor($listing, $request->user()),
-            'hubs' => SafeHub::with('ward')->get(),
+            'hubs' => SafeHub::active()->with('location')->orderBy('name_en')->get(),
+            'hubPayload' => \App\Support\Hubs::payload(
+                $listing->location_id,
+                $listing->latitude !== null ? (float) $listing->latitude : null,
+                $listing->longitude !== null ? (float) $listing->longitude : null,
+                $listing->safe_hub_id,
+            ),
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
             'claims' => $listing->requests()->with('requester')->latest()->get(),
         ]);

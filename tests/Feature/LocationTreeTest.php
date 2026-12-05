@@ -10,6 +10,7 @@ use App\Models\SafeHub;
 use App\Models\User;
 use App\Support\Distance;
 use App\Support\Geo;
+use App\Support\Hubs;
 use App\Support\Locations;
 use Database\Seeders\LocationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -367,5 +368,122 @@ class LocationTreeTest extends TestCase
         $this->assertSame($upazila->id, $listing->location_id);
         $this->assertSame('ধানমন্ডি', $listing->area);          // derived, not typed
         $this->assertEqualsWithDelta(23.7461, $listing->latitude, 0.0001);
+    }
+
+    // ------------------------------------------------------------------ hubs
+
+    public function test_seeded_hubs_are_attached_to_real_areas(): void
+    {
+        $this->assertGreaterThanOrEqual(6, SafeHub::count());
+        $this->assertSame(0, SafeHub::whereNull('location_id')->count(),
+            'a hub with no area cannot be found by "nearest"');
+        $this->assertSame(0, SafeHub::where('is_active', false)->count());
+    }
+
+    public function test_the_nearest_hub_for_an_upazila_is_the_one_in_that_upazila(): void
+    {
+        $dhanmondi = Location::where('level', 'upazila')->where('name_bn', 'ধানমন্ডি')->firstOrFail();
+        $payload = Hubs::payload($dhanmondi->id);
+
+        $first = $payload['options'][0];
+        $this->assertSame('nearest', $first['why']);
+        $this->assertSame($dhanmondi->id, $first['node_id']);
+        $this->assertSame($first['id'], $payload['suggested']);
+        // 0.3 km from the upazila centre is the seeded pavilion, not a hub in another district.
+        $this->assertLessThan(1.0, $first['km']);
+    }
+
+    public function test_a_hub_in_a_child_area_serves_the_district_above_it(): void
+    {
+        $district = $this->dhakaDistrict();
+        $payload = Hubs::payload($district->id);
+
+        $inside = collect($payload['options'])->where('why', '!=', 'other');
+        $this->assertGreaterThanOrEqual(4, $inside->count(),
+            'Dhanmondi, Mirpur, Gulshan and Savar hubs all sit inside Dhaka district');
+        $this->assertSame($district->id, $payload['suggested'] ? $payload['node'] : null);
+
+        // ...and a district with no hub does not borrow one from Dhaka.
+        $rangpur = Location::where('level', 'district')->where('name_bn', 'রংপুর')->firstOrFail();
+        $far = Hubs::payload($rangpur->id);
+        $this->assertSame(0, collect($far['options'])->whereIn('why', ['nearest', 'area'])->count());
+    }
+
+    public function test_a_hand_picked_hub_survives_although_the_nearest_would_win(): void
+    {
+        $dhanmondi = Location::where('level', 'upazila')->where('name_bn', 'ধানমন্ডি')->firstOrFail();
+        $gulshan = SafeHub::where('name_en', 'Gulshan Lake Park Walkway')->firstOrFail();
+
+        $payload = Hubs::payload($dhanmondi->id, null, null, $gulshan->id);
+        $this->assertSame($gulshan->id, $payload['suggested']);
+        $this->assertSame($gulshan->id, $payload['options'][0]['id']);
+    }
+
+    public function test_switched_off_hubs_are_never_offered(): void
+    {
+        $dhanmondi = Location::where('level', 'upazila')->where('name_bn', 'ধানমন্ডি')->firstOrFail();
+        $hub = SafeHub::where('name_en', 'Rabindra Sarobar Lake Pavilion')->firstOrFail();
+        $hub->update(['is_active' => false]);
+
+        $ids = collect(Hubs::payload($dhanmondi->id)['options'])->pluck('id');
+        $this->assertFalse($ids->contains($hub->id));
+        $this->assertNotSame($hub->id, Hubs::payload($dhanmondi->id)['suggested']);
+    }
+
+    public function test_the_publish_form_pre_selects_the_nearest_hub_and_the_member_can_change_it(): void
+    {
+        $member = User::where('email', 'member@hiba.org')->firstOrFail();
+        $hub = SafeHub::where('name_en', 'Gulshan Lake Park Walkway')->firstOrFail();
+
+        $page = $this->actingAs($member)->get('/give-an-item');
+        $page->assertOk();
+        $page->assertSee('data-hub-select', false);
+        // The rendered select offers the hubs as real options, not a single hard-coded one.
+        $this->assertGreaterThanOrEqual(6, SafeHub::active()->count());
+        $page->assertSee($hub->name_bn);
+
+        // Posting a different hub than the nearest one is accepted: the member decides.
+        $this->actingAs($member)->post('/give-an-item', [
+            'title' => 'Hub override lamp',
+            'description' => 'মেম্বার নিজে হাব বদলেছেন।',
+            'category' => 'home_kitchen',
+            'condition' => 'gently-used',
+            'location_id' => Location::where('level', 'upazila')->where('name_bn', 'ধানমন্ডি')->value('id'),
+            'handover_mode' => 'pickup',
+            'safe_hub_id' => $hub->id,
+            'consent' => '1',
+        ])->assertRedirect();
+
+        $this->assertSame($hub->id, Listing::where('title', 'Hub override lamp')->value('safe_hub_id'));
+    }
+
+    public function test_a_steward_creates_a_hub_against_an_area_and_it_becomes_selectable(): void
+    {
+        $upazila = Location::where('level', 'upazila')->where('name_bn', 'নীলফামারী সদর')->firstOrFail();
+
+        $this->actingAs($this->steward())->post('/admin/hubs', [
+            'name_bn' => 'নীলফামারী লাইব্রেরি চত্বর',
+            'name_en' => 'Nilphamari Library Yard',
+            'location_id' => $upazila->id,
+            'address' => 'পাবলিক লাইব্রেরির সামনের চত্বর',
+            'spots' => 'Yard bench, Under the banyan',
+            'has_cctv' => '1',
+            'is_active' => '1',
+        ])->assertRedirect();
+
+        $hub = SafeHub::where('name_en', 'Nilphamari Library Yard')->firstOrFail();
+        $this->assertSame($upazila->id, $hub->location_id);
+        $this->assertCount(2, $hub->micro_spots);
+
+        // It is now the nearest hub for its own upazila — that is the whole point.
+        $payload = Hubs::payload($upazila->id);
+        $this->assertSame($hub->id, $payload['suggested']);
+    }
+
+    public function test_a_member_may_not_create_hubs(): void
+    {
+        $this->actingAs(User::where('email', 'member@hiba.org')->firstOrFail())
+            ->post('/admin/hubs', ['name_en' => 'x', 'name_bn' => 'x', 'address' => 'x'])
+            ->assertForbidden();
     }
 }

@@ -2,6 +2,10 @@
     'name' => 'location_id',
     'chain' => [],
     'detect' => true,
+    // Where the browser position lands. A screen that already has its own latitude /
+    // longitude fields (the hub editor) passes different names so the two never collide.
+    'latName' => 'latitude',
+    'lngName' => 'longitude',
 ])
 
 @php
@@ -33,15 +37,16 @@
 --}}
 <div class="location-picker"
      data-initial="{{ json_encode($initial) }}"
-     data-unit="{{ $data['unit'] }}">
+     data-unit="{{ $data['unit'] }}"
+     data-node="{{ \App\Support\LocationPicker::nodeFor($chain) ?: '' }}">
 
     @once
         <script type="application/json" id="hiba-locations">@json($data)</script>
     @endonce
 
     <input type="hidden" name="{{ $name }}" data-lp-hidden value="{{ $currentId }}"/>
-    <input type="hidden" name="latitude" data-lp-lat value=""/>
-    <input type="hidden" name="longitude" data-lp-lng value=""/>
+    <input type="hidden" name="{{ $latName }}" data-lp-lat value=""/>
+    <input type="hidden" name="{{ $lngName }}" data-lp-lng value=""/>
 
     {{-- The cascade: two columns on a phone, four across on a desktop. --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
@@ -77,8 +82,11 @@
             </button>
         @endif
 
-        <button type="button" data-lp-change
-                class="hidden inline-flex items-center gap-1.5 h-9 px-space-sm rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high">
+        {{-- Shown only after auto-detect: "ঠিক আছে / বদলান" is a confirmation of a guess,
+             not a button that belongs on a form the member filled in by hand. `display:none`
+             inline, because `hidden` next to `inline-flex` loses the cascade. --}}
+        <button type="button" data-lp-change style="display:none"
+                class="items-center gap-1.5 h-9 px-space-sm rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high">
             <span class="material-symbols-outlined text-[16px]">edit</span>
             ঠিক আছে / বদলান
         </button>
@@ -114,6 +122,12 @@
         const tree = JSON.parse(json.textContent);
         const LEVELS = tree.levels;          // ['division','district',…]
         const NODES = tree.nodes;            // [id, parent, levelIndex, bn, en]
+
+        // The hub block next door needs the same table to walk up the parents, and the
+        // coarse centres so it can measure a hub against the area just chosen. Shared once.
+        window.__hibaLocations = NODES;
+        window.__hibaCentres = tree.centres || {};
+        window.__hibaUnit = tree.unit || 'km';
 
         // Index once: parent id → rows, and id → row. Two linear passes, a few ms.
         const children = new Map();
@@ -232,8 +246,16 @@
             const row = id ? byId.get(id) : null;
             if (!row) {
                 summary.textContent = 'এলাকা বেছে নিন';
+                document.dispatchEvent(new CustomEvent('hiba:location-changed', {
+                    detail: { id: null, root: root, label: '' },
+                }));
                 return;
             }
+
+            // Whoever else is listening (the safe-hub block) gets the same news, in one event.
+            document.dispatchEvent(new CustomEvent('hiba:location-changed', {
+                detail: { id: id || null, root: root, label: id ? summary.textContent : '' },
+            }));
 
             // A selected upazila with no union of its own: say so once, plainly.
             const upazila = sel('upazila').value;
@@ -300,7 +322,7 @@
                 noteGeo.textContent = (data.quality_label || '') + (data.hub ? ' · নিকটতম হাব: ' + data.hub.name : '')
                     + ' — ভুল হলে উপরের যেকোনো ঘর বদলাতে পারবেন।';
                 renderNote();
-                changeBtn.classList.remove('hidden');
+                if (changeBtn) changeBtn.style.display = 'inline-flex';
             } catch (e) {
                 summary.textContent = 'লোকেশন মেলানো যায়নি — উপরে বেছে নিন।';
             }
@@ -308,7 +330,7 @@
 
         // The "ঠিক আছে / বদলান" chip simply puts the cursor back into the cascade.
         changeBtn?.addEventListener('click', () => {
-            changeBtn.classList.add('hidden');
+            changeBtn.style.display = 'none';
             (sel('division').disabled ? sel('upazila') : sel('division')).focus();
         });
 

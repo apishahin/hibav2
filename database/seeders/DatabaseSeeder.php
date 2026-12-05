@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,         // step B — 8 divisions + 64 districts
             MetroAreaSeeder::class,        // step B — Dhaka/Chattogram/Sylhet thanas the dataset lacks
             LocationSettingsSeeder::class, // step B — default division, unit, privacy toggles
+            SafeHubSeeder::class,          // step B2 — hubs attached to real areas
             HibaSeeder::class,
         ]);
 

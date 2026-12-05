@@ -48,7 +48,8 @@
             ['admin.sms', 'sms', 'SMS/OTP Gateways'],
         ],
         'System Settings' => [
-            ['admin.locations', 'pin_drop', 'Locations'],
+            ['admin.locations', 'account_tree', 'Locations'],
+            ['admin.hubs', 'location_on', 'Safe Hubs'],
             ['admin.branding', 'palette', 'Branding & Appearance'],
             ['admin.languages', 'translate', 'Languages'],
             ['admin.settings', 'tune', 'General Settings'],
@@ -77,6 +78,7 @@
         'admin.api-access' => 'API Access',
         'admin.sms' => 'SMS / OTP Gateways',
         'admin.locations' => 'Locations',
+        'admin.hubs' => 'Safe Hubs',
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',

@@ -327,13 +327,8 @@
 </div>
 <!-- Safe Hub (the handover PIN happens here, so the listing has to name one) -->
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-sm text-label-sm text-on-surface-variant" for="safe_hub_id">Safe Hub for handover (নিরাপদ হাব) *</label>
-<select name="safe_hub_id" id="safe_hub_id" required
-        class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('safe_hub_id') ? 'ring-2 ring-error' : '' }}">
-@foreach($hubs as $hub)
-<option value="{{ $hub->id }}" @selected((int) old('safe_hub_id') === $hub->id)>{{ $hub->name_en }}{{ $hub->ward ? ' • '.$hub->ward->name_en : '' }}</option>
-@endforeach
-</select>
+{{-- ধাপ B2: the hub follows the area above. Nearest first, pre-selected, changeable. --}}
+<x-hub-picker :payload="$hubPayload" :selected="old('safe_hub_id')" />
 <p class="font-bilingual-hint text-[11px] text-on-surface-variant">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
 </div>
 <!-- Handover Preferences -->

@@ -39,8 +39,19 @@ class LocationPicker
             $l->name_en,
         ])->values()->all();
 
+        // Centres for the coarse levels only: a handful of kilobytes, and enough for the
+        // hub block to measure "how far is this hub from the area you just chose" without a
+        // second request. A union centre is deliberately absent — see the note in Hubs.
+        $centres = [];
+        foreach (self::coarseNodes() as $node) {
+            $centres[$node->id] = [round((float) $node->latitude, 4), round((float) $node->longitude, 4)];
+        }
+
         return [
             'levels' => Location::LEVELS,
+            'centres' => $centres,
+            // The active hubs, once, so the hub block can re-score them without a request.
+            'hubs' => Hubs::rows(),
             'nodes' => $nodes,
             'labels' => [
                 'division' => 'বিভাগ',
@@ -53,6 +64,22 @@ class LocationPicker
             'detect' => (string) AdminSetting::remembered('location.detect_default', 'auto'),
             'unit' => (string) AdminSetting::remembered('location.distance_unit', 'km'),
         ];
+    }
+
+    /** The area a picker was rendered for, so the hub block starts on the right node. */
+    public static function nodeFor(array $chain): ?int
+    {
+        return collect($chain)->filter()->last() ?: null;
+    }
+
+    /** Division, district and upazila centres — used for client-side distance only. */
+    protected static function coarseNodes(): \Illuminate\Support\Collection
+    {
+        return Locations::tree()
+            ->whereIn('level', ['division', 'district', 'upazila'])
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->values();
     }
 
     /** The saved chain for a form: a listing's node, else its giver's, else the default. */
