@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Listing;
 use App\Models\SafeHub;
+use App\Support\HandoverPolicy;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use App\Support\MediaStore;
@@ -126,6 +127,8 @@ class ListingController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:120'],
+            // ধাপ C: how many days this gift should stay public. Blank = the steward's default.
+            'visible_days' => ['nullable', 'integer', 'min:1', 'max:60'],
             'description' => ['required', 'string', 'max:1000'],
             'category' => ['required', 'string'],
             'condition' => ['required', 'in:new,gently-used,functional'],
@@ -176,9 +179,15 @@ class ListingController extends Controller
             'badge_secondary' => 'Newly Listed',
             'badge_secondary_tone' => 'primary',
             'published_at' => now(),
+            // ধাপ C: every gift is public for a known number of days, then it steps aside.
+            'claim_deadline_at' => now()
+                ->addDays((int) ($validated['visible_days'] ?? HandoverPolicy::expiryDays()))
+                ->endOfDay(),
         ]);
 
-        $message = 'ধন্যবাদ! আপনার উপহারটি সম্প্রদায়ের জন্য প্রকাশিত হয়েছে।';
+        $message = 'ধন্যবাদ! আপনার উপহারটি সম্প্রদায়ের জন্য প্রকাশিত হয়েছে — '
+            .(int) ($validated['visible_days'] ?? HandoverPolicy::expiryDays())
+            .' দিন পর্যন্ত তালিকায় থাকবে, চাইলে বাড়াতে পারবেন।';
 
         if ($stored) {
             // Only claim what was measured — see MediaStore::summary().
@@ -284,6 +293,73 @@ class ListingController extends Controller
         return back()->with('status', $paused
             ? 'উপহারটি সাময়িকভাবে স্থগিত করা হয়েছে — নতুন আবেদন আসবে না।'
             : 'উপহারটি আবার প্রকাশ করা হয়েছে।');
+    }
+
+    /**
+     * ধাপ C — the giver extends the public window.
+     *
+     * "আরও কিছুদিন রাখতে চাই" is a real need: a gift nobody claimed should not silently
+     * vanish, and the giver should not have to re-post it. Extending also puts an `expired`
+     * or `hidden` gift straight back on the public list, which is the "আবার লাইভ" the giver
+     * expects — one action, one honest result.
+     */
+    public function extend(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        $validated = $request->validate(
+            ['days' => ['nullable', 'integer', 'min:1', 'max:60']],
+            ['days.min' => 'অন্তত ১ দিন বাড়াতে হবে।', 'days.max' => 'সর্বোচ্চ ৬০ দিন পর্যন্ত বাড়ানো যায়।']
+        );
+
+        $days = (int) ($validated['days'] ?? HandoverPolicy::expiryDays());
+
+        // Extend from whichever is later: the current deadline or now.
+        $from = $listing->claim_deadline_at?->isFuture() ? $listing->claim_deadline_at->copy() : now();
+        $deadline = $from->copy()->addDays($days)->endOfDay();
+
+        $wasHidden = in_array($listing->claim_status, ['expired', 'hidden'], true);
+
+        $listing->update([
+            'claim_deadline_at' => $deadline,
+            'extended_at' => now(),
+            // Only a gift that was hidden comes back; a scheduled or completed gift keeps its
+            // own state — extending a deadline must never re-open somebody else's handover.
+            'claim_status' => $wasHidden ? 'available' : $listing->claim_status,
+            'published_at' => $wasHidden ? now() : $listing->published_at,
+        ]);
+
+        return back()->with('status', $wasHidden
+            ? 'উপহারটি আবার প্রকাশিত হয়েছে — '.$deadline->format('d M Y').' পর্যন্ত তালিকায় থাকবে।'
+            : 'সময়সীমা বাড়ানো হয়েছে — '.$deadline->format('d M Y').' পর্যন্ত তালিকায় থাকবে।');
+    }
+
+    /** The giver takes a live gift off the public list without deleting it. */
+    public function hide(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        if (in_array($listing->claim_status, ['scheduled', 'completed'], true)) {
+            return back()->withErrors(['listing' => 'চলমান হস্তান্তর আছে — আগে সেটি সম্পন্ন বা বাতিল হতে হবে।']);
+        }
+
+        $listing->update(['claim_status' => 'hidden']);
+
+        return back()->with('status', 'উপহারটি তালিকা থেকে সরানো হয়েছে — চাইলে আবার প্রকাশ করতে পারবেন।');
+    }
+
+    /** Put a hidden or expired gift back on the public list, with a fresh window. */
+    public function relist(Request $request, Listing $listing): RedirectResponse
+    {
+        abort_unless($request->user() && $listing->user_id === $request->user()->id, 403);
+
+        $listing->update([
+            'claim_status' => 'available',
+            'claim_deadline_at' => now()->addDays(HandoverPolicy::expiryDays())->endOfDay(),
+            'published_at' => now(),
+        ]);
+
+        return back()->with('status', 'উপহারটি আবার প্রকাশ করা হয়েছে।');
     }
 
     /** অফলাইনে হস্তান্তরিত (Mark Given) — closes the listing without a handover. */

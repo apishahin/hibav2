@@ -136,6 +136,101 @@
                 </label>
             </div>
 
+            {{-- ------------------------------------------ ধাপ C: Handover policy --}}
+            <div class="mt-space-xl pt-space-lg border-t border-outline-variant/40">
+                <div class="flex items-center gap-space-sm mb-space-md">
+                    <span class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined">handshake</span>
+                    </span>
+                    <div>
+                        <h2 class="font-title-md text-title-md text-on-surface">Handover policy</h2>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">
+                            হস্তান্তরের নিয়ম — কোন মাধ্যম খোলা, কত আগে সময় লাগবে, কতদিন পরে লিস্ট থেকে সরে যাবে।
+                        </p>
+                    </div>
+                </div>
+
+                <span class="font-label-md text-label-md text-on-surface-variant">মাধ্যম (দাতা এগুলোর মধ্য থেকে বেছে নেবেন)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm mt-1">
+                    @foreach($handoverMethods as $key => [$bn, $en, $icon])
+                        <label class="flex items-start gap-2 p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer">
+                            <input type="checkbox" name="methods[]" value="{{ $key }}" @checked(in_array($key, $handover['methods'], true))
+                                   class="w-4 h-4 mt-0.5 rounded border-outline text-primary focus:ring-primary/20"/>
+                            <span>
+                                <span class="flex items-center gap-1.5 font-body-sm text-body-sm text-on-surface">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">{{ $icon }}</span> {{ $bn }}
+                                </span>
+                                <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">{{ $en }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-1">
+                    অন্তত একটি খোলা থাকবে — সব বন্ধ করলে হাব নিজে থেকেই চালু হয়ে যাবে।
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md mt-space-md">
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">ডিফল্ট মাধ্যম</span>
+                        <select name="default_method" class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
+                            @foreach($handoverMethods as $key => [$bn])
+                                <option value="{{ $key }}" @selected($handover['default_method'] === $key)>{{ $bn }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">কত ঘণ্টা আগে নোটিশ লাগবে</span>
+                        <input type="number" name="min_notice_hours" min="0" max="168" value="{{ $handover['min_notice_hours'] }}"
+                               class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20"/>
+                        <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">এখন: {{ $handover['min_notice_hours'] }} ঘণ্টা</span>
+                    </label>
+
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">সর্বোচ্চ কত দিন পরে</span>
+                        <input type="number" name="max_days_ahead" min="1" max="365" value="{{ $handover['max_days_ahead'] }}"
+                               class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20"/>
+                    </label>
+
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">স্লট (মিনিট)</span>
+                        <input type="number" name="slot_minutes" min="5" max="240" value="{{ $handover['slot_minutes'] }}"
+                               class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20"/>
+                    </label>
+
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">কত দিন পরে লিস্ট থেকে সরে যাবে</span>
+                        <input type="number" name="expiry_days" min="1" max="365" value="{{ $handover['expiry_days'] }}"
+                               class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20"/>
+                        <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">দাতা চাইলে বাড়াতে পারবেন</span>
+                    </label>
+
+                    <label class="block">
+                        <span class="font-label-md text-label-md text-on-surface-variant">সর্বোচ্চ কতবার তারিখ বদলানো</span>
+                        <input type="number" name="max_reschedules" min="0" max="20" value="{{ $handover['max_reschedules'] }}"
+                               class="mt-1 w-full h-11 px-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20"/>
+                    </label>
+                </div>
+
+                <div class="flex flex-col gap-2 mt-space-md">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" name="date_required" value="1" @checked($handover['date_required'])
+                               class="w-4 h-4 mt-0.5 rounded border-outline text-primary focus:ring-primary/20"/>
+                        <span class="font-body-sm text-body-sm text-on-surface">তারিখ বাধ্যতামূলক <span class="text-on-surface-variant">(বন্ধ রাখলে দাতা তারিখ ছাড়াও অনুমোদন করতে পারবেন)</span></span>
+                    </label>
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" name="reschedule_allowed" value="1" @checked($handover['reschedule_allowed'])
+                               class="w-4 h-4 mt-0.5 rounded border-outline text-primary focus:ring-primary/20"/>
+                        <span class="font-body-sm text-body-sm text-on-surface">পরে তারিখ বদলানোর সুযোগ <span class="text-on-surface-variant">(দুই পক্ষই পারবেন)</span></span>
+                    </label>
+                </div>
+
+                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-space-sm">
+                    সময়মতো না নিলে উপহারটি নিজে থেকেই তালিকা থেকে সরে যাবে (নির্ধারিত হলে হস্তান্তর বাতিল হয়ে উপহার আবার খোলা হবে)।
+                    দৈনিক চেক: <code class="px-1 rounded bg-surface-container">php artisan hiba:expire-stale</code>
+                </p>
+            </div>
+
             <button class="mt-space-lg inline-flex items-center gap-2 px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm transition-all">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span>
                 Save General Settings

@@ -181,6 +181,25 @@
                                     </div>
                                 </div>
 
+                                {{-- ধাপ C: what the neighbour asked for in time and method — a
+                                     preference the donor can adopt with one glance. --}}
+                                @if($request->preferred_at || $request->handover_methods)
+                                    <div class="flex flex-wrap items-center gap-1.5 font-label-sm text-label-sm">
+                                        @if($request->preferred_at)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+                                                <span class="material-symbols-outlined text-[13px]">event</span>
+                                                {{ $request->preferred_at->format('d M, H:i') }} নিতে চেয়েছেন
+                                            </span>
+                                        @endif
+                                        @foreach((array) $request->handover_methods as $method)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">
+                                                <span class="material-symbols-outlined text-[13px]">{{ \App\Support\HandoverPolicy::METHODS[$method][2] ?? 'handshake' }}</span>
+                                                {{ \App\Support\HandoverPolicy::METHODS[$method][0] ?? $method }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
+
                                 @if($request->message)
                                     <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant bg-surface-container-low rounded-xl p-space-sm">
                                         “{{ \Illuminate\Support\Str::limit($request->message, 220) }}”
@@ -201,10 +220,12 @@
 
                                 <div class="flex flex-wrap items-center gap-2 pt-space-xs">
                                     @if($request->status === 'pending')
+                                        {{-- ধাপ C: approving takes the donor to the plan screen — the
+                                             handover exists only after a method, a date and a place are set. --}}
                                         <form method="POST" action="{{ route('requests.approve', $request) }}">
                                             @csrf
                                             <button type="submit" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
-                                                <span class="material-symbols-outlined text-[16px]">done_all</span> অনুমোদন ও শিডিউল
+                                                <span class="material-symbols-outlined text-[16px]">done_all</span> অনুমোদন → মাধ্যম ও সময়
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('requests.decline', $request) }}">
@@ -213,6 +234,18 @@
                                                 <span class="material-symbols-outlined text-[16px]">volunteer_activism</span> বিনম্র ক্ষমা
                                             </button>
                                         </form>
+                                    @elseif($request->status === 'approved')
+                                        @php $live = \App\Models\Handover::where('listing_id', $request->listing_id)->whereIn('status', ['scheduled', 'in_progress'])->first(); @endphp
+                                        @if($live)
+                                            <a href="{{ route('handovers.pin', $live) }}" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md">
+                                                <span class="material-symbols-outlined text-[16px]">verified</span>
+                                                {{ $live->scheduled_at?->format('d M, H:i') }} · পাস দেখুন
+                                            </a>
+                                        @else
+                                            <a href="{{ route('requests.plan', $request) }}" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md">
+                                                <span class="material-symbols-outlined text-[16px]">event</span> সময় ও মাধ্যম ঠিক করুন
+                                            </a>
+                                        @endif
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md">
                                             <span class="material-symbols-outlined text-[16px]">check_circle</span> {{ ucfirst($request->status) }}

@@ -21,6 +21,18 @@ class DatabaseSeeder extends Seeder
             HibaSeeder::class,
         ]);
 
+        // ধাপ C — the demo gifts get a real public window, so nothing on screen says
+        // "published forever" while the rest of the app expires gifts.
+        $given = \App\Support\Handovers::backfillWindows();
+        $this->command?->info("public window set on {$given} demo gift(s)");
+
+        // ...and the older rows get their tree node, so "nearest hub" has an area to read.
+        $nodes = \App\Support\Handovers::backfillNodes();
+        $this->command?->info(sprintf(
+            'location node linked: %d gift(s), %d member(s); no match: %d gift(s), %d member(s)',
+            $nodes['listings'][0], $nodes['users'][0], $nodes['listings'][1], $nodes['users'][1]
+        ));
+
         $this->command?->call('hiba:link-demo-handovers');
         $this->command?->call('hiba:repair-demo-fixtures');
     }

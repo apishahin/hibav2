@@ -137,6 +137,9 @@ class SettingsController extends Controller
                 'detect_default' => (string) AdminSetting::get('location.detect_default', 'auto'),
             ],
             'divisions' => \App\Models\Location::level('division')->orderBy('position')->get(),
+            // ধাপ C — the handover rules, all of them steward-controlled.
+            'handover' => \App\Support\HandoverPolicy::all(),
+            'handoverMethods' => \App\Support\HandoverPolicy::METHODS,
         ]);
     }
 
@@ -168,6 +171,41 @@ class SettingsController extends Controller
         AdminSetting::put('location.detect_default', $location['detect_default'] ?? 'auto');
         AdminSetting::put('location.show_distance_public', $request->boolean('show_distance_public'));
         \App\Support\Locations::forget();
+
+        // ধাপ C — the Handover policy block on the same form. Methods are stored as the list
+        // the steward ticked; the rest as the numbers it typed, with the defaults as guards.
+        $handover = $request->validate([
+            'methods' => ['nullable', 'array'],
+            'methods.*' => ['string', \Illuminate\Validation\Rule::in(array_keys(\App\Support\HandoverPolicy::METHODS))],
+            'default_method' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\HandoverPolicy::METHODS))],
+            'min_notice_hours' => ['nullable', 'integer', 'min:0', 'max:168'],
+            'max_days_ahead' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'slot_minutes' => ['nullable', 'integer', 'min:5', 'max:240'],
+            'expiry_days' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'max_reschedules' => ['nullable', 'integer', 'min:0', 'max:20'],
+        ]);
+
+        // An empty tick list would leave the donor with no way to hand anything over, so at
+        // least one method always survives — the default one, if nothing else is ticked.
+        $chosen = array_values(array_intersect(
+            array_keys(\App\Support\HandoverPolicy::METHODS),
+            (array) ($handover['methods'] ?? [])
+        ));
+        if ($chosen === []) {
+            $chosen = ['hub'];
+        }
+
+        AdminSetting::put('handover.methods', $chosen);
+        AdminSetting::put('handover.default_method', in_array($handover['default_method'] ?? null, $chosen, true)
+            ? $handover['default_method']
+            : $chosen[0]);
+        AdminSetting::put('handover.min_notice_hours', (int) ($handover['min_notice_hours'] ?? 2));
+        AdminSetting::put('handover.max_days_ahead', (int) ($handover['max_days_ahead'] ?? 14));
+        AdminSetting::put('handover.slot_minutes', (int) ($handover['slot_minutes'] ?? 30));
+        AdminSetting::put('handover.expiry_days', (int) ($handover['expiry_days'] ?? 7));
+        AdminSetting::put('handover.max_reschedules', (int) ($handover['max_reschedules'] ?? 3));
+        AdminSetting::put('handover.date_required', $request->boolean('date_required'));
+        AdminSetting::put('handover.reschedule_allowed', $request->boolean('reschedule_allowed'));
 
         return back()->with('status', 'General settings saved.');
     }

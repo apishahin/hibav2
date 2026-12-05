@@ -39,18 +39,37 @@
                 </span>
             </div>
 
+            {{-- ধাপ C: a real date, not two decorative pills. Optional — a neighbour may ask
+                 without naming a time, and the donor still sees their preference on the plan
+                 screen. The old `handover_window` value still posts, unchanged, so anything
+                 already reading it keeps working. --}}
             <div class="flex flex-col gap-1">
-                <label class="font-label-md text-label-md text-on-surface font-semibold">
-                    Preferred Pickup Window:
+                <label class="font-label-md text-label-md text-on-surface font-semibold" for="requestPreferredAt">
+                    কখন নিতে পারবেন? (ঐচ্ছিক)
                 </label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button class="handover-time-pill active py-2 px-3 rounded-lg text-center font-label-sm text-label-sm bg-primary-container text-on-primary font-semibold" type="button" data-window="Today Evening (5-8 PM)">
-                        Today Evening (5-8 PM)
-                    </button>
-                    <button class="handover-time-pill py-2 px-3 rounded-lg text-center font-label-sm text-label-sm bg-surface-container text-on-surface-variant font-medium" type="button" data-window="Tomorrow Morning">
-                        Tomorrow Morning
-                    </button>
+                <input type="datetime-local" id="requestPreferredAt" name="preferred_at"
+                       min="{{ now()->addHour()->format('Y-m-d\TH:i') }}"
+                       class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary"/>
+                <span class="font-bilingual-hint text-[11px] text-on-surface-variant">
+                    দাতা এই সময় দেখে হস্তান্তরের তারিখ ঠিক করবেন — আপনি চাইলে না-ও দিতে পারেন।
+                </span>
+            </div>
+
+            <div class="flex flex-col gap-1">
+                <span class="font-label-md text-label-md text-on-surface font-semibold">কীভাবে নিতে চান?</span>
+                <div class="flex flex-wrap gap-2">
+                    @foreach(\App\Support\HandoverPolicy::METHODS as $key => [$bn, $en, $icon])
+                        @if(\App\Support\HandoverPolicy::allows($key))
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container font-label-sm text-label-sm text-on-surface cursor-pointer">
+                                <input type="checkbox" name="handover_methods[]" value="{{ $key }}" class="w-3.5 h-3.5 rounded border-outline text-primary focus:ring-primary/20"/>
+                                {{ $bn }}
+                            </label>
+                        @endif
+                    @endforeach
                 </div>
+                <span class="font-bilingual-hint text-[11px] text-on-surface-variant">
+                    একাধিক বেছে নিতে পারেন — শেষ সিদ্ধান্ত দাতার।
+                </span>
             </div>
 
             <div class="flex items-center justify-end gap-space-sm pt-space-xs mt-2">

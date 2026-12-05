@@ -38,12 +38,35 @@
                 </span>
             @endif
         </div>
+        @php
+            // ধাপ C: a handover is not always at a hub. Name the method the donor chose, and
+            // print the hub only when a hub is actually the meeting place.
+            $methodKey = $handover->method ?? 'hub';
+            $methodLabel = \App\Support\HandoverPolicy::METHODS[$methodKey][0] ?? 'হস্তান্তর';
+            $atHub = $methodKey === 'hub';
+        @endphp
         <div>
-            <h1 class="font-title-md text-title-md text-on-surface">{{ $hub?->name_en ?? 'হাব নির্ধারিত হয়নি' }}</h1>
-            <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
-                {{ $hub?->name_bn }}{{ $hub?->gate_identifier ? ' · '.$hub->gate_identifier : '' }}{{ $hub?->address ? ' · '.$hub->address : '' }}
-            </p>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $methodLabel }}</p>
+            <h1 class="font-title-md text-title-md text-on-surface">
+                {{ $atHub ? ($hub?->name_en ?? 'হাব নির্ধারিত হয়নি') : ($handover->listing?->title ?? 'উপহার') }}
+            </h1>
+            @if($atHub)
+                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
+                    {{ $hub?->name_bn }}{{ $hub?->gate_identifier ? ' · '.$hub->gate_identifier : '' }}{{ $hub?->address ? ' · '.$hub->address : '' }}
+                </p>
+            @elseif($handover->note)
+                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">{{ $handover->note }}</p>
+            @endif
         </div>
+
+        {{-- Either side can move the date; the policy counts how many times. --}}
+        @if(($handover->status ?? '') === 'scheduled')
+            <a href="{{ route('handovers.reschedule', $handover) }}"
+               class="mt-1 inline-flex items-center gap-1.5 self-start px-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-[16px]">update</span>
+                সময় বদলান@if($handover->reschedule_count) ({{ $handover->reschedule_count }})@endif
+            </a>
+        @endif
         @if(count($microSpots))
             <div class="flex flex-wrap gap-1.5 pt-1">
                 @foreach($microSpots as $spot)
@@ -155,8 +178,9 @@
                 </div>
                 @if($viewerIsDonor)
                     <div class="flex items-center gap-1 shrink-0">
+                        <span class="sr-only">কোড: {{ $handover->verification_pin }}</span>
                         @foreach(str_split((string) $handover->verification_pin) as $digit)
-                            <span class="w-7 h-9 rounded-md bg-surface-container-low flex items-center justify-center font-title-sm text-title-sm font-mono font-bold text-primary">{{ $digit }}</span>
+                            <span aria-hidden="true" class="w-7 h-9 rounded-md bg-surface-container-low flex items-center justify-center font-title-sm text-title-sm font-mono font-bold text-primary">{{ $digit }}</span>
                         @endforeach
                     </div>
                 @endif

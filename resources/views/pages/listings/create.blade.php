@@ -330,6 +330,22 @@
 {{-- ধাপ B2: the hub follows the area above. Nearest first, pre-selected, changeable. --}}
 <x-hub-picker :payload="$hubPayload" :selected="old('safe_hub_id')" />
 <p class="font-bilingual-hint text-[11px] text-on-surface-variant">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
+
+{{-- ধাপ C: the donor sets how long the gift stays public. Expiry is not silent:
+     the button that brings it back lives on the gift's own manage screen. --}}
+<label class="flex flex-col gap-1 mt-1">
+    <span class="font-label-sm text-label-sm text-on-surface-variant">কত দিন তালিকায় থাকবে</span>
+    <select name="visible_days" class="h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+        @foreach([3, 7, 14, 30, 60] as $days)
+            <option value="{{ $days }}" @selected((int) old('visible_days', \App\Support\HandoverPolicy::expiryDays()) === $days)>
+                {{ $days }} দিন{{ $days === \App\Support\HandoverPolicy::expiryDays() ? ' (স্টুয়ার্ডের ডিফল্ট)' : '' }}
+            </option>
+        @endforeach
+    </select>
+    <span class="font-bilingual-hint text-[11px] text-on-surface-variant">
+        এর মধ্যে কেউ না নিলে তালিকা থেকে নিজে থেকেই সরে যাবে — পরে “সময় বাড়ান” দিয়ে আবার লাইভ করতে পারবেন।
+    </span>
+</label>
 </div>
 <!-- Handover Preferences -->
 <div class="flex flex-col gap-space-sm">

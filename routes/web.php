@@ -267,6 +267,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/requests', [\App\Http\Controllers\RequestController::class, 'index'])->name('requests.index');
     Route::post('/requests/{giftRequest}/withdraw', [\App\Http\Controllers\RequestController::class, 'withdraw'])->name('requests.withdraw');
     Route::post('/requests/{giftRequest}/approve', [\App\Http\Controllers\RequestController::class, 'approve'])->name('requests.approve');
+    // ধাপ C: approving a request opens the plan screen — method, date, place.
+    Route::get('/requests/{giftRequest}/plan', [\App\Http\Controllers\RequestController::class, 'plan'])->name('requests.plan');
+    Route::post('/requests/{giftRequest}/plan', [\App\Http\Controllers\RequestController::class, 'planStore'])->name('requests.plan.store');
     Route::post('/requests/{giftRequest}/decline', [\App\Http\Controllers\RequestController::class, 'decline'])->name('requests.decline');
 
     // Saved gifts — saved_gifts_bookmarks_saved_hiba
@@ -285,6 +288,9 @@ Route::middleware('auth')->group(function () {
     Route::match(['get', 'post'], '/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
 
     Route::get('/handovers/{handover}/pin', [\App\Http\Controllers\HandoverController::class, 'pin'])->name('handovers.pin');
+    // ধাপ C: either side can move a planned handover, inside the steward's window.
+    Route::get('/handovers/{handover}/reschedule', [\App\Http\Controllers\HandoverController::class, 'reschedule'])->name('handovers.reschedule');
+    Route::post('/handovers/{handover}/reschedule', [\App\Http\Controllers\HandoverController::class, 'rescheduleStore'])->name('handovers.reschedule.store');
     Route::post('/handovers/{handover}/verify', [\App\Http\Controllers\HandoverController::class, 'verify'])->name('handovers.verify');
     Route::get('/handovers/{handover}/complete', [\App\Http\Controllers\HandoverController::class, 'success'])->name('handovers.success');
     Route::post('/handovers/{handover}/gratitude', [\App\Http\Controllers\GratitudeController::class, 'store'])->name('handovers.gratitude');
@@ -328,6 +334,11 @@ Route::middleware('auth')->group(function () {
 
     // Donor QR pass scan — screen from scan_donor_qr_code_rabindra_sarobar_table_4
     Route::get('/handovers/{handover}/scan', [\App\Http\Controllers\HandoverController::class, 'scan'])->name('handovers.scan');
+
+    // ধাপ C: the giver owns the public window of their own gift.
+    Route::post('/listings/{listing}/extend', [\App\Http\Controllers\ListingController::class, 'extend'])->name('listings.extend');
+    Route::post('/listings/{listing}/hide', [\App\Http\Controllers\ListingController::class, 'hide'])->name('listings.hide');
+    Route::post('/listings/{listing}/relist', [\App\Http\Controllers\ListingController::class, 'relist'])->name('listings.relist');
 
     Route::get('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'schedule'])->name('handovers.schedule');
     Route::post('/listings/{listing}/schedule', [\App\Http\Controllers\HandoverController::class, 'store'])->name('handovers.store');

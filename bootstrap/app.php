@@ -11,6 +11,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withSchedule(function (\Illuminate\Console\Scheduling\Schedule $schedule) {
+        // ধাপ C — gifts expire and handovers are reminded once a day.
+        $schedule->command('hiba:expire-stale')->dailyAt('03:15');
+        $schedule->command('hiba:handover-reminders')->dailyAt('09:00');
+    })
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,

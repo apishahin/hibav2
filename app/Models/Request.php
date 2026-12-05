@@ -16,6 +16,9 @@ class Request extends Model
         // ধাপ B: the requester's position at the moment they asked
         'latitude' => 'float',
         'longitude' => 'float',
+        // ধাপ C: what the requester asked for in time and method — a preference, not a booking
+        'preferred_at' => 'datetime',
+        'handover_methods' => 'array',
     ];
 
     public function listing(): BelongsTo

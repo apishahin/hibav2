@@ -65,7 +65,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // ধাপ C — dates, slots and deadlines are read by people in Dhaka, so the app keeps
+    // its own clock in Dhaka time. Override with APP_TIMEZONE in .env if you ever need UTC.
+    'timezone' => env('APP_TIMEZONE', 'Asia/Dhaka'),
 
     /*
     |--------------------------------------------------------------------------

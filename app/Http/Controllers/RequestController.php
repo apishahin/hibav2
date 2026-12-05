@@ -76,6 +76,13 @@ class RequestController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:1000'],
             'handover_window' => ['nullable', 'string', 'max:80'],
             'intended_use' => ['nullable', 'string', 'max:120'],
+            // ধাপ C: when the requester could manage, and which ways of handing over they can.
+            // A preference the donor sees on the plan screen — it never books anything.
+            'preferred_at' => ['nullable', 'date', 'after:now'],
+            'handover_methods' => ['nullable', 'array'],
+            'handover_methods.*' => ['string', \Illuminate\Validation\Rule::in(array_keys(\App\Support\HandoverPolicy::METHODS))],
+        ], [
+            'preferred_at.after' => 'একটা ভবিষ্যতের সময় বেছে নিন।',
         ]);
 
         if ($listing->user_id === $request->user()->id) {
@@ -91,6 +98,8 @@ class RequestController extends Controller
             [
                 'message' => $validated['message'],
                 'intended_use' => $validated['intended_use'] ?? null,
+                'preferred_at' => $validated['preferred_at'] ?? null,
+                'handover_methods' => $validated['handover_methods'] ?? null,
                 'status' => 'pending',
                 // ধাপ B: where the requester was when they asked — a later move must not
                 // rewrite the distance the handover was planned around.
@@ -125,15 +134,112 @@ class RequestController extends Controller
         return back()->with('status', 'অনুরোধটি বিনম্রভাবে ফিরিয়ে দেওয়া হয়েছে — উপহারটি অন্য প্রতিবেশীর জন্য উন্মুক্ত থাকবে।');
     }
 
-    /** The giver accepts one neighbour's request for their own gift. */
+    /**
+     * The giver accepts a neighbour's request — and is taken straight to planning.
+     *
+     * Accepting is a promise; the date, the method and the place are what make it real.
+     * So `approve` does not pretend the handover exists: it approves, reserves the gift, and
+     * opens the plan form where the donor chooses how and when. Nothing is "scheduled" until
+     * that form is submitted (see Handovers::plan).
+     */
     public function approve(Request $request, GiftRequest $giftRequest): RedirectResponse
     {
         $giftRequest->load('listing');
         abort_unless($giftRequest->listing?->user_id === $request->user()->id, 403);
 
-        $giftRequest->update(['status' => 'approved']);
-        $giftRequest->listing->update(['claim_status' => 'requested']);
+        if (! in_array($giftRequest->status, ['pending', 'approved'], true)) {
+            return back()->withErrors(['request' => 'এই অনুরোধটি আর সক্রিয় নেই।']);
+        }
 
-        return back()->with('status', 'অনুরোধটি অনুমোদিত হয়েছে। সেফ হাব হস্তান্তরের সময় নির্ধারণ করুন।');
+        $giftRequest->update(['status' => 'approved']);
+
+        // Reserved, not closed: the gift stops taking new requests while the donor plans,
+        // and stays visible to its own two people.
+        $giftRequest->listing->update([
+            'claim_status' => 'requested',
+            'claim_deadline_at' => $giftRequest->listing->claim_deadline_at
+                ?? now()->addDays(\App\Support\HandoverPolicy::expiryDays()),
+        ]);
+
+        return redirect()
+            ->route('requests.plan', $giftRequest)
+            ->with('status', 'অনুরোধটি অনুমোদিত হয়েছে। এখন মাধ্যম ও সময় ঠিক করুন।');
+    }
+
+    /**
+     * GET /requests/{id}/plan — the donor sets how, when and where.
+     *
+     * One screen, everything the decision needs: the methods the steward allows, the slots
+     * the policy opens, the nearest safe hub for this gift's own area, and the neighbour's
+     * own preference as a starting point. A date is proposed, never imposed.
+     */
+    public function plan(Request $request, GiftRequest $giftRequest): View
+    {
+        $giftRequest->load(['listing.safeHub', 'listing.location', 'requester']);
+        abort_unless($giftRequest->listing?->user_id === $request->user()->id, 403);
+
+        $listing = $giftRequest->listing;
+        $policy = \App\Support\HandoverPolicy::all();
+        // The live arrangement, never history: a verified handover must not be re-planned.
+        $existing = \App\Models\Handover::where('listing_id', $listing->id)
+            ->whereIn('status', ['scheduled', 'in_progress'])
+            ->first();
+
+        return view('pages.requests.plan', [
+            'giftRequest' => $giftRequest,
+            'listing' => $listing,
+            'policy' => $policy,
+            'methods' => \App\Support\HandoverPolicy::METHODS,
+            'existing' => $existing,
+            'hubPayload' => \App\Support\Handovers::hubPayload($listing),
+            'suggestedHub' => \App\Support\Handovers::suggestedHub($listing),
+            // The requester's own "when I can manage" becomes the suggested slot, not a rule.
+            'suggested' => $giftRequest->preferred_at?->copy()->max(\App\Support\HandoverPolicy::earliest())
+                ?? \App\Support\HandoverPolicy::earliest()->copy()->addHour(),
+            'slots' => \App\Support\HandoverPolicy::slotsFor(
+                $giftRequest->preferred_at?->copy()->max(\App\Support\HandoverPolicy::earliest())
+                    ?? \App\Support\HandoverPolicy::earliest()->copy()->addHour()
+            ),
+            'windowLabel' => \App\Support\HandoverPolicy::windowLabel(),
+        ]);
+    }
+
+    /**
+     * POST /requests/{id}/plan — the donor commits to a method, a date and a place.
+     *
+     * Validated against the policy, not against hard-coded numbers: an hour nobody could
+     * reach, a method the steward switched off, or a hub that is not active is refused with
+     * a sentence explaining which rule was hit.
+     */
+    public function planStore(Request $request, GiftRequest $giftRequest): RedirectResponse
+    {
+        $giftRequest->load(['listing', 'requester']);
+        abort_unless($giftRequest->listing?->user_id === $request->user()->id, 403);
+
+        $listing = $giftRequest->listing;
+        $policy = \App\Support\HandoverPolicy::all();
+
+        $rules = [
+            'method' => ['required', \Illuminate\Validation\Rule::in($policy['methods'])],
+            'scheduled_at' => ['required', 'date',
+                'after_or_equal:'.\App\Support\HandoverPolicy::earliest()->format('Y-m-d H:i:s'),
+                'before_or_equal:'.\App\Support\HandoverPolicy::latest()->format('Y-m-d H:i:s')],
+            'note' => ['nullable', 'string', 'max:400'],
+            'micro_spot_decal' => ['nullable', 'string', 'max:8'],
+            'safe_hub_id' => [$request->input('method') === 'hub' ? 'required' : 'nullable', 'exists:safe_hubs,id'],
+        ];
+
+        $validated = $request->validate($rules, [
+            'method.in' => 'স্টুয়ার্ড এই মাধ্যমটি এখন বন্ধ রেখেছেন — অন্য একটি বেছে নিন।',
+            'scheduled_at.after_or_equal' => 'অন্তত '.(int) $policy['min_notice_hours'].' ঘণ্টা পরে একটা সময় দিন।',
+            'scheduled_at.before_or_equal' => 'সর্বোচ্চ '.(int) $policy['max_days_ahead'].' দিন পর্যন্ত তারিখ দেওয়া যায়।',
+            'safe_hub_id.required' => 'হাব বেছে নিলে কোন হাব, সেটাও বেছে নিতে হবে।',
+        ]);
+
+        $handover = \App\Support\Handovers::plan($giftRequest, $validated);
+
+        return redirect()
+            ->route('handovers.pin', $handover)
+            ->with('status', 'হস্তান্তর নির্ধারিত হয়েছে — দুই পক্ষের কাছেই পাস পাঠানো হয়েছে।');
     }
 }

@@ -160,6 +160,95 @@ class Locations
             ->sortBy('km')->first()['node'] ?? null;
     }
 
+    /**
+     * A typed area ("Mirpur 10", "Dhanmondi 27") → the tree node it most likely means.
+     *
+     * This exists for the older rows that carry `area` text and no node — the demo fixtures
+     * and anything published before step B. It is a *guess*, so it follows three rules that
+     * keep a guess honest:
+     *   · the deepest matching level wins (a union beats an upazila beats a district);
+     *   · ties prefer a node inside Dhaka district, where the demo data lives;
+     *   · no match stays null — a wrong node is worse than an empty one, and the caller
+     *     prints "এলাকা দেওয়া হয়নি" instead of inventing a place.
+     */
+    public static function guessNodeFromText(string $area): ?Location
+    {
+        $needle = self::normaliseArea($area);
+
+        if (mb_strlen($needle) < 4) {
+            return null;
+        }
+
+        $depth = array_flip(Location::LEVELS);
+
+        // A match must *start* the typed area and leave only a harmless tail behind:
+        // "mirpur 10" → "mirpur" + "10" is fine; "banani dohs" → "bana" + "ni dohs" is not.
+        $candidates = self::tree()->filter(function (Location $node) use ($needle) {
+            foreach ([$node->name_bn, $node->name_en] as $name) {
+                $norm = self::normaliseArea((string) $name);
+
+                if (mb_strlen($norm) < 4 || ! str_starts_with($needle, $norm)) {
+                    continue;
+                }
+
+                $tail = trim(mb_substr($needle, mb_strlen($norm)));
+
+                if ($tail === '' || preg_match('/^[0-9]+[a-z]?\b/', $tail)
+                    || preg_match('/^(sector|road|block|lane|gate|dohs|west|east|north|south)\b/', $tail)) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+
+        if ($candidates->isEmpty()) {
+            return null;
+        }
+
+        // Longest name wins (the most specific reading of what was typed), then the deepest
+        // level, then a node inside the steward's default division — which is where the app's
+        // own membership actually is. Everything else is a guess, and a guess is not stored.
+        $scored = $candidates->sortBy([
+            fn (Location $a, Location $b) => mb_strlen($b->name_en) <=> mb_strlen($a->name_en),
+            fn (Location $a, Location $b) => ($depth[$b->level] ?? 0) <=> ($depth[$a->level] ?? 0),
+        ])->values();
+
+        // Same name, several places ("Mirpur" is in Dhaka, Kushtia and Sylhet): the platform's
+        // own default division decides, because that is where its membership actually is.
+        // The default is stored as `location.default_division`; when it is unset, Dhaka.
+        $best = $scored->first();
+        $sameName = $scored->filter(fn (Location $n) => mb_strlen($n->name_en) === mb_strlen($best->name_en));
+
+        if ($sameName->count() > 1) {
+            // Tried in this order: the steward's default division, then Dhaka — the place the
+            // platform's own members and fixtures are. A numeric tie-break would be a coin toss.
+            // Dhaka *district*, not Dhaka division: a member who typed "Mirpur 10" lives in the
+            // capital, and the district is the smallest place that can settle the guess.
+            $divisions = array_filter([
+                (int) (self::tree()->first(fn (Location $n) => $n->level === 'district' && $n->name_en === 'Dhaka')?->id ?? 0),
+                (int) AdminSetting::remembered('location.default_division', 0),
+            ]);
+
+            foreach ($divisions as $divisionId) {
+                $inside = $sameName->first(fn (Location $n) => collect($n->ancestry())
+                    ->contains(fn ($a) => (int) $a->id === $divisionId));
+
+                if ($inside) {
+                    return $inside;
+                }
+            }
+        }
+
+        return $best;
+    }
+
+    /** "  Dhanmondi 8A " → "dhanmondi 8a": lowercase, single spaces, nothing else. */
+    protected static function normaliseArea(string $text): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', mb_strtolower($text)) ?? '');
+    }
+
     /** ['সুবিল','দেবিদ্বার','কুমিল্লা','চট্টগ্রাম'] — the picker prints this under the name. */
     public static function ancestryNames(?Location $node): array
     {

@@ -157,3 +157,48 @@ Artisan::command('hiba:repair-demo-fixtures {--dry-run : show what would change 
 
     return 0;
 })->purpose('Repair the demo fixtures: a closed gift with a live handover, and a note written by the person it thanks');
+
+/*
+ * ধাপ C — what happens when time runs out.
+ *
+ *   php artisan hiba:expire-stale --dry-run | php artisan hiba:expire-stale
+ *
+ * A gift that nobody claimed inside its public window stops being public; a handover that
+ * was scheduled and then missed is cancelled and the gift goes back on the list. Both are
+ * printed with counts, so the steward can see what actually changed — the command never
+ * reports "done" for work it did not do.
+ *
+ * Scheduled daily in bootstrap/app.php; running it twice is harmless (idempotent by state).
+ */
+Artisan::command('hiba:expire-stale {--dry-run : report what would change without writing}', function () {
+    if ($this->option('dry-run')) {
+        $gifts = \App\Models\Listing::whereIn('claim_status', ['available', 'requested'])
+            ->whereNotNull('claim_deadline_at')->where('claim_deadline_at', '<', now())->count();
+        $handovers = \App\Models\Handover::whereIn('status', ['scheduled', 'in_progress'])
+            ->whereNotNull('deadline_at')->where('deadline_at', '<', now())->count();
+
+        $this->info("would expire {$gifts} gift(s) and cancel {$handovers} missed handover(s).");
+
+        return 0;
+    }
+
+    $result = \App\Support\Handovers::expireStale();
+
+    $this->info("expired {$result['gifts']} gift(s); cancelled {$result['handovers']} missed handover(s).");
+
+    return 0;
+});
+
+/*
+ *   php artisan hiba:handover-reminders
+ *
+ * One bell nudge the day before a scheduled handover, for both neighbours. Runs with the
+ * same daily schedule; a handover is reminded once (`reminded_at`), so a re-run is silent.
+ */
+Artisan::command('hiba:handover-reminders', function () {
+    $sent = \App\Support\Handovers::remindDue();
+
+    $this->info("sent {$sent} reminder(s).");
+
+    return 0;
+});

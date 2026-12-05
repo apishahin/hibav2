@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\SafeHub;
+use App\Support\HandoverPolicy;
+use App\Support\Handovers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -159,6 +161,62 @@ class HandoverController extends Controller
         return redirect()
             ->route('handovers.pin', $handover)
             ->with('status', 'হস্তান্তরের সময় নির্ধারিত হয়েছে।');
+    }
+
+    /**
+     * GET /handovers/{id}/reschedule — move a planned handover.
+     *
+     * Both sides may ask for a new time (the policy says how many times); the form offers the
+     * same policy slots as the plan screen, so a reschedule can never land outside the rules
+     * the steward set. The deadline follows the new date.
+     */
+    public function reschedule(Request $request, Handover $handover): View|RedirectResponse
+    {
+        $this->authorizeParticipant($request, $handover);
+        $handover->load(['listing', 'safeHub', 'donor', 'recipient']);
+
+        $policy = HandoverPolicy::all();
+
+        if (! $policy['reschedule_allowed'] || $handover->status !== 'scheduled') {
+            return redirect()->route('handovers.pin', $handover)
+                ->withErrors(['handover' => 'এই হস্তান্তরের সময় এখন বদলানো যাবে না।']);
+        }
+
+        $suggested = now()->addHours($policy['min_notice_hours'])->addHour();
+
+        return view('pages.handovers.reschedule', [
+            'handover' => $handover,
+            'policy' => $policy,
+            'suggested' => $suggested,
+            'slots' => HandoverPolicy::slotsFor($suggested),
+            'windowLabel' => HandoverPolicy::windowLabel(),
+        ]);
+    }
+
+    /** POST /handovers/{id}/reschedule — validated against the same policy window. */
+    public function rescheduleStore(Request $request, Handover $handover): RedirectResponse
+    {
+        $this->authorizeParticipant($request, $handover);
+
+        $validated = $request->validate([
+            'scheduled_at' => ['required', 'date',
+                'after_or_equal:'.HandoverPolicy::earliest()->format('Y-m-d H:i:s'),
+                'before_or_equal:'.HandoverPolicy::latest()->format('Y-m-d H:i:s')],
+            'note' => ['nullable', 'string', 'max:400'],
+        ], [
+            'scheduled_at.after_or_equal' => 'অন্তত '.HandoverPolicy::minNoticeHours().' ঘণ্টা পরে একটা সময় দিন।',
+            'scheduled_at.before_or_equal' => 'সর্বোচ্চ '.HandoverPolicy::maxDaysAhead().' দিন পর্যন্ত তারিখ দেওয়া যায়।',
+        ]);
+
+        [$ok, $message] = Handovers::reschedule(
+            $handover,
+            \Illuminate\Support\Carbon::parse($validated['scheduled_at']),
+            $validated['note'] ?? null,
+        );
+
+        return $ok
+            ? redirect()->route('handovers.pin', $handover)->with('status', $message)
+            : back()->withErrors(['scheduled_at' => $message]);
     }
 
     private function authorizeParticipant(Request $request, Handover $handover): void

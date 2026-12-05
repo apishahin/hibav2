@@ -22,6 +22,9 @@ class Listing extends Model
         'longitude' => 'float',
         'item_weight_kg' => 'float',
         'published_at' => 'datetime',
+        // ধাপ C: when this gift stops being public, and when it was last extended
+        'claim_deadline_at' => 'datetime',
+        'extended_at' => 'datetime',
     ];
 
     public function giver(): BelongsTo

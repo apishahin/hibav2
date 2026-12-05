@@ -16,6 +16,10 @@ class Handover extends Model
     protected $casts = [
         'scheduled_at' => 'datetime',
         'verified_at' => 'datetime',
+        // ধাপ C: the arrangement's own deadline, and how many times it has moved
+        'deadline_at' => 'datetime',
+        'reminded_at' => 'datetime',
+        'reschedule_count' => 'integer',
         // ধাপ B: the distance frozen when this handover was planned
         'distance_km' => 'float',
     ];

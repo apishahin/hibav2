@@ -40,9 +40,22 @@
             <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $paused ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-primary-fixed text-on-primary-fixed' }}">
-                            <span class="w-1.5 h-1.5 rounded-full {{ $paused ? 'bg-secondary' : 'bg-primary' }}"></span>
-                            {{ $paused ? 'সাময়িক স্থগিত' : 'সক্রিয়' }}
+                        @php
+                            $stateLabel = match ($listing->claim_status) {
+                                'available' => 'সক্রিয়',
+                                'requested' => 'অনুরোধ এসেছে',
+                                'scheduled' => 'হস্তান্তর নির্ধারিত',
+                                'paused' => 'সাময়িক স্থগিত',
+                                'expired' => 'সময় শেষ (লুকানো)',
+                                'hidden' => 'তালিকা থেকে সরানো',
+                                'completed' => 'সম্পন্ন',
+                                default => ucfirst($listing->claim_status),
+                            };
+                            $live = in_array($listing->claim_status, ['available', 'requested'], true);
+                        @endphp
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold {{ $live ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-secondary-fixed text-on-secondary-fixed' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $live ? 'bg-primary' : 'bg-secondary' }}"></span>
+                            {{ $stateLabel }}
                         </span>
                         <span class="font-label-sm text-label-sm text-on-surface-variant">{{ $pending }}টি অনুরোধ অপেক্ষমাণ ({{ $pending }} Claims Pending)</span>
                     </div>
@@ -67,6 +80,46 @@
                     <a href="{{ route('listings.show', $listing) }}" class="inline-flex items-center gap-1.5 px-space-sm py-2 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container">
                         <span class="material-symbols-outlined text-[16px]">open_in_new</span> পাবলিক পেজ
                     </a>
+                </div>
+
+                {{-- ধাপ C: the giver owns the public window of their own gift. --}}
+                <div class="mt-space-sm rounded-xl bg-surface-container-low p-space-sm flex flex-wrap items-center gap-space-sm">
+                    <span class="material-symbols-outlined text-[18px] {{ $live ? 'text-primary' : 'text-secondary' }}">visibility</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-label-md text-label-md text-on-surface">{{ \App\Support\Handovers::windowSentence($listing) }}</p>
+                        <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+                            না নিলে তালিকা থেকে নিজে থেকেই সরে যাবে — তারিখ বাড়ালে আবার লাইভ হবে।
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ route('listings.extend', $listing) }}" class="flex items-center gap-1.5">
+                        @csrf
+                        <select name="days" class="h-9 px-2 rounded-lg bg-surface-container-lowest font-label-sm text-label-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
+                            @foreach([3, 7, 14, 30] as $d)
+                                <option value="{{ $d }}" @selected($d === 7)>{{ $d }} দিন</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="inline-flex items-center gap-1 h-9 px-space-sm rounded-lg bg-primary text-on-primary font-label-sm text-label-sm">
+                            <span class="material-symbols-outlined text-[16px]">event_repeat</span>
+                            {{ in_array($listing->claim_status, ['expired', 'hidden'], true) ? 'আবার লাইভ করুন' : 'সময় বাড়ান' }}
+                        </button>
+                    </form>
+
+                    @if($live)
+                        <form method="POST" action="{{ route('listings.hide', $listing) }}">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1 h-9 px-space-sm rounded-lg bg-surface-container font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high">
+                                <span class="material-symbols-outlined text-[16px]">visibility_off</span> সরিয়ে নিন
+                            </button>
+                        </form>
+                    @elseif(in_array($listing->claim_status, ['expired', 'hidden'], true))
+                        <form method="POST" action="{{ route('listings.relist', $listing) }}">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1 h-9 px-space-sm rounded-lg bg-surface-container font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-high">
+                                <span class="material-symbols-outlined text-[16px]">refresh</span> নতুন করে প্রকাশ
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </section>

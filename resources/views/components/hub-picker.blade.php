@@ -3,6 +3,9 @@
     'payload' => [],
     'selected' => null,
     'required' => true,
+    // The area the surrounding form is about. Passed explicitly because a plan screen has no
+    // cascade of its own: the gift's own node is the only area there is.
+    'node' => null,
 ])
 
 @php
@@ -29,7 +32,7 @@
     An empty select would look like a broken screen and inventing a hub would be worse, so
     the far hubs stay visible with their real distance instead of being hidden.
 --}}
-<div class="hub-picker" data-lp-hub-root data-node="{{ $payload['node'] ?? '' }}">
+<div class="hub-picker" data-lp-hub-root data-node="{{ $node ?? $payload['node'] ?? '' }}">
     <label class="flex flex-col gap-1">
         <span class="font-label-sm text-label-sm text-on-surface-variant">নিরাপদ হাব (Safe Hub) {{ $required ? '*' : '' }}</span>
         <select name="{{ $name }}" data-hub-select @if($required) required @endif
