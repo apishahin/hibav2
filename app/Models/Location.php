@@ -38,6 +38,36 @@ class Location extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * The label a select prints. Union-level nodes repeat the upazila, because a member
+     * reading "সদর" alone under a different upazila has no way to tell them apart.
+     */
+    public function getOptionLabelAttribute(): string
+    {
+        if (in_array($this->level, ['union', 'pourashava', 'ward'], true) && $this->parent_id) {
+            $parent = $this->relationLoaded('parent') ? $this->parent : $this->parent()->first();
+
+            if ($parent) {
+                return $this->name_bn.' — '.$parent->name_bn;
+            }
+        }
+
+        return $this->name_bn;
+    }
+
+    /**
+     * One lowercase string per node for the client-side search box: its own names plus its
+     * ancestors', so typing "কুমিল্লা" finds every union inside Cumilla without a query.
+     */
+    public function getSearchBlobAttribute(): string
+    {
+        $chain = $this->ancestry();
+
+        $names = collect($chain)->pluck('name_bn')->merge(collect($chain)->pluck('name_en'));
+
+        return mb_strtolower($names->filter()->implode(' '));
+    }
+
     protected $casts = [
         'is_active' => 'boolean',
         'position' => 'integer',

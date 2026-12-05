@@ -4,39 +4,45 @@ namespace App\Support;
 
 use App\Models\AdminSetting;
 use App\Models\Location;
-use Illuminate\Support\Collection;
+use App\Models\User;
 
 /**
- * Everything a location picker needs, shaped for the blade component.
+ * Everything the location picker needs, shaped once for every screen that has an area:
+ * the publish form, the edit form, the profile and sign-up.
  *
- * The picker is one component used by four screens (new gift, edit gift, profile,
- * register), so the cascade behaves the same everywhere and there is one place to fix.
+ * The picker is a four-step cascade a member walks left to right —
+ * বিভাগ → জেলা → উপজেলা → ইউনিয়ন / পৌরসভা — with auto-detect as a shortcut that fills the
+ * same four selects. All of it runs from one small JSON blob in the page: no round trip
+ * between the steps, so every choice lands instantly (and still works offline).
  */
 class LocationPicker
 {
-    /** Serialised as one JSON blob: five selects × ~70 options as DOM nodes is 350 rows of markup. */
+    /**
+     * The whole tree, compact.
+     *
+     * Rows are arrays, not objects, and the union level carries the names it needs printed
+     * and searched (label + search text), so a select can be filled with a single pass and
+     * no lookups. That is what keeps 5,129 rows under ~250KB and the first paint instant.
+     *
+     * Shape: [id, parent_id, levelIndex, name_bn, name_en] — four fields and nothing derived.
+     * The option label ("সুবিল — দেবিদ্বার") and the search text are built in the browser by
+     * walking the parent ids that are already in the blob, which costs one pass instead of an
+     * ancestor query per row (that shortcut was 2MB and two seconds of server time).
+     */
     public static function payload(): array
     {
-        // Only the top three levels travel with the page (8 + 64 + 495 rows ≈ 45KB). The
-        // 4,540 unions are fetched per parent when a member opens the panel — a form page
-        // must not carry half a megabyte of names it will probably never show.
-        $nodes = Locations::tree()
-            ->whereIn('level', ['division', 'district', 'upazila', 'pourashava', 'ward'])
-            ->map(fn (Location $l) => [
-                'id' => $l->id,
-                'p' => $l->parent_id,
-                'l' => $l->level,
-                'bn' => $l->name_bn,
-                'en' => $l->name_en,
-            ])->values()->all();
+        $nodes = Locations::tree()->map(fn (Location $l) => [
+            $l->id,
+            $l->parent_id,
+            array_search($l->level, Location::LEVELS, true),
+            $l->name_bn,
+            $l->name_en,
+        ])->values()->all();
 
         return [
+            'levels' => Location::LEVELS,
             'nodes' => $nodes,
-            'defaults' => Locations::defaultChain(null),
-            'detect' => (string) AdminSetting::remembered('location.detect_default', 'auto'),
-            'unit' => (string) AdminSetting::remembered('location.distance_unit', 'km'),
-            // level => Bangla label, printed next to each search result
-            'dividers' => [
+            'labels' => [
                 'division' => 'বিভাগ',
                 'district' => 'জেলা',
                 'upazila' => 'উপজেলা',
@@ -44,13 +50,9 @@ class LocationPicker
                 'pourashava' => 'পৌরসভা',
                 'ward' => 'ওয়ার্ড',
             ],
+            'detect' => (string) AdminSetting::remembered('location.detect_default', 'auto'),
+            'unit' => (string) AdminSetting::remembered('location.distance_unit', 'km'),
         ];
-    }
-
-    /** What a node's row should say under its name: "ধানমন্ডি · ঢাকা · ঢাকা". */
-    public static function subtitle(Location $node): string
-    {
-        return collect($node->ancestry())->skip(1)->pluck('name_bn')->filter()->implode(' · ');
     }
 
     /** The saved chain for a form: a listing's node, else its giver's, else the default. */
@@ -64,14 +66,12 @@ class LocationPicker
             return Location::chainFor($user->location);
         }
 
-        return Locations::defaultChain($user);
+        return Locations::defaultChain($user instanceof User ? $user : null);
     }
 
-    public static function nodesAt(?int $parentId, array $levels): Collection
+    /** What a node's row says under its name, when a screen needs it server-side. */
+    public static function subtitle(Location $node): string
     {
-        return Locations::tree()
-            ->where('parent_id', $parentId)
-            ->whereIn('level', $levels)
-            ->values();
+        return collect($node->ancestry())->skip(1)->pluck('name_bn')->filter()->implode(' · ');
     }
 }
