@@ -39,6 +39,25 @@ class EnforceAuthPolicy
             return $next($request);
         }
 
+        // ---- suspended accounts ------------------------------------------
+        // Suspending a member used to set a label and nothing else: they could keep
+        // posting and requesting. The label now means what it says. Stewards keep access
+        // so they can see and undo a suspension.
+        $exemptSuspended = ['logout', '2fa.challenge', '2fa.verify'];
+
+        if ($user->suspended_at && ! in_array($request->route()?->getName(), $exemptSuspended, true)) {
+            if (! in_array($user->role, ['steward', 'admin', 'super_admin'], true)) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')
+                    ->withErrors(['email' => $user->suspended_reason
+                        ? 'এই অ্যাকাউন্টটি স্থগিত: '.$user->suspended_reason
+                        : 'এই অ্যাকাউন্টটি স্থগিত করা হয়েছে।']);
+            }
+        }
+
         // ---- idle timeout -------------------------------------------------
         $idle = (int) AuthPolicy::get('idle_timeout');
         if ($idle > 0) {

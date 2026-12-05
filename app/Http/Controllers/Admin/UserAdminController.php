@@ -62,6 +62,49 @@ class UserAdminController extends Controller
     }
 
     /**
+     * POST /admin/users/{user}/suspend — the v1 phone card's one-click toggle.
+     *
+     * This route existed in routes/web.php but the method it pointed at did not, so the
+     * phone Suspend button answered with a 500. It stays a simple toggle (the desktop
+     * drawer uses updateTrust() below, which also demands a written reason), but it
+     * writes the same `suspended_at` / `suspended_reason` columns so the two paths agree.
+     */
+    public function toggleActive(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->withErrors(['reason' => 'You cannot suspend your own account.']);
+        }
+
+        if ($user->suspended_at) {
+            $user->forceFill([
+                'trust_label' => null,
+                'suspended_at' => null,
+                'suspended_reason' => null,
+            ])->save();
+
+            return back()->with('status', "{$user->name} reinstated.");
+        }
+
+        $data = $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $user->forceFill([
+            'trust_label' => 'suspended',
+            'suspended_at' => now(),
+            'suspended_reason' => $data['reason'] ?? null,
+        ])->save();
+
+        \Illuminate\Support\Facades\Log::info('member.suspended', [
+            'member' => $user->id,
+            'by' => $request->user()->id,
+            'reason' => $data['reason'] ?? null,
+        ]);
+
+        return back()->with('status', "{$user->name} suspended.");
+    }
+
+    /**
      * v2 screen 38 — suspend or reinstate with a written reason.
      *
      * toggleActive() above stays untouched for the v1 phone card; this is the

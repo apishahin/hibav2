@@ -177,9 +177,15 @@ class AdminPortalTest extends TestCase
 
         $this->post(route('admin.users.suspend', $target))->assertRedirect();
         $this->assertSame('suspended', $target->fresh()->trust_label);
+        $this->assertNotNull($target->fresh()->suspended_at);
 
+        // A suspended member is actually shut out — the label used to be decoration.
+        $this->actingAs($target->fresh())->get('/listings')->assertRedirect(route('login'));
+
+        $this->actingAs($this->steward());
         $this->post(route('admin.users.suspend', $target))->assertRedirect();
         $this->assertNull($target->fresh()->trust_label);
+        $this->assertNull($target->fresh()->suspended_at);
     }
 
     /*

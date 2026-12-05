@@ -127,7 +127,7 @@ class MemberFlowTest extends TestCase
         $this->actingAs($this->member)
             ->get(route('handovers.pin', $handover))
             ->assertOk()
-            ->assertSee('Enter Handover PIN');
+            ->assertSee('৬-সংখ্যার কোড');   // the keypad screen's real heading
     }
 
     public function test_correct_pin_verifies_the_handover_and_completes_listing(): void

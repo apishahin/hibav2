@@ -27,11 +27,11 @@
 <h2 class="font-title-md text-title-md text-on-surface font-bold truncate min-w-0">{{ $member->name }}</h2>
 
 </div>
-<!-- NID Pill -->
+<!-- Verification pill: only what the database can prove. No NID column exists. -->
 <div class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-full bg-surface-container text-primary text-label-sm font-label-sm">
 <span class="material-symbols-outlined text-[13px]">shield_person</span>
-<span>NID Verified Neighbor</span>
-<span class="text-on-surface-variant/70 text-[10px]">• যাচাইকৃত</span>
+<span>{{ $member->email_verified_at ? 'Verified neighbour' : 'Verification pending' }}</span>
+<span class="text-on-surface-variant/70 text-[10px]">• {{ $member->email_verified_at ? 'ইমেইল যাচাইকৃত' : 'যাচাই বাকি' }}</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 flex items-center gap-1 min-w-0">
 <span class="material-symbols-outlined text-[14px] text-primary shrink-0">location_on</span>

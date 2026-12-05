@@ -116,6 +116,7 @@ Route::get('/stories', [StoriesController::class, 'index'])->name('stories.index
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 Route::get('/impact', [ImpactController::class, 'index'])->name('impact.index');
+Route::get('/impact/ledger.csv', [ImpactController::class, 'ledger'])->name('impact.ledger');
 Route::get('/safety', [SafetyController::class, 'index'])->name('safety.index');
 
 // Civic Safety & Dignity Hub — safety_centre_safety_hiba

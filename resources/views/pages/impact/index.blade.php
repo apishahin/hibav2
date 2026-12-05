@@ -30,9 +30,9 @@
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
 </span>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Telemetry sync: <span class="text-on-surface font-semibold">4 mins ago</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Last handover verified: <span class="text-on-surface font-semibold">{{ $impact['last_verified'] }}</span></span>
 </div>
-<p class="font-bilingual-hint text-bilingual-hint text-outline">Cryptographically verifiable hashes</p>
+<p class="font-bilingual-hint text-bilingual-hint text-outline">প্রতিটি সংখ্যা ডেটাবেস থেকে গণনা করা</p>
 </div>
 </section>
 <!-- Section 2: Live Real-Time Impact Counters -->
@@ -45,12 +45,12 @@
 </div>
 <div>
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Total Gifts Completed</span>
-<div class="font-display-lg text-display-lg text-primary tracking-tight mt-space-xs">24,850<span class="text-secondary font-medium">+</span></div>
-<p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">সফলভাবে হস্তান্তরকৃত উপহার</p>
+<div class="font-display-lg text-display-lg text-primary tracking-tight mt-space-xs">{{ number_format($impact['completed']) }}</div>
+<p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">যাচাইকৃত হস্তান্তর (আসল গণনা)</p>
 </div>
 <div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-primary font-label-sm text-label-sm">
 <span class="material-symbols-outlined text-[16px]">trending_up</span>
-<span>+312 items this week</span>
+<span>{{ $impact['this_week'] }} this week</span>
 </div>
 </div>
 <!-- Stat 2 -->
@@ -59,8 +59,8 @@
 <span class="material-symbols-outlined text-secondary/30 text-[40px]">savings</span>
 </div>
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Community Wealth Preserved</span>
-<div class="font-display-lg text-display-lg text-on-surface tracking-tight mt-space-xs">৳1.82 <span class="font-title-md text-title-md text-secondary">Cr</span></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Fees Charged</span>
+<div class="font-display-lg text-display-lg text-on-surface tracking-tight mt-space-xs">৳{{ number_format($impact['non_monetary']) }} <span class="font-title-md text-title-md text-secondary">fees</span></div>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">নাগরিক পরিবারের আর্থিক সাশ্রয়</p>
 </div>
 <div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-secondary font-label-sm text-label-sm">
@@ -75,7 +75,7 @@
 </div>
 <div>
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Active Neighbors</span>
-<div class="font-display-lg text-display-lg text-on-surface tracking-tight mt-space-xs">14,200<span class="text-primary font-medium">+</span></div>
+<div class="font-display-lg text-display-lg text-on-surface tracking-tight mt-space-xs">{{ number_format($impact['givers']) }}</div>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">সক্রিয় প্রতিবেশী ও সহায়কবৃন্দ</p>
 </div>
 <div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
@@ -90,7 +90,7 @@
 </div>
 <div>
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Districts Reached</span>
-<div class="font-display-lg text-display-lg text-primary-container tracking-tight mt-space-xs">64 / 64</div>
+<div class="font-display-lg text-display-lg text-primary-container tracking-tight mt-space-xs">{{ $impact['districts'] }} / {{ $impact['districts_total'] }}</div>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">বাংলাদেশের সকল জেলা ও ৮ বিভাগ</p>
 </div>
 <div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
@@ -105,7 +105,7 @@
 </div>
 <div>
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">Safe Handover Integrity</span>
-<div class="font-display-lg text-display-lg text-primary tracking-tight mt-space-xs">99.6<span class="text-headline-sm font-semibold">%</span></div>
+<div class="font-display-lg text-display-lg text-primary tracking-tight mt-space-xs">{{ $impact['integrity'] }}<span class="text-headline-sm font-semibold">%</span></div>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">নিরাপদ ও হয়রানিমুক্ত বিনিময় হার</p>
 </div>
 <div class="mt-space-md pt-space-xs flex items-center gap-1.5 text-primary font-label-sm text-label-sm">
@@ -147,7 +147,7 @@
 <div class="flex flex-col gap-space-sm">
 <div class="flex items-center gap-space-xs">
 <span class="w-3 h-3 rounded-full bg-primary shrink-0"></span>
-<span class="font-body-sm text-body-sm text-on-surface font-medium">142,000 kg CO₂e offset</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">{{ number_format($impact['waste_kg'], 1) }} kg waste diverted (from real handovers)</span>
 </div>
 <div class="flex items-center gap-space-xs">
 <span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span>
@@ -172,7 +172,7 @@
 <h3 class="font-headline-sm text-headline-sm text-on-surface">Distribution by Need & Care</h3>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">সর্বাধিক বিনিময়কৃত শ্রেণিভিত্তিক উপাত্ত</p>
 </div>
-<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-space-sm py-1 rounded-full">24,850 Verified Deliveries</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-space-sm py-1 rounded-full">{{ number_format($impact['completed']) }} Verified Deliveries</span>
 </div>
 <!-- Horizontal Bars -->
 <div class="mt-space-lg flex flex-col gap-space-md">
@@ -245,7 +245,7 @@
 </div>
 <div class="mt-space-lg pt-space-md flex flex-wrap items-center justify-between gap-space-sm">
 <span class="font-body-sm text-body-sm text-on-surface-variant">Filtered by completed handovers verified via 6-digit receiver validation.</span>
-<a class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline" href="#">
+<a class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary hover:underline" href="{{ route('impact.ledger') }}">
 <span>Download Open CSV Ledger</span>
 <span class="material-symbols-outlined text-[16px]">download</span>
 </a>
@@ -286,192 +286,50 @@
 </tr>
 </thead>
 <tbody class="divide-y divide-surface-container-low">
-<!-- Row 1 -->
+@forelse($topGivers as $i => $giver)
 <tr class="hover:bg-surface/50 transition-colors">
 <td class="py-space-md px-space-md">
 <div class="flex items-center gap-space-sm">
-<span class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed font-title-sm text-title-sm font-bold flex items-center justify-center">1</span>
-<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="w-7 h-7 rounded-full bg-secondary-fixed text-on-secondary-fixed font-title-sm text-title-sm font-bold flex items-center justify-center">{{ $i + 1 }}</span>
+@if($i === 0)<span class="material-symbols-outlined text-secondary text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>@endif
 </div>
 </td>
 <td class="py-space-md px-space-md">
 <div class="flex items-center gap-space-sm">
-<div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-title-sm text-title-sm font-semibold">FA</div>
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-title-sm text-title-sm font-semibold">{{ $giver->avatarGlyph() }}</div>
 <div>
-<div class="font-title-sm text-title-sm text-on-surface">Farhana A.</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">Member since Jan 2023</div>
+<div class="font-title-sm text-title-sm text-on-surface">{{ \Illuminate\Support\Str::of($giver->name)->explode(' ')->first() }} {{ \Illuminate\Support\Str::of($giver->name)->explode(' ')->last() ? mb_substr(\Illuminate\Support\Str::of($giver->name)->explode(' ')->last(), 1, 1).'.' : '' }}</div>
+<div class="font-bilingual-hint text-bilingual-hint text-outline">{{ $giver->trust_label ?? 'Community member' }}</div>
 </div>
 </div>
 </td>
 <td class="py-space-md px-space-md">
-<span class="font-body-md text-body-md text-on-surface">Mirpur-10, Dhaka</span>
+<span class="font-body-md text-body-md text-on-surface">{{ $giver->area ?? 'ঢাকা' }}</span>
 </td>
 <td class="py-space-md px-space-md">
-<span class="font-title-sm text-title-sm text-primary font-bold">148 items</span>
+<span class="font-title-sm text-title-sm text-primary font-bold">{{ $giver->gifts_given_count }} items</span>
 </td>
 <td class="py-space-md px-space-md">
 <div class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-space-sm py-0.5 rounded-full">
 <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>132 Dua Notes</span>
+<span>{{ $giver->duas_received_count }} Dua Notes</span>
 </div>
 </td>
 <td class="py-space-md px-space-md text-right">
-<span class="inline-flex items-center gap-1 bg-primary/10 text-primary px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[14px]">military_tech</span>
-                      Century Pillar (১০০+)
-                    </span>
+<span class="inline-flex items-center gap-1 bg-primary/10 text-primary px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">{{ $giver->civic_tier ?? 'Member' }}</span>
 </td>
 </tr>
-<!-- Row 2 -->
-<tr class="hover:bg-surface/50 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm font-bold flex items-center justify-center">2</span>
-<span class="material-symbols-outlined text-outline text-[20px]">military_tech</span>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface flex items-center justify-center font-title-sm text-title-sm font-semibold">KH</div>
-<div>
-<div class="font-title-sm text-title-sm text-on-surface">Kamrul H.</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">Member since Mar 2023</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-body-md text-body-md text-on-surface">Dhanmondi 27, Dhaka</span>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-title-sm text-title-sm text-primary font-bold">112 items</span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-space-sm py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>98 Dua Notes</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-right">
-<span class="inline-flex items-center gap-1 bg-primary/10 text-primary px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[14px]">military_tech</span>
-                      Century Pillar (১০০+)
-                    </span>
-</td>
-</tr>
-<!-- Row 3 -->
-<tr class="hover:bg-surface/50 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm font-bold flex items-center justify-center">3</span>
-<span class="material-symbols-outlined text-outline text-[20px]">military_tech</span>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-9 h-9 rounded-full bg-secondary/10 text-secondary flex items-center justify-center font-title-sm text-title-sm font-semibold">AG</div>
-<div>
-<div class="font-title-sm text-title-sm text-on-surface">Anonymous Giver</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">Verified Community Benefactor</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-body-md text-body-md text-on-surface">Zindabazar, Sylhet</span>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-title-sm text-title-sm text-primary font-bold">96 items</span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-space-sm py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>89 Dua Notes</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-right">
-<span class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
-                      Kindness Pillar
-                    </span>
-</td>
-</tr>
-<!-- Row 4 -->
-<tr class="hover:bg-surface/50 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm font-bold flex items-center justify-center">4</span>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-title-sm text-title-sm font-semibold">TN</div>
-<div>
-<div class="font-title-sm text-title-sm text-on-surface">Tariqul N.</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">Member since Jun 2023</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-body-md text-body-md text-on-surface">GEC Circle, Chittagong</span>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-title-sm text-title-sm text-primary font-bold">84 items</span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-space-sm py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>76 Dua Notes</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-right">
-<span class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
-                      Neighborhood Hero
-                    </span>
-</td>
-</tr>
-<!-- Row 5 -->
-<tr class="hover:bg-surface/50 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-title-sm text-title-sm font-bold flex items-center justify-center">5</span>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-9 h-9 rounded-full bg-surface-container text-on-surface flex items-center justify-center font-title-sm text-title-sm font-semibold">SR</div>
-<div>
-<div class="font-title-sm text-title-sm text-on-surface">Sadia R.</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">Member since Aug 2023</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-body-md text-body-md text-on-surface">Uttara Sector 7, Dhaka</span>
-</td>
-<td class="py-space-md px-space-md">
-<span class="font-title-sm text-title-sm text-primary font-bold">78 items</span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="inline-flex items-center gap-1 font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-space-sm py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>71 Dua Notes</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-right">
-<span class="inline-flex items-center gap-1 bg-surface-container-high text-on-surface px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[14px] text-secondary">verified</span>
-                      Neighborhood Hero
-                    </span>
-</td>
-</tr>
+@empty
+<tr><td colspan="6" class="py-space-lg px-space-md font-body-sm text-body-sm text-on-surface-variant">এখনো কোনো দাতা তালিকায় নেই।</td></tr>
+@endforelse
 </tbody>
 </table>
 </div>
 <!-- Bottom bar of leaderboard -->
 <div class="mt-space-md pt-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
 <span class="font-body-sm text-body-sm text-on-surface-variant">Want to share gifts anonymously or publicly? You can toggle this setting in your profile.</span>
-<a class="font-label-lg text-label-lg text-primary hover:underline flex items-center gap-1" href="#">
-<span>View full all-time roll (Top 100)</span>
+<a class="font-label-lg text-label-lg text-primary hover:underline flex items-center gap-1" href="{{ route('stories.index') }}">
+<span>View the full gratitude wall</span>
 <span class="material-symbols-outlined text-[16px]">chevron_right</span>
 </a>
 </div>
@@ -519,10 +377,10 @@
 <h4 class="font-title-sm text-title-sm text-on-surface">Become a Civic Backer</h4>
 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">ঐচ্ছিক সার্ভার সহায়তা — ক্ষুদ্র অনুদানে স্বচ্ছ প্ল্যাটফর্ম</p>
 </div>
-<button class="px-space-lg py-space-sm bg-primary text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary-container transition-all shadow-sm flex items-center gap-space-xs shrink-0" type="button">
+<a href="{{ route('impact.ledger') }}" class="px-space-lg py-space-sm bg-primary text-on-primary font-label-lg text-label-lg rounded-lg hover:bg-primary-container transition-all shadow-sm flex items-center gap-space-xs shrink-0">
 <span class="material-symbols-outlined text-[18px]">favorite</span>
 <span>Support Infrastructure</span>
-</button>
+</a>
 </div>
 </div>
 <!-- Right Column: Operating Costs Breakdown -->
@@ -596,8 +454,8 @@
 </div>
 <div class="mt-space-md pt-space-sm flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
 <span>Audited by Community Advisory Board</span>
-<a class="text-primary hover:underline flex items-center gap-1 font-medium" href="#">
-<span>View Monthly Invoices</span>
+<a class="text-primary hover:underline flex items-center gap-1 font-medium" href="{{ route('impact.ledger') }}">
+<span>Download this month's ledger</span>
 <span class="material-symbols-outlined text-[14px]">open_in_new</span>
 </a>
 </div>
@@ -682,10 +540,10 @@
 <div class="font-body-sm text-body-sm text-on-surface-variant">We provide anonymized open datasets for university researchers studying mutual aid and sustainable consumption in Bangladesh.</div>
 </div>
 </div>
-<button class="px-space-md py-space-sm bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-md text-label-md rounded-lg shadow-sm transition-all flex items-center gap-space-xs shrink-0" type="button">
+<a href="{{ url('/api/stats') }}" class="px-space-md py-space-sm bg-surface-container-lowest text-on-surface hover:bg-surface-bright font-label-md text-label-md rounded-lg shadow-sm transition-all flex items-center gap-space-xs shrink-0">
 <span class="material-symbols-outlined text-[18px] text-primary">terminal</span>
 <span>Access Open API & JSON</span>
-</button>
+</a>
 </section>
 </div>
 </div>
