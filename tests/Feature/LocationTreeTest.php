@@ -43,13 +43,53 @@ class LocationTreeTest extends TestCase
 
     // ------------------------------------------------------------------ tree
 
-    public function test_seeded_tree_has_eight_divisions_and_sixty_four_districts(): void
+    public function test_seeded_tree_covers_bangladesh_down_to_the_union(): void
     {
         $this->assertSame(8, Location::where('level', 'division')->count());
         $this->assertSame(64, Location::where('level', 'district')->count());
-        // every district hangs off a division, and every one has a (seeded) centre
+        $this->assertSame(495 + 22, Location::where('level', 'upazila')->count());   // dataset + metro thanas
+        $this->assertSame(4540, Location::where('level', 'union')->count());
+
+        // every district hangs off a division, every union off an upazila
         $this->assertSame(0, Location::where('level', 'district')->whereNull('parent_id')->count());
+        $this->assertSame(0, Location::where('level', 'union')->whereNull('parent_id')->count());
         $this->assertSame(64, Location::where('level', 'district')->whereNotNull('latitude')->count());
+    }
+
+    public function test_a_member_can_pick_a_union_and_the_whole_chain_is_kept(): void
+    {
+        $union = Location::where('level', 'union')->whereNotNull('latitude')->firstOrFail();
+        $chain = Location::chainFor($union);
+
+        $this->assertSame($union->id, $chain['union']);
+        $this->assertNotNull($chain['upazila']);
+        $this->assertNotNull($chain['district']);
+        $this->assertNotNull($chain['division']);
+        $this->assertNotEmpty($union->pathLabel());
+    }
+
+    public function test_metro_thanas_exist_so_a_city_address_is_not_stuck_at_the_district(): void
+    {
+        $dhanmondi = Location::where('level', 'upazila')->where('name_en', 'Dhanmondi')->firstOrFail();
+        $this->assertSame('ধানমন্ডি', $dhanmondi->name_bn);
+        $this->assertEqualsWithDelta(23.7461, $dhanmondi->latitude, 0.001);
+
+        // someone standing in Dhanmondi is detected as Dhanmondi, not as "Dhaka district"
+        $data = Locations::detect(23.7461, 90.3742);
+        $this->assertSame($dhanmondi->id, $data['location_id']);
+        $this->assertSame('upazila', $data['level']);
+    }
+
+    public function test_union_is_offered_only_when_the_position_is_inside_it(): void
+    {
+        $union = Location::where('level', 'union')->where('name_en', 'Subil')->firstOrFail();
+
+        // standing on the union's own centre → that union
+        $this->assertSame($union->id, Locations::detect($union->latitude, $union->longitude)['location_id']);
+
+        // 10km away → the union must NOT be claimed; a coarser, honest node comes back
+        $far = Locations::detect($union->latitude + 0.09, $union->longitude + 0.09);
+        $this->assertNotSame($union->id, $far['location_id']);
     }
 
     public function test_seeder_is_idempotent(): void
@@ -167,7 +207,9 @@ class LocationTreeTest extends TestCase
 
         $this->assertTrue($data['found']);
         $this->assertSame('approximate', $data['quality']);
-        $this->assertSame('আনুমানিক (জেলা কেন্দ্র)', $data['quality_label']);
+        // the parenthetical names the level that was actually matched (an upazila here)
+        $this->assertStringContainsString('আনুমানিক (', $data['quality_label']);
+        $this->assertStringContainsString('জরিপ করা নয়', $data['quality_label']);
         $this->assertNotNull($data['chain']['division']);
         $this->assertSame('ঢাকা', $data['chain']['division'] === null ? null : Location::find($data['chain']['division'])->name_bn);
     }
@@ -280,7 +322,7 @@ class LocationTreeTest extends TestCase
             str_getcsv($lines[0]),
         );
         unset($lines[0]);
-        $this->assertCount(72, $lines);   // 8 divisions + 64 districts
+        $this->assertCount(Location::count(), $lines);   // the whole tree, not a sample
     }
 
     public function test_a_member_may_not_open_the_tree_screen(): void

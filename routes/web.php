@@ -38,6 +38,7 @@ Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerifica
 // do not already print.
 Route::get('/locations/detect', [\App\Http\Controllers\LocationController::class, 'detect'])->name('locations.detect');
 Route::get('/locations/suggest', [\App\Http\Controllers\LocationController::class, 'suggest'])->name('locations.suggest');
+Route::get('/locations/children', [\App\Http\Controllers\LocationController::class, 'children'])->name('locations.children');
 
 Route::get('/listings', [ListingController::class, 'index'])->name('listings.index');
 

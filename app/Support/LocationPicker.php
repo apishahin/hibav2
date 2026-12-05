@@ -17,23 +17,33 @@ class LocationPicker
     /** Serialised as one JSON blob: five selects × ~70 options as DOM nodes is 350 rows of markup. */
     public static function payload(): array
     {
-        $nodes = Locations::tree()->map(fn (Location $l) => [
-            'id' => $l->id,
-            'p' => $l->parent_id,
-            'l' => $l->level,
-            'en' => $l->name_en,
-            'bn' => $l->name_bn,
-            'lat' => $l->latitude,
-            'lng' => $l->longitude,
-            'q' => $l->coords_quality,
-        ])->values()->all();
+        // Only the top three levels travel with the page (8 + 64 + 495 rows ≈ 45KB). The
+        // 4,540 unions are fetched per parent when a member opens the panel — a form page
+        // must not carry half a megabyte of names it will probably never show.
+        $nodes = Locations::tree()
+            ->whereIn('level', ['division', 'district', 'upazila', 'pourashava', 'ward'])
+            ->map(fn (Location $l) => [
+                'id' => $l->id,
+                'p' => $l->parent_id,
+                'l' => $l->level,
+                'bn' => $l->name_bn,
+                'en' => $l->name_en,
+            ])->values()->all();
 
         return [
             'nodes' => $nodes,
             'defaults' => Locations::defaultChain(null),
             'detect' => (string) AdminSetting::remembered('location.detect_default', 'auto'),
             'unit' => (string) AdminSetting::remembered('location.distance_unit', 'km'),
-            'dividers' => Location::LABELS,
+            // level => Bangla label, printed next to each search result
+            'dividers' => [
+                'division' => 'বিভাগ',
+                'district' => 'জেলা',
+                'upazila' => 'উপজেলা',
+                'union' => 'ইউনিয়ন',
+                'pourashava' => 'পৌরসভা',
+                'ward' => 'ওয়ার্ড',
+            ],
         ];
     }
 

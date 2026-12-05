@@ -76,23 +76,17 @@ class Locations
      */
     public static function detect(float $lat, float $lng): array
     {
-        // A '~' seeded district centre can be 10km from the member standing in the city
-        // that gave it its name. So detection first tries a surveyed node, then any node
-        // inside 2km, and only then falls back to the seeded nearest — whose distance
-        // would be a guess dressed up as a measurement.
-        $exact = Location::query()->active()->where('coords_quality', 'exact')
-            ->whereNotNull('latitude')->whereNotNull('longitude')->get()
-            ->sortBy(fn (Location $l) => Geo::haversineKm($lat, $lng, $l->latitude, $l->longitude))
-            ->first();
-
-        $near = Location::nearestWithCoordinates($lat, $lng, null, 2.0);
-
-        $nearest = ($exact && Geo::haversineKm($lat, $lng, $exact->latitude, $exact->longitude) <= 25)
-            ? $exact
-            : ($near ?? Location::nearestWithCoordinates($lat, $lng));
-
+        $nearest = self::nearestNode($lat, $lng);
         $hub = Geo::nearestHub($lat, $lng);
         $hubKm = $hub ? Geo::haversineKm($lat, $lng, $hub->latitude, $hub->longitude) : null;
+
+        $hubPayload = $hub ? [
+            'id' => $hub->id,
+            'name' => $hub->name_en,
+            'name_bn' => $hub->name_bn,
+            'km' => round($hubKm, 2),
+            'km_label' => Geo::format($hubKm),
+        ] : null;
 
         if (! $nearest) {
             return [
@@ -101,59 +95,75 @@ class Locations
                 'label' => null,
                 'km' => null,
                 'quality' => null,
-                'hub' => $hub ? ['id' => $hub->id, 'name' => $hub->name_en, 'km' => round($hubKm, 2)] : null,
+                'hub' => $hubPayload,
             ];
         }
 
-        // In km when the node is surveyed or genuinely nearby; in metres when the member
-        // is standing in it (a café 120m away is not "0.1 km").
-        // Walk down from the matched node: among its children that have coordinates, the
-        // one nearest to the member. That turns "Dhaka (division)" into "Dhaka district"
-        // without pretending to know the union, and every step stays visible in the chip.
-        $deepest = $nearest;
-        $guard = 0;
-        while ($guard++ < 4) {
-            $children = Location::query()->active()
-                ->where('parent_id', $deepest->id)
-                ->whereNotNull('latitude')->whereNotNull('longitude')
-                ->get()
-                ->sortBy(fn (Location $c) => Geo::haversineKm($lat, $lng, $c->latitude, $c->longitude))
-                ->first();
+        $node = $nearest;
 
-            if (! $children) {
-                break;
-            }
-
-            $deepest = $children;
-        }
-
-        $chain = self::chainFor($deepest);
-
-        $km = Geo::haversineKm($lat, $lng, $nearest->latitude, $nearest->longitude);
-        $label = $km < 1
-            ? number_format($km * 1000).' মি'
-            : Geo::format($km);
+        $km = Geo::haversineKm($lat, $lng, $node->latitude, $node->longitude);
+        $label = $km < 1 ? number_format($km * 1000).' মি' : Geo::format($km);
 
         return [
             'found' => true,
-            'location_id' => $deepest->id,
-            'level' => $deepest->level,
+            'location_id' => $node->id,
+            'level' => $node->level,
             'matched_level' => $nearest->level,
-            'chain' => $chain,
-            'label' => $deepest->pathLabel(),
-            'label_en' => $deepest->pathLabel('name_en'),
+            'chain' => self::chainFor($node),
+            'label' => $node->pathLabel(),
+            'ancestry' => self::ancestryNames($node),
+            'label_bn' => $node->name_bn,
+            'label_en' => $node->pathLabel('name_en'),
             'km' => round($km, 2),
             'km_label' => $label,
-            'quality' => $nearest->coords_quality,
-            'quality_label' => Geo::qualityLabel($nearest->coords_quality),
-            'hub' => $hub ? [
-                'id' => $hub->id,
-                'name' => $hub->name_en,
-                'name_bn' => $hub->name_bn,
-                'km' => round($hubKm, 2),
-                'km_label' => Geo::format($hubKm),
-            ] : null,
+            'quality' => $node->coords_quality,
+            'quality_label' => Geo::qualityLabel($node->coords_quality, $node->level),
+            'hub' => $hubPayload,
         ];
+    }
+
+    /**
+     * The node to start from: a surveyed one first (a steward measured it), then anything
+     * with coordinates at all. The seeded district centres are the last resort.
+     */
+    protected static function nearestNode(float $lat, float $lng): ?Location
+    {
+        $all = Location::query()->active()
+            ->whereNotNull('latitude')->whereNotNull('longitude')
+            ->get();
+
+        // A steward's measured node always wins — the only node that is known, not seeded.
+        $exact = $all->where('coords_quality', 'exact')
+            ->map(fn (Location $l) => ['node' => $l, 'km' => Geo::haversineKm($lat, $lng, $l->latitude, $l->longitude)])
+            ->sortBy('km')->first();
+
+        if ($exact && $exact['km'] <= 25) {
+            return $exact['node'];
+        }
+
+        // Then the nearest node of ANY level — usually the union whose centre is closest.
+        // It is accepted only when the member is genuinely inside it (<= 3km); its ancestors
+        // are then correct by construction, which is what makes a union selection safe.
+        $near = $all
+            ->map(fn (Location $l) => ['node' => $l, 'km' => Geo::haversineKm($lat, $lng, $l->latitude, $l->longitude)])
+            ->sortBy('km')
+            ->first();
+
+        if ($near && $near['km'] <= 3.0) {
+            return $near['node'];
+        }
+
+        // Otherwise the district: the level the dataset always has, and the honest answer
+        // for a city address whose thanas the dataset does not carry.
+        return $all->where('level', 'district')
+            ->map(fn (Location $l) => ['node' => $l, 'km' => Geo::haversineKm($lat, $lng, $l->latitude, $l->longitude)])
+            ->sortBy('km')->first()['node'] ?? null;
+    }
+
+    /** ['সুবিল','দেবিদ্বার','কুমিল্লা','চট্টগ্রাম'] — the picker prints this under the name. */
+    public static function ancestryNames(?Location $node): array
+    {
+        return collect($node?->ancestry() ?? [])->pluck('name_bn')->filter()->values()->all();
     }
 
     /**
@@ -169,12 +179,19 @@ class Locations
             return [];
         }
 
-        return Location::query()
+        $rows = Location::query()
             ->active()
             ->search($term)
-            ->orderByRaw("case when level = 'union' or level = 'pourashava' then 0 when level = 'upazila' then 1 when level = 'ward' then 2 else 3 end")
-            ->limit($limit)
-            ->get()
+            // Precise first: a union beats an upazila beats a district beats a division.
+            ->orderByRaw("case when level in ('union','pourashava') then 0 when level = 'upazila' then 1 when level = 'ward' then 2 when level = 'district' then 3 else 4 end")
+            ->orderBy('name_bn')
+            ->limit($limit * 4)
+            ->get();
+
+        // A union without coordinates is still a real place, but it is a place auto-detect can
+        // never confirm. Keep it in the list and say so, rather than quietly hiding a village.
+        return $rows
+            ->take($limit)
             ->map(fn (Location $l) => [
                 'id' => $l->id,
                 'level' => $l->level,
@@ -182,8 +199,11 @@ class Locations
                 'name_bn' => $l->name_bn,
                 'name_en' => $l->name_en,
                 'path' => $l->pathLabel(),
+                'ancestry' => self::ancestryNames($l),
                 'chain' => self::chainFor($l),
+                'has_coords' => $l->hasCoordinates(),
             ])
+            ->values()
             ->all();
     }
 

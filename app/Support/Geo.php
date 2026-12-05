@@ -64,12 +64,21 @@ class Geo
         return number_format($value, 1).' '.$suffix;
     }
 
-    /** Human label for a stored coordinate: measured, approximate, or none at all. */
-    public static function qualityLabel(?string $quality): string
+    /**
+     * Human label for a stored coordinate: measured, approximate, or none at all.
+     * The parenthetical names the level, because "district centre" printed under a union's
+     * name is a lie about what was actually matched.
+     */
+    public static function qualityLabel(?string $quality, ?string $level = null): string
     {
         return match ($quality) {
             'exact' => 'সঠিক স্থানাঙ্ক',
-            'approximate' => 'আনুমানিক (জেলা কেন্দ্র)',
+            'approximate' => 'আনুমানিক ('.match ($level) {
+                'union', 'pourashava' => 'ইউনিয়নের কেন্দ্র',
+                'upazila' => 'এলাকার কেন্দ্র',
+                'ward' => 'ওয়ার্ডের কেন্দ্র',
+                default => 'জেলা কেন্দ্র',
+            }.' · জরিপ করা নয়)',
             default => 'স্থানাঙ্ক নেই',
         };
     }

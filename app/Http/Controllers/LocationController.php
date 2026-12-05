@@ -30,6 +30,22 @@ class LocationController extends Controller
             ->header('Cache-Control', 'public, max-age=86400');
     }
 
+    /**
+     * Unions (or wards) under one node. The picker asks for this only when a member opens
+     * it, so the form page itself stays small.
+     */
+    public function children(Request $request): JsonResponse
+    {
+        $parentId = $request->integer('parent');
+
+        $rows = Locations::tree()
+            ->where('parent_id', $parentId)
+            ->map(fn ($l) => ['id' => $l->id, 'bn' => $l->name_bn, 'level' => $l->level])
+            ->values();
+
+        return response()->json($rows)->header('Cache-Control', 'public, max-age=86400');
+    }
+
     public function suggest(Request $request): JsonResponse
     {
         $term = $request->string('q')->toString();

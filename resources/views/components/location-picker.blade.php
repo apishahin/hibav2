@@ -1,130 +1,104 @@
 @props([
     'name' => 'location_id',
     'chain' => [],
-    'compact' => false,
     'detect' => true,
 ])
 
 @php
     use App\Support\LocationPicker;
+
     $chain = array_merge(array_fill_keys(\App\Models\Location::LEVELS, null), (array) $chain);
     $data = LocationPicker::payload();
-    $defaultDivision = $data['defaults']['division'] ?? null;
-    // Which value each select should start on. 'local' is a union OR a pourashava, so it
-    // reads back whichever of the two the saved node actually is.
-    $initial = [
-        'division' => $chain['division'] ?: $defaultDivision,
-        'district' => $chain['district'],
-        'upazila' => $chain['upazila'],
-        'local' => $chain['union'] ?: $chain['pourashava'],
-        'ward' => $chain['ward'],
-    ];
+
+    // The single field's starting value: the deepest node this member already has.
+    $currentId = $chain['union'] ?: $chain['pourashava'] ?: $chain['upazila'] ?: $chain['district'] ?: $chain['division'];
+    $current = $currentId ? \App\Models\Location::find($currentId) : null;
+    $currentTitle = $current?->name_bn;
+    $currentPath = $current
+        ? collect($current->ancestry())->skip(1)->pluck('name_bn')->filter()->implode(' · ')
+        : 'এখনো বেছে নেওয়া হয়নি';
 @endphp
 
-<div class="location-picker flex flex-col gap-space-sm"
-     data-default-division="{{ $defaultDivision }}"
-     data-initial="{{ json_encode($initial) }}"
-     data-detect-mode="{{ $data['detect'] }}"
-     data-unit="{{ $data['unit'] }}">
+{{--
+    ধাপ B (সংশোধিত) — একটাই ফিল্ড।
+    আগের পাঁচ-সিলেক্ট ক্যাসকেড ছিল লম্বা আর ভয়ের; এখন: একটা বাটন যা খুললে সার্চ-বক্স আসে,
+    অথবা সরাসরি টাইপ/লোকেশন নেওয়া। অটো-ডিটেক্ট ইউনিয়ন পর্যন্ত নামায়, আর ভুল হলে ওই একই
+    বাক্সে আবার টাইপ বা বেছে নেওয়া যায়।
+--}}
+<div class="location-picker relative" data-initial="{{ json_encode($chain) }}">
 
     @once
-        {{-- One copy of the tree per page, read by every picker on it. --}}
+        {{-- One copy of the tree per page; the picker reads it from here. --}}
         <script type="application/json" id="hiba-locations">@json($data)</script>
     @endonce
 
-    {{-- 1 · the cascade. Each select is filled from the JSON tree, never from inline options,
-           so one seam serves gift post, gift edit, profile and sign-up. --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-        <label class="flex flex-col gap-1">
-            <span class="font-label-sm text-label-sm text-on-surface-variant">বিভাগ (Division)</span>
-            <select class="lp-select h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
-                    data-lp="division" data-levels="division" aria-label="Division">
-                <option value="">— বেছে নিন —</option>
-            </select>
-        </label>
-
-        <label class="flex flex-col gap-1">
-            <span class="font-label-sm text-label-sm text-on-surface-variant">জেলা (District)</span>
-            <select class="lp-select h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
-                    data-lp="district" data-levels="district" aria-label="District" disabled>
-                <option value="">— বেছে নিন —</option>
-            </select>
-        </label>
-
-        <label class="flex flex-col gap-1">
-            <span class="font-label-sm text-label-sm text-on-surface-variant">উপজেলা (Upazila)</span>
-            <select class="lp-select h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
-                    data-lp="upazila" data-levels="upazila" aria-label="Upazila" disabled>
-                <option value="">— বেছে নিন —</option>
-            </select>
-        </label>
-
-        <label class="flex flex-col gap-1">
-            <span class="font-label-sm text-label-sm text-on-surface-variant">ইউনিয়ন / পৌরসভা</span>
-            <select class="lp-select h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"
-                    data-lp="local" data-levels="union,pourashava" aria-label="Union or pourashava" disabled>
-                <option value="">— বেছে নিন —</option>
-            </select>
-        </label>
-    </div>
-
-    {{-- The hidden field the server validates. Set by the JS to the deepest level chosen. --}}
-    <input type="hidden" name="{{ $name }}" value="{{ $initial['ward'] ?: ($initial['local'] ?: ($initial['upazila'] ?: ($initial['district'] ?: $initial['division']))) }}"/>
-
-    {{-- 2 · auto-detect: browser position → nearest tree node, shown for confirmation --}}
-    @if($detect)
-        <div class="flex flex-wrap items-center gap-space-sm">
-            <button type="button" data-lp-detect
-                    class="inline-flex items-center gap-1.5 h-9 px-space-sm rounded-lg bg-primary-container/25 text-primary font-label-sm text-label-sm hover:bg-primary-container/40 transition-colors">
-                <span class="material-symbols-outlined text-[16px]">my_location</span>
-                আমার লোকেশন নিন
-            </button>
-            <button type="button" data-lp-clear
-                    class="inline-flex items-center gap-1.5 h-9 px-space-sm rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high">
-                <span class="material-symbols-outlined text-[16px]">close</span>
-                মুছে ফেলুন
-            </button>
-            <span data-lp-status class="font-bilingual-hint text-bilingual-hint text-on-surface-variant"></span>
-        </div>
-
-        {{-- The confirmation chip: what was detected, how accurate, and a question mark. It is
-             never a silently saved guess — the member still presses Publish. --}}
-        <div data-lp-chip class="hidden rounded-lg bg-surface-container px-space-md py-space-xs font-label-sm text-label-sm text-on-surface">
-            <div class="flex items-start gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px] shrink-0">pin_drop</span>
-                <div class="min-w-0">
-                    <p data-lp-chip-text class="truncate"></p>
-                    <p data-lp-chip-meta class="font-bilingual-hint text-bilingual-hint text-on-surface-variant"></p>
-                </div>
-                <button type="button" data-lp-chip-dismiss class="ml-auto text-on-surface-variant hover:text-on-surface shrink-0" aria-label="Dismiss">
-                    <span class="material-symbols-outlined text-[16px]">close</span>
-                </button>
-            </div>
-        </div>
-    @endif
-
-    {{-- 3 · type an area name instead of hunting the tree --}}
-    <label class="flex flex-col gap-1">
-        <span class="font-label-sm text-label-sm text-on-surface-variant">এলাকার নাম লিখে খুঁজুন (সাজেশন)</span>
-        <input type="text" data-lp-search autocomplete="off" maxlength="60"
-               placeholder="যেমন: ধানমন্ডি / Mirpur / Sylhet"
-               class="h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary shadow-inner"/>
-    </label>
-    <div data-lp-results class="hidden rounded-lg bg-surface-container-lowest shadow-sm border border-outline-variant/40 max-h-56 overflow-y-auto"></div>
-
-    {{-- Coordinates travel with the form so the server can store them; they are never printed back. --}}
+    <input type="hidden" name="{{ $name }}" data-lp-hidden value="{{ $currentId }}"/>
     <input type="hidden" name="latitude" data-lp-lat value=""/>
     <input type="hidden" name="longitude" data-lp-lng value=""/>
+
+    {{-- The one visible row: where you are, and the two ways to change it. --}}
+    <div class="flex items-stretch gap-space-sm">
+        <button type="button" data-lp-open
+                class="flex-1 min-w-0 flex items-center gap-2 h-11 px-3 rounded-lg bg-surface-container-low text-left hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-primary text-[18px] shrink-0">pin_drop</span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-body-sm text-body-sm text-on-surface truncate" data-lp-title>{{ $currentTitle ?? 'এলাকা বেছে নিন' }}</span>
+                <span class="block font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate" data-lp-path>{{ $currentPath }}</span>
+            </span>
+            <span class="material-symbols-outlined text-on-surface-variant text-[18px] shrink-0">expand_more</span>
+        </button>
+
+        @if($detect)
+            <button type="button" data-lp-detect title="আমার লোকেশন নিন"
+                    class="inline-flex items-center gap-1.5 h-11 px-space-sm rounded-lg bg-primary-container/25 text-primary font-label-sm text-label-sm hover:bg-primary-container/40 transition-colors shrink-0">
+                <span class="material-symbols-outlined text-[18px]">my_location</span>
+                <span class="hidden sm:inline">লোকেশন</span>
+            </button>
+        @endif
+    </div>
+
+    {{-- The panel: a search box, the live results, and (while it is open) the last few
+         choices. Everything the member needs, and nothing they do not. --}}
+    <div data-lp-panel class="hidden absolute z-40 left-0 right-0 mt-1 rounded-xl bg-surface-container-lowest shadow-lg border border-outline-variant/40 p-space-sm">
+        <div class="relative">
+            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+            <input type="text" data-lp-search autocomplete="off" maxlength="60"
+                   placeholder="এলাকা, উপজেলা বা ইউনিয়নের নাম লিখুন…"
+                   class="h-10 w-full pl-9 pr-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"/>
+        </div>
+
+        <div data-lp-results class="mt-1 max-h-64 overflow-y-auto"></div>
+
+        <div class="flex items-center justify-between pt-1.5 mt-1 border-t border-outline-variant/40">
+            <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant" data-lp-status></span>
+            <button type="button" data-lp-close class="font-label-sm text-label-sm text-primary hover:underline">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    {{-- What auto-detect / a search produced, said out loud, with an undo. --}}
+    <div data-lp-chip class="hidden mt-1.5 rounded-lg bg-primary-container/20 px-space-md py-space-xs font-label-sm text-label-sm text-on-surface">
+        <div class="flex items-start gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+            <div class="min-w-0 flex-1">
+                <p data-lp-chip-text class="truncate"></p>
+                <p data-lp-chip-meta class="font-bilingual-hint text-bilingual-hint text-on-surface-variant"></p>
+            </div>
+            <button type="button" data-lp-change class="shrink-0 font-label-sm text-label-sm text-primary hover:underline">ভুল? বদলান</button>
+        </div>
+    </div>
 </div>
 
 @once
 <script>
 /* ----------------------------------------------------------------------------
- * Location picker — one implementation for every "area" field in Hiba.
+ * Location picker — ONE field, not five selects.
  *
- * Three independent ways to fill it (decision 5.1): the cascade by hand, the
- * browser's position, or a typed name. None of them saves anything: the hidden
- * input carries the deepest node chosen and the server validates it.
+ *  · open it and type:  a union, upazila, district or division name (বাংলা বা English)
+ *  · or press লোকেশন:   the browser position goes to /locations/detect, which lands on the
+ *                       deepest node that has coordinates — upazila or union
+ *  · whatever it guessed is written into the field and shown in a chip that asks
+ *    "ঠিক আছে?" with a "ভুল? বদলান" link back to the same search box.
+ * Nothing is ever saved by a guess: the member still submits the form.
  * ------------------------------------------------------------------------- */
 (function () {
     const mount = (root) => {
@@ -136,195 +110,215 @@
         const tree = JSON.parse(json.textContent);
         const nodes = tree.nodes;
 
-        const sel = (k) => root.querySelector('[data-lp="' + k + '"]');
-        const hidden = root.querySelector('input[name="location_id"]');
+        const byId = (id) => nodes.find(n => n.id === Number(id)) || null;
+        const hidden = root.querySelector('[data-lp-hidden]');
         const latIn = root.querySelector('[data-lp-lat]');
         const lngIn = root.querySelector('[data-lp-lng]');
+        const title = root.querySelector('[data-lp-title]');
+        const pathEl = root.querySelector('[data-lp-path]');
+        const panel = root.querySelector('[data-lp-panel]');
+        const search = root.querySelector('[data-lp-search]');
+        const results = root.querySelector('[data-lp-results]');
         const status = root.querySelector('[data-lp-status]');
         const chip = root.querySelector('[data-lp-chip]');
         const chipText = root.querySelector('[data-lp-chip-text]');
         const chipMeta = root.querySelector('[data-lp-chip-meta]');
-        const search = root.querySelector('[data-lp-search]');
-        const results = root.querySelector('[data-lp-results]');
-        const unit = root.dataset.unit || 'km';
-        const parents = { division: null, district: 'division', upazila: 'district', local: 'upazila', ward: 'local' };
-        const levelsOf = { division: ['division'], district: ['district'], upazila: ['upazila'], local: ['union', 'pourashava'], ward: ['ward'] };
 
-        const byId = (id) => nodes.find(n => n.id === Number(id)) || null;
-        // A child select is empty until its parent has a value — no "all upazilas in
-        // Bangladesh" list, and no silently defaulting to another district's unions.
-        const kids = (parentId, key) => {
-            if (parentId === null) return nodes.filter(n => n.p === null && levelsOf[key].includes(n.l));
-            if (parentId === '' || parentId === undefined) return [];
-            return nodes.filter(n => Number(n.p) === Number(parentId) && levelsOf[key].includes(n.l));
+        const chainOf = (node) => {
+            const out = { division: null, district: null, upazila: null, union: null, pourashava: null, ward: null };
+            let n = node, guard = 0;
+            while (n && guard++ < 8) { out[n.l] = n.id; n = byId(n.p); }
+            return out;
         };
 
-        function fill(key, parentId, selected) {
-            const el = sel(key);
-            if (!el) return;
-            const list = kids(parentId, key);
-            el.innerHTML = '<option value="">— বেছে নিন —</option>';
-            list.forEach(n => {
-                const o = document.createElement('option');
-                o.value = n.id;
-                o.textContent = n.bn;
-                // 'approx' is a property of the coordinates, not of the place — a title,
-                // not a character glued to the name.
-                o.title = n.lat ? (n.q === 'approximate' ? 'স্থানাঙ্ক আনুমানিক' : 'সঠিক স্থানাঙ্ক') : 'স্থানাঙ্ক নেই';
-                el.appendChild(o);
-            });
-            el.disabled = list.length === 0;
-            if (selected && list.some(n => n.id === Number(selected))) {
-                el.value = String(selected);
-            } else {
-                el.value = '';
+        const pathOf = (node) => {
+            const parts = [];
+            let n = node, guard = 0;
+            while (n && guard++ < 8) { parts.push(n.bn); n = byId(n.p); }
+            const rest = parts.slice(1).join(' · ');
+            return rest || 'বাংলাদেশ';
+        };
+
+        function say(text) { status.textContent = text || ''; }
+
+        function choose(node, meta, chain, ancestry) {
+            if (!node) return;
+            hidden.value = node.id;
+            title.textContent = node.bn;
+            // The server knows the full ancestry even for a union fetched on demand.
+            root.dataset.chain = JSON.stringify(chain || chainOf(node));
+            // `ancestry` is the parsed name trail the server sent — not the label string.
+            const trail = Array.isArray(ancestry) ? ancestry : null;
+            // ancestry arrives deepest-first: [সুবিল, দেবিদ্বার, কুমিল্লা, চট্টগ্রাম]
+            pathEl.textContent = trail && trail.length > 1
+                ? trail.slice(1).join(' · ')
+                : pathOf(node);
+            if (meta) {
+                chipText.textContent = meta.text;
+                chipMeta.textContent = meta.detail || '';
+                chip.classList.remove('hidden');
             }
         }
 
-        /** After each change: refill children, and let the hidden input follow the deepest pick. */
-        function cascade(fromKey) {
-            const order = ['division', 'district', 'upazila', 'local', 'ward'];
-            for (let i = order.indexOf(fromKey) + 1; i < order.length; i++) {
-                fill(order[i], sel(order[i - 1]).value, null);
+        function render(list, emptyText) {
+            results.innerHTML = '';
+            if (!list.length) {
+                results.innerHTML = '<p class="px-2 py-2 font-label-sm text-label-sm text-on-surface-variant">'
+                    + (emptyText || 'কিছু পাওয়া যায়নি — অন্য বানানে লিখুন।') + '</p>';
+                return;
             }
-            syncHidden();
-        }
-
-        function deepest() {
-            const order = ['ward', 'local', 'upazila', 'district', 'division'];
-            for (const k of order) {
-                const el = sel(k);
-                if (el && el.value) return Number(el.value);
-            }
-            return '';
-        }
-
-        function syncHidden() {
-            if (!hidden) return;
-            hidden.value = deepest();
-        }
-
-        function setChain(chain) {
-            chain = chain || {};
-            fill('division', null, chain.division);
-            fill('district', sel('division').value, chain.district);
-            fill('upazila', sel('district').value, chain.upazila);
-            fill('local', sel('upazila').value, chain.union || chain.pourashava);
-            fill('ward', sel('local').value, chain.ward);
-            syncHidden();
-        }
-
-        function showChip(text, meta) {
-            if (!chip) return;
-            chipText.textContent = text;
-            chipMeta.textContent = meta || '';
-            chip.classList.remove('hidden');
-        }
-
-        function say(text) {
-            if (status) status.textContent = text || '';
-        }
-
-        // ---- 1. hand selection
-        Object.keys(parents).forEach(key => {
-            const el = sel(key);
-            if (!el) return;
-            el.addEventListener('change', () => cascade(key));
-        });
-
-        // ---- 2. browser position
-        const detectBtn = root.querySelector('[data-lp-detect]');
-        if (detectBtn) {
-            detectBtn.addEventListener('click', () => {
-                if (!navigator.geolocation) { say('এই ব্রাউজারে লোকেশন সাপোর্ট নেই — হাতে বেছে নিন।'); return; }
-                say('লোকেশন খোঁজা হচ্ছে…');
-                navigator.geolocation.getCurrentPosition(async (pos) => {
-                    const lat = pos.coords.latitude, lng = pos.coords.longitude;
-                    if (latIn) latIn.value = lat.toFixed(7);
-                    if (lngIn) lngIn.value = lng.toFixed(7);
-                    try {
-                        const res = await fetch('/locations/detect?lat=' + lat + '&lng=' + lng, {
-                            headers: { 'Accept': 'application/json' }, credentials: 'same-origin'
-                        });
-                        const data = await res.json();
-                        if (!data.found) {
-                            say('নিকটতম এলাকা পাওয়া যায়নি — হাতে বেছে নিন।');
-                            return;
-                        }
-                        setChain(data.chain);
-                        say('');
-                        // km_label already carries its unit ("২.৩ কিমি"), so never append one twice
-                        const km = data.km_label ? ' · ' + data.km_label : '';
-                        showChip(
-                            'অটো-ডিটেক্ট: ' + (data.label || '') + km + ' — ঠিক আছে?',
-                            data.quality_label + (data.hub ? ' · নিকটতম হাব: ' + data.hub.name + ' (' + data.hub.km_label + ')' : '')
-                        );
-                    } catch (e) {
-                        say('লোকেশন মেলানো যায়নি — হাতে বেছে নিন।');
-                    }
-                }, () => {
-                    // A denied permission is not an error: the manual cascade is right there.
-                    say('অনুমতি দেওয়া হয়নি — হাতে বেছে নিন।');
-                }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+            list.forEach(item => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'w-full text-left px-2 py-2 rounded-lg hover:bg-surface-container font-label-sm text-label-sm';
+                b.innerHTML = '<span class="text-on-surface">' + item.bn + '</span>'
+                    + '<span class="text-on-surface-variant"> · ' + item.level + '</span>'
+                    + '<span class="block text-[11px] text-on-surface-variant truncate">' + item.path + '</span>';
+                b.addEventListener('click', () => {
+                    const node = byId(item.id) || { id: item.id, bn: item.bn, l: item.l, p: null };
+                    choose(node, { text: 'বাছা হয়েছে: ' + item.bn, detail: item.path + ' · নিশ্চিত করুন' }, item.chain, item.ancestry);
+                    close();
+                });
+                results.appendChild(b);
             });
         }
 
-        const clearBtn = root.querySelector('[data-lp-clear]');
-        if (clearBtn) clearBtn.addEventListener('click', () => {
-            if (latIn) latIn.value = '';
-            if (lngIn) lngIn.value = '';
-            if (chip) chip.classList.add('hidden');
-            say('');
-            setChain({ division: root.dataset.defaultDivision, district: null, upazila: null, union: null, ward: null });
-        });
+        function open() {
+            panel.classList.remove('hidden');
+            search.focus();
+            if (!results.childElementCount) seedList();
+        }
 
-        const dismiss = root.querySelector('[data-lp-chip-dismiss]');
-        if (dismiss) dismiss.addEventListener('click', () => chip.classList.add('hidden'));
+        function close() { panel.classList.add('hidden'); }
 
-        // ---- 3. typed name → tree nodes
+        /**
+         * Before typing: the saved choice, its parent and its siblings — so a small fix
+         * (the right upazila, the wrong union) needs no search at all.
+         * Unions are not in the page payload; they are fetched for this one parent.
+         */
+        async function seedList() {
+            const current = byId(hidden.value);
+            const row = (n) => ({ id: n.id, bn: n.bn, level: tree.dividers[n.l] || n.l, path: pathOf(n) });
+
+            if (!current) {
+                render(nodes.filter(n => n.p === null).map(row), 'টাইপ করে খুঁজুন।');
+                return;
+            }
+
+            // The saved place first, then the places next to it: the member's own unions if
+            // they picked an upazila, or an upazila's siblings if they are one level up.
+            if (current.l === 'union' || current.l === 'ward') {
+                const siblings = await fetchChildren(current.p);
+                render(siblings.map(row).slice(0, 20), 'টাইপ করে খুঁজুন।');
+                return;
+            }
+
+            const kids = nodes.filter(n => n.p === current.id);
+            const sibs = nodes.filter(n => n.p === current.p);
+            render([current, ...kids, ...sibs].slice(0, 14).map(row), 'টাইপ করে খুঁজুন।');
+        }
+
+        /** Unions under one upazila, fetched once and kept in memory for the page's life. */
+        const childCache = new Map();
+        async function fetchChildren(parentId) {
+            if (childCache.has(parentId)) return childCache.get(parentId);
+            try {
+                const res = await fetch('/locations/children?parent=' + parentId, {
+                    headers: { Accept: 'application/json' }, credentials: 'same-origin'
+                });
+                const rows = await res.json();
+                const mapped = rows.map(r => ({ id: r.id, p: parentId, l: r.level, bn: r.bn, en: '', fetched: true }));
+                // teach the in-page index, so choosing one can still walk up to its parents
+                mapped.forEach(m => { if (!byId(m.id)) nodes.push(m); });
+                childCache.set(parentId, mapped);
+                return mapped;
+            } catch (e) {
+                return nodes.filter(n => n.p === parentId);
+            }
+        }
+
         let timer = null;
-        if (search && results) {
-            const close = () => { results.classList.add('hidden'); results.innerHTML = ''; };
-            search.addEventListener('input', () => {
-                clearTimeout(timer);
-                const term = search.value.trim();
-                if (term.length < 2) { close(); return; }
-                timer = setTimeout(async () => {
+        search.addEventListener('input', () => {
+            clearTimeout(timer);
+            const term = search.value.trim();
+            if (term.length < 2) { seedList(); return; }
+            timer = setTimeout(async () => {
+                try {
                     const res = await fetch('/locations/suggest?q=' + encodeURIComponent(term), {
-                        headers: { 'Accept': 'application/json' }, credentials: 'same-origin'
+                        headers: { Accept: 'application/json' }, credentials: 'same-origin'
                     });
                     const list = await res.json();
-                    results.innerHTML = '';
-                    if (!list.length) {
-                        results.innerHTML = '<p class="px-3 py-2 font-label-sm text-label-sm text-on-surface-variant">কিছু পাওয়া যায়নি — উপরের তালিকা থেকে বেছে নিন।</p>';
-                        results.classList.remove('hidden');
-                        return;
-                    }
-                    list.forEach(item => {
-                        const b = document.createElement('button');
-                        b.type = 'button';
-                        b.className = 'block w-full text-left px-3 py-2 hover:bg-surface-container font-label-sm text-label-sm';
-                        b.innerHTML = '<span class="text-on-surface">' + item.name_bn + '</span>'
-                            + '<span class="text-on-surface-variant"> · ' + item.level_label + '</span>'
-                            + '<span class="block text-[11px] text-on-surface-variant">' + item.path + '</span>';
-                        b.addEventListener('click', () => {
-                            setChain(item.chain);
-                            showChip('এলাকা বাছা হয়েছে: ' + item.path, item.level_label + ' · নিশ্চিত করুন');
-                            search.value = '';
-                            close();
-                        });
-                        results.appendChild(b);
-                    });
-                    results.classList.remove('hidden');
-                }, 220);
-            });
-            document.addEventListener('click', (e) => { if (!root.contains(e.target)) close(); });
+                    // keep the chain the server computed: a searched union may not be in the page tree
+                    render(list.map(i => ({ id: i.id, bn: i.name_bn, level: i.level_label, path: i.path, chain: i.chain, ancestry: i.ancestry })));
+                } catch (e) {
+                    render([], 'খোঁজা যায়নি — আবার চেষ্টা করুন।');
+                }
+            }, 200);
+        });
+
+        root.querySelector('[data-lp-open]').addEventListener('click', () => {
+            panel.classList.contains('hidden') ? open() : close();
+        });
+        root.querySelector('[data-lp-close]').addEventListener('click', close);
+        root.querySelector('[data-lp-change]')?.addEventListener('click', () => {
+            chip.classList.add('hidden');
+            open();
+        });
+
+        // ---- browser position → deepest verified node (upazila, or the union it sits in)
+        async function detect() {
+            if (!navigator.geolocation) { say('এই ব্রাউজারে লোকেশন নেই — টাইপ করে বেছে নিন।'); open(); return; }
+
+            say('লোকেশন খোঁজা হচ্ছে…');
+
+            let pos;
+            try {
+                pos = await new Promise((resolve, reject) =>
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true, timeout: 8000, maximumAge: 300000,
+                    }));
+            } catch (e) {
+                // A denied permission is not an error: the search box is the other way in.
+                say('অনুমতি দেওয়া হয়নি — নিচে টাইপ করে বেছে নিন।');
+                open();
+                return;
+            }
+
+            const lat = pos.coords.latitude, lng = pos.coords.longitude;
+            latIn.value = lat.toFixed(7);
+            lngIn.value = lng.toFixed(7);
+
+            try {
+                const res = await fetch('/locations/detect?lat=' + lat + '&lng=' + lng, {
+                    headers: { Accept: 'application/json' }, credentials: 'same-origin'
+                });
+                const data = await res.json();
+
+                if (!data.found) { say('নিকটতম এলাকা পাওয়া যায়নি — টাইপ করে বেছে নিন।'); open(); return; }
+
+                const node = byId(data.location_id) || { id: data.location_id, bn: data.label_bn, l: data.level, p: null };
+
+                say('');
+                choose(node, {
+                    text: 'অটো-ডিটেক্ট: ' + (data.label_bn || node.bn) + (data.km_label ? ' · ' + data.km_label : ''),
+                    detail: (data.quality_label || '') + (data.hub ? ' · নিকটতম হাব: ' + data.hub.name : '')
+                        + (data.level === 'union' ? ' · ইউনিয়ন পর্যন্ত মিলেছে' : ' · ' + (tree.dividers[data.level] || data.level) + ' পর্যন্ত মিলেছে'),
+                }, data.chain, data.ancestry);
+                close();
+            } catch (e) {
+                say('লোকেশন মেলানো যায়নি — টাইপ করে বেছে নিন।');
+                open();
+            }
         }
 
-        // ---- initial state (a saved listing, a member, or the steward's default division)
-        let start = {};
-        try { start = JSON.parse(root.dataset.initial || '{}'); } catch (e) { start = {}; }
-        setChain(start);
+        root.querySelector('[data-lp-detect]')?.addEventListener('click', detect);
+
+        document.addEventListener('click', (e) => {
+            if (!root.contains(e.target)) close();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') close();
+        });
     };
 
     document.querySelectorAll('.location-picker').forEach(mount);
