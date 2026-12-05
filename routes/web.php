@@ -174,6 +174,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/stories-wall/{note}/toggle', [\App\Http\Controllers\Admin\ContentController::class, 'toggleStory'])->name('stories.toggle');
 
     Route::get('/users', [\App\Http\Controllers\Admin\UserAdminController::class, 'index'])->name('users');
+    // Step B0: the member list is a spreadsheet — CSV for the whole filtered list, and a
+    // plain-text mobile sheet for a bulk SMS run.
+    Route::get('/users/export.csv', [\App\Http\Controllers\Admin\UserAdminController::class, 'export'])->name('users.export');
+    Route::get('/users/mobiles', [\App\Http\Controllers\Admin\UserAdminController::class, 'mobiles'])->name('users.mobiles');
     Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\UserAdminController::class, 'updateRole'])->name('users.role');
     Route::post('/users/{user}/suspend', [\App\Http\Controllers\Admin\UserAdminController::class, 'toggleActive'])->name('users.suspend');
     // v2 screen 38: suspend / reinstate from the member drawer, reason mandatory.

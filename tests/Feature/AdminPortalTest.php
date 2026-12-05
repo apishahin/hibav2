@@ -188,6 +188,36 @@ class AdminPortalTest extends TestCase
         $this->assertNull($target->fresh()->suspended_at);
     }
 
+    public function test_member_list_exports_id_and_contacts_as_separate_columns(): void
+    {
+        $this->actingAs($this->steward());
+
+        $csv = $this->get(route('admin.users.export'))->assertOk()->streamedContent();
+        $header = str_getcsv(strtok($csv, "\n"));
+        $this->assertContains('id', $header);
+        $this->assertContains('mobile', $header);
+        $this->assertContains('email', $header);
+        // no secrets in an export a steward can download
+        foreach (['password', 'remember_token', 'phone_proxy_token', 'qr_auth_token'] as $secret) {
+            $this->assertNotContains($secret, $header);
+        }
+
+        $sms = $this->get(route('admin.users.mobiles'))->assertOk()->getContent();
+        $this->assertStringContainsString('id', $sms);
+        $this->assertStringContainsString('mobile', $sms);
+    }
+
+    public function test_member_list_can_be_filtered_by_id_or_mobile(): void
+    {
+        $this->actingAs($this->steward());
+        $target = User::where('email', 'nusrat@hiba.org')->firstOrFail();
+
+        $byId = $this->get(route('admin.users', ['q' => (string) $target->id]))->assertOk();
+        $byId->assertSee($target->name);
+
+        $this->get(route('admin.users', ['q' => $target->phone]))->assertOk()->assertSee($target->name);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Settings, branding, theme propagation

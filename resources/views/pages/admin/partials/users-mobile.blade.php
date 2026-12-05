@@ -35,6 +35,18 @@
     </div>
 
     {{-- Search + filter --}}
+    {{-- same file exports on the phone: full CSV and the SMS mobile sheet --}}
+    <div class="flex items-center gap-2">
+        <a href="{{ route('admin.users.export', array_filter(['q' => $q ?? null, 'role' => ($role ?? 'all')])) }}"
+           class="flex-1 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm inline-flex items-center justify-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">download</span> CSV
+        </a>
+        <a href="{{ route('admin.users.mobiles', array_filter(['q' => $q ?? null, 'role' => ($role ?? 'all')])) }}"
+           class="flex-1 h-9 rounded-lg bg-surface-container-lowest text-on-surface font-label-sm text-label-sm inline-flex items-center justify-center gap-1 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">sms</span> SMS list
+        </a>
+    </div>
+
     <form method="GET" action="{{ route('admin.users') }}" class="flex items-center gap-2">
         <div class="relative flex-1 min-w-0">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
@@ -89,6 +101,17 @@
                     <span class="material-symbols-outlined text-[14px]">location_on</span> {{ $user->area ?? 'Dhaka' }}
                 </span>
                 <span class="font-mono text-[11px]">#USR-{{ str_pad((string) $user->id, 4, '0', STR_PAD_LEFT) }}</span>
+                {{-- contact, one tap each, with the id right here for a support call --}}
+                @if($user->phone)
+                    <a href="tel:{{ $user->phone }}" class="inline-flex items-center gap-1 font-mono text-[11px] text-primary">
+                        <span class="material-symbols-outlined text-[14px]">call</span> {{ $user->phone }}
+                    </a>
+                @else
+                    <span class="inline-flex items-center gap-1 text-[11px]">মোবাইল নেই</span>
+                @endif
+                <a href="mailto:{{ $user->email }}" class="inline-flex items-center gap-1 text-[11px] truncate max-w-[10rem]">
+                    <span class="material-symbols-outlined text-[14px]">mail</span> {{ $user->email }}
+                </a>
                 <span class="inline-flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px]">volunteer_activism</span> {{ $user->gifts_given_count }} gifts
                 </span>

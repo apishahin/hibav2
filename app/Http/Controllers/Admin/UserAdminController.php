@@ -8,6 +8,8 @@ use App\Models\ModerationCase;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -16,14 +18,9 @@ class UserAdminController extends Controller
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
-        $role = $request->query('role', 'all');
+        $role = (string) $request->query('role', 'all');
 
-        $users = User::query()
-            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
-                ->where('name', 'like', "%{$q}%")
-                ->orWhere('email', 'like', "%{$q}%")))
-            ->when($role !== 'all', fn ($query) => $query->where('role', $role))
-            ->orderByDesc('karma_points')
+        $users = $this->filtered($q, $role)
             ->paginate(15)
             ->withQueryString();
 
@@ -44,6 +41,92 @@ class UserAdminController extends Controller
                 'suspended' => User::where('trust_label', 'suspended')->count(),
             ],
         ]);
+    }
+
+    /**
+     * The one place the member filters live — the screen, the CSV export and the bulk
+     * mobile list all call it, so a filtered export can never disagree with the page.
+     */
+    private function filtered(string $q, string $role)
+    {
+        return User::query()
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
+                ->where('name', 'like', "%{$q}%")
+                ->orWhere('email', 'like', "%{$q}%")
+                ->orWhere('phone', 'like', "%{$q}%")
+                ->orWhere('id', ctype_digit($q) ? (int) $q : -1)))
+            ->when($role === 'suspended', fn ($query) => $query->whereNotNull('suspended_at'))
+            ->when($role !== 'all' && $role !== 'suspended', fn ($query) => $query->where('role', $role))
+            ->orderByDesc('karma_points');
+    }
+
+    /**
+     * GET /admin/users/export.csv — the whole filtered member list, with the id and the
+     * two contact columns separate. This is the file a steward feeds to an SMS/CSV tool;
+     * it contains no passwords, tokens or proxy numbers.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $q = trim((string) $request->query('q'));
+        $role = (string) $request->query('role', 'all');
+
+        $rows = $this->filtered($q, $role)->get();
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['id', 'name', 'name_bn', 'mobile', 'mobile_on_file', 'email', 'role',
+                'area', 'ward', 'account_state', 'email_verified', 'karma', 'gifts_given',
+                'duas_received', 'member_since']);
+
+            foreach ($rows as $u) {
+                fputcsv($out, [
+                    $u->id,
+                    $u->name,
+                    $u->name_bn,
+                    $u->phone,                       // 017XXXXXXXX or empty — never a proxy token
+                    filled($u->phone) ? 'yes' : 'no', // this app has no phone-verification step
+                    $u->email,
+                    $u->role,
+                    $u->area,
+                    $u->ward?->name_en,
+                    $u->suspended_at ? 'suspended' : 'active',
+                    $u->email_verified_at ? 'yes' : 'no',
+                    $u->karma_points,
+                    $u->gifts_given_count,
+                    $u->duas_received_count,
+                    $u->created_at?->format('Y-m-d'),
+                ]);
+            }
+            fclose($out);
+        }, 'hiba-members-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /**
+     * GET /admin/users/mobiles — a phone sheet for a bulk SMS run: id, name, mobile, one
+     * per line, the same filters as the table. Stops at the first opt-out column so a
+     * steward can see who is missing a number instead of silently skipping them.
+     */
+    public function mobiles(Request $request): Response
+    {
+        $q = trim((string) $request->query('q'));
+        $role = (string) $request->query('role', 'all');
+
+        $rows = $this->filtered($q, $role)->get();
+        $with = $rows->filter(fn ($u) => filled($u->phone));
+        $without = $rows->reject(fn ($u) => filled($u->phone));
+
+        return response(
+            "Hiba bulk SMS sheet — ".now()->toDateTimeString()."\n"
+            ."Filter: role={$role}".($q !== '' ? ", q={$q}" : '')."\n"
+            ."Numbers: ".$with->count()." of ".$rows->count()." (".$without->count()." without a mobile)\n\n"
+            ."id\tname\tmobile\n"
+            .$with->map(fn ($u) => $u->id."\t".$u->name."\t".$u->phone)->implode("\n")
+            .($without->isEmpty() ? '' : "\n\nWithout a mobile on file:\n"
+                .$without->map(fn ($u) => $u->id."\t".$u->name."\t".$u->email)->implode("\n"))
+            ."\n",
+            200,
+            ['Content-Type' => 'text/plain; charset=UTF-8']
+        );
     }
 
     public function updateRole(Request $request, User $user): RedirectResponse
