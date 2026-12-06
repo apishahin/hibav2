@@ -26,9 +26,31 @@ class DashboardController extends Controller
             ->orderBy('scheduled_at')
             ->get();
 
-        $handedOver = Handover::where('donor_id', $user->id)
+        // Finished swaps this member took part in (either side), newest first — the pane the
+        // "Completed Gifts" chip opens.
+        $completedHandovers = Handover::with(['listing', 'recipient', 'donor'])
+            ->where(fn ($q) => $q->where('donor_id', $user->id)->orWhere('recipient_id', $user->id))
             ->whereIn('status', ['verified', 'completed'])
-            ->count();
+            ->orderByDesc('id')
+            ->take(20)
+            ->get();
+
+        $handedOver = $completedHandovers->count();
+
+        // Gifts this member bookmarked, in the order they saved them.
+        try {
+            $savedIds = \Illuminate\Support\Facades\DB::table('saved_gifts')
+                ->where('user_id', $user->id)
+                ->orderByDesc('id')
+                ->limit(30)
+                ->pluck('listing_id');
+        } catch (\Throwable $e) {
+            $savedIds = collect();   // no bookmark table in this install: the pane says so
+        }
+
+        $savedListings = Listing::whereIn('id', $savedIds)->get()
+            ->sortBy(fn ($l) => array_search($l->id, $savedIds->all(), true))
+            ->values();
 
         // Gratitude written *for* this member, newest first.
         $gratitude = GratitudeNote::with(['author', 'handover.listing'])
@@ -49,6 +71,14 @@ class DashboardController extends Controller
             'myListings' => $myListings,
             'myRequests' => $myRequests,
             'openHandovers' => $openHandovers,
+            'completedHandovers' => $completedHandovers,
+            'savedListings' => $savedListings,
+            'managementCounts' => [
+                'listings' => $myListings->whereIn('claim_status', ['available', 'requested'])->count(),
+                'handovers' => $openHandovers->count(),
+                'completed' => $handedOver,
+                'saved' => $savedListings->count(),
+            ],
             'gratitude' => $gratitude,
             'unreadAlerts' => HibaNotification::where('user_id', $user->id)->unread()->count(),
             'badgeCount' => $badgeCount,

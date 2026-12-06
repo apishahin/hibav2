@@ -28,7 +28,7 @@
                 ['all', 'verified_user', 'All Hubs ('.$hubCount.')'],
                 ['mediators', 'schedule', 'Mediators On-Site ('.$mediatorCount.')'],
             ] as $i => [$key, $icon, $label])
-                <button type="button" data-filter="{{ $key }}"
+                <button type="button" data-filter="{{ $key }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}"
                         class="hub-filter flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label-sm text-label-sm whitespace-nowrap transition-all shrink-0 {{ $i === 0 ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-low text-on-surface-variant' }}">
                     @if($key === 'mediators')
                         <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
@@ -67,11 +67,9 @@
                 @if($isFeatured)
                     <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-secondary-container border-2 border-surface-container-lowest flex items-center justify-center text-[8px] font-bold text-on-secondary-fixed">{{ $mediatorCount }}</span>
                 @endif
-                <span class="mt-1 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md flex items-center gap-1.5 whitespace-nowrap max-w-[70vw]">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $isFeatured ? 'bg-primary-container' : 'bg-outline' }}"></span>
-                    <span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">{{ $pin->name_en }}</span>
-                    <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium truncate">{{ $pin->name_bn }}</span>
-                </span>
+                {{-- A number on the pin, the name in the legend below: six full labels on a
+                     340px canvas overlap each other and clip at the edge, which reads as broken. --}}
+                <span class="absolute -left-1 -top-1 w-4 h-4 rounded-full bg-surface-container-lowest text-on-surface text-[10px] font-bold flex items-center justify-center shadow">{{ $i + 1 }}</span>
             </a>
         @endforeach
 
@@ -94,21 +92,35 @@
 
         {{-- Map controls --}}
         <div class="absolute bottom-3 right-3 flex flex-col gap-2 z-20">
-            <button type="button" aria-label="Centre the map"
+            <button type="button" id="hub-centre" aria-label="নিজের অবস্থান দেখান"
                     class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface-variant active:scale-95 transition-all">
                 <span class="material-symbols-outlined text-[20px]">my_location</span>
             </button>
-            <button type="button" aria-label="Map layers"
+            <button type="button" id="hub-layers" aria-label="পিনের নাম দেখান" aria-pressed="false"
                     class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface-variant active:scale-95 transition-all">
                 <span class="material-symbols-outlined text-[20px]">layers</span>
             </button>
         </div>
     </div>
 
-    {{-- Featured hub card --}}
-    <div class="px-gutter-mobile -mt-4 relative z-30 flex flex-col gap-space-md">
+    {{-- "Layers" opens this: which number on the canvas is which hub. --}}
+    <div id="hub-legend" class="hidden px-gutter-mobile pt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+        @foreach($hubs as $i => $h)
+            <a href="#hub-{{ $h->id }}" class="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+                <span class="w-5 h-5 rounded-full bg-primary-container text-on-primary text-[11px] font-bold flex items-center justify-center shrink-0">{{ $i + 1 }}</span>
+                <span class="font-body-sm text-body-sm text-on-surface truncate">{{ $h->name_en }} · {{ $h->name_bn }}</span>
+            </a>
+        @endforeach
+    </div>
 
-        <div id="featured-hub" class="hub-card bg-surface-container-lowest rounded-2xl p-4 shadow-md flex flex-col gap-space-sm" data-kind="hubs">
+    <p id="hub-filter-empty" class="hidden px-gutter-mobile pt-4 font-body-sm text-body-sm text-on-surface-variant">
+        এই মুহূর্তে কোনো হাবে যাচাইকৃত মিডিয়েটর নেই। নিচে সব হাব দেখা যাচ্ছে — হাবগুলো খোলা ও নজরদারিতে আছে।
+    </p>
+
+    {{-- Featured hub card --}}
+    <div class="px-gutter-mobile mt-3 relative z-30 flex flex-col gap-space-md">
+
+        <div id="featured-hub" class="hub-card bg-surface-container-lowest rounded-2xl p-4 shadow-md flex flex-col gap-space-sm" data-kind="hubs" data-has-mediator="{{ $featuredMediators->isNotEmpty() ? '1' : '0' }}">
             <div class="flex items-start justify-between gap-space-sm">
                 <div class="flex flex-col min-w-0">
                     <div class="flex items-center gap-1.5">
@@ -271,6 +283,7 @@
     function applyFilter(kind) {
         filterButtons.forEach(function (btn) {
             var on = btn.dataset.filter === kind;
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             btn.classList.toggle('bg-primary', on);
             btn.classList.toggle('text-on-primary', on);
             btn.classList.toggle('shadow-sm', on);
@@ -278,17 +291,80 @@
             btn.classList.toggle('text-on-surface-variant', !on);
         });
 
+        // There is one card per hub, so the only honest difference between the two chips is
+        // what they annotate: "mediators" keeps a card when a verified mediator sits there.
         cards.forEach(function (card) {
-            var show = kind === 'all' || kind === 'mediators'
-                ? card.dataset.kind === 'hubs' || kind === 'all'
-                : card.dataset.kind === kind;
+            var hasMediator = card.dataset.hasMediator === '1';
+            var show = kind === 'mediators' ? hasMediator : true;
             card.classList.toggle('hidden', !show);
         });
+
+        var empty = document.getElementById('hub-filter-empty');
+        if (empty) {
+            var visible = Array.prototype.filter.call(cards, function (c) { return !c.classList.contains('hidden'); }).length;
+            empty.classList.toggle('hidden', visible !== 0);
+        }
     }
 
     filterButtons.forEach(function (btn) {
         btn.addEventListener('click', function () { applyFilter(btn.dataset.filter); });
     });
+
+    // "Centre the map": ask the browser for the member's position and pin it on the canvas.
+    // No position, no promise — the button says why it cannot help instead of spinning.
+    var centre = document.getElementById('hub-centre');
+    if (centre) {
+        centre.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                flash('এই ব্রাউজারে অবস্থান পাওয়া যাচ্ছে না।');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                var box = centre.closest('.relative');
+                if (!box) return;
+                var mark = document.getElementById('you-are-here');
+                if (!mark) {
+                    mark = document.createElement('div');
+                    mark.id = 'you-are-here';
+                    mark.className = 'absolute -translate-x-1/2 -translate-y-1/2 z-30 flex flex-col items-center';
+                    mark.innerHTML = '<span class="w-3 h-3 rounded-full bg-secondary-container ring-4 ring-secondary-container/30"></span>' +
+                                     '<span class="mt-1 px-2 py-0.5 rounded bg-inverse-surface/80 text-inverse-on-surface font-label-sm text-[11px]">আপনি এখানে</span>';
+                    box.appendChild(mark);
+                }
+                var lng = pos.coords.longitude, lat = pos.coords.latitude;
+                mark.style.left = Math.min(82, Math.max(18, ((lng - 90.34) / 0.10) * 100)) + '%';
+                mark.style.top = Math.min(78, Math.max(22, ((23.90 - lat) / 0.09) * 100)) + '%';
+            }, function () {
+                flash('অবস্থান অনুমতি দেওয়া হয়নি — পিনগুলো হাবের নিজের ঠিকানা থেকেই বসানো।');
+            }, { timeout: 8000 });
+        });
+    }
+
+    // "Layers": show or hide the hub names under each pin, which is all this canvas has.
+    var layers = document.getElementById('hub-layers');
+    if (layers) {
+        layers.addEventListener('click', function () {
+            var on = layers.getAttribute('aria-pressed') !== 'true';
+            layers.setAttribute('aria-pressed', on ? 'true' : 'false');
+            layers.classList.toggle('text-primary', on);
+            var legend = document.getElementById('hub-legend');
+            if (legend) legend.classList.toggle('hidden', !on);
+        });
+    }
+
+    function flash(text) {
+        var box = document.getElementById('hub-map-flash');
+        if (!box) {
+            box = document.createElement('p');
+            box.id = 'hub-map-flash';
+            box.className = 'px-gutter-mobile pt-3 font-body-sm text-body-sm text-primary';
+            var canvas = document.querySelector('.relative.w-full.h-\\[340px\\]');
+            if (canvas && canvas.parentNode) canvas.parentNode.insertBefore(box, canvas.nextSibling);
+        }
+        box.textContent = text;
+        clearTimeout(flash.t);
+        flash.t = setTimeout(function () { box.textContent = ''; }, 6000);
+    }
 
     // Search dims the cards that do not contain the typed hub or street.
     if (search) {

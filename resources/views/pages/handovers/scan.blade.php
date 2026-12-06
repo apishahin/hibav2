@@ -12,7 +12,6 @@
     // Design shows a short hub label on one line ("টেবিল ৪ (Rabindra Sarobar)"),
     // so keep the first two words of the stored Bangla hub name.
     $hubName = \Illuminate\Support\Str::of($hub?->name_bn ?? 'সেফ হাব')->words(2, '');
-    $digits = str_split($code);
 @endphp
 
 <div class="flex flex-col w-full relative overflow-hidden select-none pb-0">
@@ -114,7 +113,11 @@
                     </div>
 
                     <div class="mt-2 flex flex-col items-center">
-                        <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">PIN: {{ implode(' ', $digits) }}</span>
+                        {{-- The QR carries the token; the 6-digit code stays out of sight on this screen
+                             and is shown on the keypad where the person holding the gift expects it. --}}
+                        <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">
+                            পাস #{{ str_pad((string) $handover->id, 4, '0', STR_PAD_LEFT) }} · কোড লুকানো
+                        </span>
                         <span class="font-bilingual-hint text-bilingual-hint text-primary font-semibold">দাতা: {{ $handover->donor?->name ?? '—' }}</span>
                     </div>
                 </div>
@@ -194,12 +197,13 @@
                 <span class="font-label-sm text-label-sm text-on-surface-variant">Verified Handover Code</span>
                 <span class="font-bilingual-hint text-bilingual-hint text-primary-container font-medium">স্বয়ংক্রিয় কোড যাচাইকৃত</span>
             </div>
-            <div class="grid grid-cols-6 gap-2 w-full">
-                @foreach($digits as $digit)
-                    <div class="h-12 rounded-xl bg-surface-container flex items-center justify-center font-title-md text-title-md font-bold text-primary shadow-sm">{{ $digit }}</div>
-                @endforeach
-            </div>
-        </div>
+            <p class="font-body-sm text-body-sm text-on-surface-variant px-1">
+                এই স্ক্রিনে কোডটি দেখানো হয় না — কেউ পাশ থেকে দেখে ফেলতে পারে। দাতা নিজের পাস খুলে ছয়টি
+                সংখ্যা বলবেন, সেটি নিচের ঘরে লিখুন; সংখ্যাটা দুই পক্ষের সম্মতিতেই মিলবে।
+            </p>
+            <input name="pin" required inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="• • • • • •"
+                   class="w-full h-12 rounded-xl bg-surface-container-low text-center font-title-md text-title-md tracking-[0.4em] text-on-surface"/>
+            <p class="font-label-sm text-label-sm text-on-surface-variant px-1">QR স্ক্যান হলো — কোড ছাড়া শেষ ধাপ সম্ভব নয়।</p>
 
         <!-- Mediator tag -->
         @if($handover->mediator)
@@ -215,7 +219,6 @@
         <div class="flex flex-col gap-2 pt-1">
             <form method="POST" action="{{ route('handovers.verify', $handover) }}">
                 @csrf
-                <input type="hidden" name="pin" value="{{ $code }}"/>
                 <button type="submit"
                         class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md active:bg-primary-container active:scale-[0.99] transition-all">
                     <span>Confirm Handover &amp; Say Thanks</span>
@@ -233,8 +236,8 @@
         <!-- Glare footnote -->
         <div class="pt-1 text-center">
             <p class="font-bilingual-hint text-bilingual-hint text-outline">
-                Direct lake glare? Ask {{ $handover->donor?->name ?? 'the donor' }} to tilt screen or read digits
-                <strong class="text-on-surface-variant">{{ $code }}</strong> aloud.
+                রোদে পড়তে অসুবিধা? {{ $handover->donor?->name ?? 'দাতা' }}-কে বলুন নিজের পাস খুলে কোডটি বলতে —
+                কোড কখনো স্ক্রিনে ছাপা হয় না, তাই কেউ আড়ি পেতে শিখে ফেলতে পারে না.
             </p>
         </div>
     </div>

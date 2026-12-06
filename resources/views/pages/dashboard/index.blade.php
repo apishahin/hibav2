@@ -81,7 +81,23 @@
 <!-- LEFT COLUMN: Handover Management & Active Listings (8 Cols) -->
 <div class="lg:col-span-8 flex flex-col gap-space-xl">
 <!-- Tabs Navigation -->
-<div class="bg-surface-container-lowest rounded-xl p-space-xs shadow-sm flex flex-wrap gap-space-xs" id="management-tabs"><button class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg bg-primary-container text-on-primary font-semibold shadow-sm flex items-center gap-space-xs transition-all"><span>Active Listings &amp; Requests</span><span class="px-1.5 py-0.5 rounded-full bg-on-primary/20 font-label-sm text-label-sm">১</span></button><button class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all flex items-center gap-space-xs"><span>Handover In Progress</span><span class="px-1.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm">০</span></button><button class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all flex items-center gap-space-xs"><span>Completed Gifts</span><span class="px-1.5 py-0.5 rounded-full bg-secondary-fixed font-label-sm text-label-sm text-on-secondary-fixed">১৩</span></button><button class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all flex items-center gap-space-xs"><span>Saved Wishlists</span><span class="px-1.5 py-0.5 rounded-full bg-surface-container-high font-label-sm text-label-sm">২</span></button></div>
+<div class="bg-surface-container-lowest rounded-xl p-space-xs shadow-sm flex flex-wrap gap-space-xs" id="management-tabs">
+    {{-- Four chips over one list: each one shows the rows it counts. The numbers are the
+         member's own (open gifts, live handovers, completed, saved), not four slogan badges. --}}
+    @foreach([
+        ['listings', 'Active Listings &amp; Requests', $managementCounts['listings'], 'bg-primary-container text-on-primary', 'bg-on-primary/20'],
+        ['handovers', 'Handover In Progress', $managementCounts['handovers'], 'bg-primary-container text-on-primary', 'bg-on-primary/20'],
+        ['completed', 'Completed Gifts', $managementCounts['completed'], 'bg-primary-container text-on-primary', 'bg-on-primary/20'],
+        ['saved', 'Saved Wishlists', $managementCounts['saved'], 'bg-primary-container text-on-primary', 'bg-on-primary/20'],
+    ] as $i => [$key, $label, $count, $onCls, $badgeOn])
+        <button type="button" data-mgmt="{{ $key }}"
+                class="mgmt-tab px-space-md py-space-xs rounded-lg font-label-lg text-label-lg flex items-center gap-space-xs transition-all {{ $i === 0 ? 'bg-primary-container text-on-primary font-semibold shadow-sm' : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface' }}">
+            <span>{!! $label !!}</span>
+            <span class="px-1.5 py-0.5 rounded-full font-label-sm text-label-sm {{ $i === 0 ? 'bg-on-primary/20' : 'bg-surface-container-high' }}">{{ \App\Support\Bengali::digits($count) }}</span>
+        </button>
+    @endforeach
+</div>
+
 <!-- PRIORITY CARD: the first open handover of the signed-in member, or nothing at all -->
 @php $openHandover = $openHandovers->first(); @endphp
 @if($openHandover)
@@ -122,7 +138,7 @@
 </div>
 @endif
 <!-- Section: Active Listings & Inflow Requests -->
-<div class="flex flex-col gap-space-md">
+<div class="flex flex-col gap-space-md" data-mgmt-pane="listings">
 <div class="flex items-center justify-between">
 <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Your Active Gifts &amp; Neighbor Requests</h2>
 <span class="font-body-sm text-body-sm text-on-surface-variant">{{ $myOpenGifts }} {{ $myOpenGifts === 1 ? 'gift' : 'gifts' }} open for request</span>
@@ -185,6 +201,63 @@
 </div>
 @endif
 </div>
+
+{{-- ── pane 2: live handovers (the rows the chip counts) ── --}}
+<div class="flex flex-col gap-space-md hidden" data-mgmt-pane="handovers">
+    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">চলমান হস্তান্তর</h2>
+    @forelse($openHandovers as $ho)
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+            <div class="min-w-0">
+                <p class="font-title-sm text-title-sm text-on-surface truncate">{{ $ho->listing?->title }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    {{ \App\Support\HandoverPolicy::METHODS[$ho->method][0] ?? $ho->method }}
+                    · {{ $ho->scheduled_at?->format('d M, g:i A') }}
+                    · {{ $ho->donor?->name }} ↔ {{ $ho->recipient?->name }}
+                </p>
+            </div>
+            <div class="flex items-center gap-space-xs shrink-0">
+                <a href="{{ route('handovers.pin', $ho) }}" class="px-space-md py-space-xs rounded-lg bg-primary text-on-primary font-label-md text-label-md">কোড দেখুন</a>
+                <a href="{{ route('handovers.reschedule', $ho) }}" class="px-space-md py-space-xs rounded-lg bg-surface-container text-on-surface font-label-md text-label-md">সময় বদলান</a>
+            </div>
+        </div>
+    @empty
+        <p class="bg-surface-container-lowest rounded-xl p-space-lg font-body-sm text-body-sm text-on-surface-variant">এখন কোনো হস্তান্তর চলছে না।</p>
+    @endforelse
+</div>
+
+{{-- ── pane 3: what has actually been handed over ── --}}
+<div class="flex flex-col gap-space-md hidden" data-mgmt-pane="completed">
+    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">সম্পন্ন হস্তান্তর</h2>
+    @forelse($completedHandovers as $ho)
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between gap-space-sm">
+            <div class="min-w-0">
+                <p class="font-title-sm text-title-sm text-on-surface truncate">{{ $ho->listing?->title }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $ho->verified_at?->format('d M Y') ?? $ho->scheduled_at?->format('d M Y') }} · {{ $ho->recipient?->name }}</p>
+            </div>
+            <a href="{{ route('handovers.success', $ho) }}" class="px-space-md py-space-xs rounded-lg bg-surface-container text-on-surface font-label-md text-label-md shrink-0">রসিদ</a>
+        </div>
+    @empty
+        <p class="bg-surface-container-lowest rounded-xl p-space-lg font-body-sm text-body-sm text-on-surface-variant">এখনো কিছু হস্তান্তর সম্পন্ন হয়নি।</p>
+    @endforelse
+</div>
+
+{{-- ── pane 4: the member's saved gifts ── --}}
+<div class="flex flex-col gap-space-md hidden" data-mgmt-pane="saved">
+    <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">সংরক্ষিত উপহার</h2>
+    @forelse($savedListings as $gift)
+        <div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center gap-space-md">
+            <img src="{{ $gift->primaryPhoto() }}" alt="" class="w-14 h-14 rounded-lg object-cover shrink-0">
+            <div class="min-w-0 flex-1">
+                <p class="font-title-sm text-title-sm text-on-surface truncate">{{ $gift->title }}</p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant truncate">{{ $gift->area }} · {{ $gift->claim_status }}</p>
+            </div>
+            <a href="{{ route('listings.show', $gift) }}" class="px-space-md py-space-xs rounded-lg bg-surface-container text-on-surface font-label-md text-label-md shrink-0">দেখুন</a>
+        </div>
+    @empty
+        <p class="bg-surface-container-lowest rounded-xl p-space-lg font-body-sm text-body-sm text-on-surface-variant">কোনো উপহার সংরক্ষিত নেই — কোনো উপহারে বুকমার্ক চাপলে এখানে জমা হবে।</p>
+    @endforelse
+</div>
+
 <!-- RIGHT COLUMN: Generosity Badges & Gratitude Chronicle (4 Cols) -->
 <div class="lg:col-span-4 flex flex-col gap-space-xl">
 <!-- Generosity Badges & Civic Honors Card -->
@@ -262,4 +335,30 @@
 </div>
 </div>
 </div>
+
+@push('scripts')
+<script>
+// The four chips over the member's own workspace: each one shows the pane it counts.
+(function () {
+  var tabs = document.querySelectorAll('.mgmt-tab');
+  var panes = document.querySelectorAll('[data-mgmt-pane]');
+  if (!tabs.length || !panes.length) return;
+
+  var on = ['bg-primary-container', 'text-on-primary', 'font-semibold', 'shadow-sm'];
+  var off = ['text-on-surface-variant', 'hover:bg-surface-container-high', 'hover:text-on-surface'];
+
+  function show(key) {
+    panes.forEach(function (pane) { pane.classList.toggle('hidden', pane.dataset.mgmtPane !== key); });
+    tabs.forEach(function (tab) {
+      var active = tab.dataset.mgmt === key;
+      on.forEach(function (c) { tab.classList.toggle(c, active); });
+      off.forEach(function (c) { tab.classList.toggle(c, !active); });
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  tabs.forEach(function (tab) { tab.addEventListener('click', function () { show(tab.dataset.mgmt); }); });
+})();
+</script>
+@endpush
 @endsection

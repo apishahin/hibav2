@@ -35,11 +35,12 @@
                 Community stewards collect declared gifts at partner hubs, then match them with verified requests from the coldest districts first. Every handover still uses the 6-digit PIN, so donors can see exactly when their gift reached a neighbor.
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-space-sm">
-                @foreach(['Dhanmondi 27 Hub', 'Kurigram Central', 'Rangpur Medical Mor', 'Sylhet Zindabazar', 'North Dhaka Slums', 'Rajshahi Hub'] as $hub)
-                    <div class="bg-surface-container-low rounded-xl p-space-sm flex items-center gap-space-xs">
+                {{-- The drive's drop-off points are the safe hubs that exist, not a wish list of places. --}}
+                @foreach($hubs as $hub)
+                    <a href="{{ route('hubs.map') }}" class="bg-surface-container-low hover:bg-surface-container rounded-xl p-space-sm flex items-center gap-space-xs">
                         <span class="material-symbols-outlined text-[16px] text-primary">location_on</span>
-                        <span class="font-label-sm text-label-sm text-on-surface font-medium">{{ $hub }}</span>
-                    </div>
+                        <span class="font-label-sm text-label-sm text-on-surface font-medium break-words">{{ $hub->name_en }} · {{ $hub->name_bn }}</span>
+                    </a>
                 @endforeach
             </div>
         </div>

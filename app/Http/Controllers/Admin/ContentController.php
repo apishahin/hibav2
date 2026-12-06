@@ -11,6 +11,70 @@ use Illuminate\View\View;
 
 class ContentController extends Controller
 {
+    /** A steward opens a new drive: title, one line of context, a goal. Nothing invented. */
+    public function storeCampaign(Request $request): RedirectResponse
+    {
+        $data = $this->validateCampaign($request);
+        Campaign::create($data + ['is_active' => true]);
+
+        return back()->with('status', 'নতুন ড্রাইভ যোগ হয়েছে: '.$data['title']);
+    }
+
+    public function updateCampaign(Request $request, Campaign $campaign): RedirectResponse
+    {
+        $campaign->update($this->validateCampaign($request));
+
+        return back()->with('status', 'ড্রাইভ হালনাগাদ হয়েছে: '.$campaign->title);
+    }
+
+    /** Deleting a drive never deletes a gift: gifts point at categories, not campaigns. */
+    public function destroyCampaign(Campaign $campaign): RedirectResponse
+    {
+        $title = $campaign->title;
+        $campaign->delete();
+
+        return back()->with('status', 'ড্রাইভ মুছে ফেলা হয়েছে: '.$title);
+    }
+
+    private function validateCampaign(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'eyebrow' => ['nullable', 'string', 'max:80'],
+            'eyebrow_bn' => ['nullable', 'string', 'max:80'],
+            'summary' => ['nullable', 'string', 'max:600'],
+            'icon' => ['nullable', 'string', 'max:40'],
+            'goal_count' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'raised_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'cta_label' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        // Optional fields are absent (not null) when the form leaves them empty, so read them
+        // through ?? — indexing the array directly is what broke the first create.
+        $data['raised_count'] = (int) ($data['raised_count'] ?? 0);
+        $data['icon'] = ($data['icon'] ?? null) ?: 'volunteer_activism';
+        // These columns are NOT NULL in the schema; an empty string is the honest value for
+        // "the steward left it blank", and the views already fall back on it.
+        $data['eyebrow'] = (string) ($data['eyebrow'] ?? '');
+        $data['eyebrow_bn'] = (string) ($data['eyebrow_bn'] ?? '');
+        $data['summary'] = (string) ($data['summary'] ?? '');
+        // `cta_label` and `tone` are NOT NULL too; the shirt-tail defaults keep the public
+        // cards readable even when a steward only fills in a title and a goal.
+        $data['cta_label'] = (string) (($data['cta_label'] ?? null) ?: 'এই অভিযানে দিন');
+        $data['tone'] = (string) ($data['tone'] ?? 'primary');
+        // A second drive with the same title must not collide with the first one's slug:
+        // the slug is unique, and a steward typing the same name twice is not an error.
+        $base = \Illuminate\Support\Str::slug($data['title']) ?: 'drive';
+        $slug = $base;
+        $n = 2;
+        while (Campaign::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$n++;
+        }
+        $data['slug'] = $slug;
+
+        return $data;
+    }
+
     public function campaigns(): View
     {
         return view('pages.admin.campaigns', [

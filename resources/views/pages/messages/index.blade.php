@@ -1,227 +1,284 @@
 @extends('layouts.app')
 
-@section('title', 'Messages · Hiba')
+@section('title', 'বার্তা · Messages · Hiba')
 
 @section('content')
-<div class="flex flex-col w-full">
-<div class="max-w-[1280px] w-full mx-auto px-margin py-space-lg">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-<!-- Left Pane: Active Conversations List (~300px / 3 cols on 12-col grid) -->
-<aside class="lg:col-span-3 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
-<div class="p-space-md bg-surface-container-low/60 flex flex-col gap-space-sm">
-<div class="flex items-center justify-between">
-<h2 class="font-title-md text-title-md text-on-surface">Messages <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-normal">/ বার্তা</span></h2>
-<span class="inline-flex items-center px-space-xs py-[2px] rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">4 Active</span>
-</div>
-<!-- Search Bar -->
-<div class="relative flex items-center">
-<span class="material-symbols-outlined text-[18px] text-outline absolute left-space-sm pointer-events-none">search</span>
-<input class="w-full h-10 pl-9 pr-space-sm rounded-lg bg-surface-container-lowest text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm" id="conversation-search" placeholder="Search neighbors or items..." type="text"/>
-</div>
-<!-- Filter Tabs -->
-<div class="flex items-center gap-space-xs pt-space-xs overflow-x-auto">
-<button class="filter-tab px-space-sm py-space-xs rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm whitespace-nowrap transition-colors" data-filter="all" type="button">All (4)</button>
-<button class="filter-tab px-space-sm py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm whitespace-nowrap transition-colors" data-filter="live" type="button">Handover Live (2)</button>
-<button class="filter-tab px-space-sm py-space-xs rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high font-label-sm text-label-sm whitespace-nowrap transition-colors" data-filter="completed" type="button">Completed</button>
-</div>
-</div>
-<!-- Conversation List Items (driven by the conversations table) -->
-<div class="flex flex-col divide-y-0 p-space-xs gap-space-xs" id="conversation-list">
-@forelse($conversations as $conv)
-    @php
-        $other = $conv->counterpartFor($user);
-        $isActive = $active && $active->id === $conv->id;
-        $live = $conv->status === 'handover_live';
-        $badgeText = $conv->status_label ?: \Illuminate\Support\Str::headline($conv->status);
-    @endphp
-    <a href="{{ route('messages.show', $conv) }}"
-       class="conversation-item w-full text-left p-space-sm rounded-lg transition-all flex items-start gap-space-sm relative overflow-hidden {{ $isActive ? 'bg-surface-container-low shadow-sm' : 'hover:bg-surface-container-low/70' }}"
-       data-status="{{ $live ? 'live' : ($conv->status === 'completed' ? 'completed' : 'pending') }}">
-        @if($isActive)
-            <div class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary-container"></div>
+@php
+    $tabs = [['all', 'সব', $counts['all']], ['live', 'চলমান হস্তান্তর', $counts['live']], ['completed', 'সম্পন্ন', $counts['completed']]];
+    $activeTab = $active?->status === 'handover_live' ? 'live' : ($active?->status === 'completed' ? 'completed' : 'all');
+@endphp
+
+<div class="w-full max-w-[1280px] mx-auto px-margin py-space-lg pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-space-lg">
+    @if(session('status'))
+        <div class="mb-space-md rounded-lg bg-primary-fixed text-on-primary-fixed px-space-md py-space-sm font-body-sm text-body-sm">{{ session('status') }}</div>
+    @endif
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+
+        {{-- ───────────────────────────── conversation list ───────────────────────────── --}}
+        <aside id="conversation-pane" class="lg:col-span-4 bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col {{ $active ? 'hidden lg:flex' : 'flex' }}">
+            <div class="p-space-md flex flex-col gap-space-sm border-b border-outline-variant/40">
+                <div class="flex items-center justify-between gap-space-sm">
+                    <h1 class="font-title-md text-title-md text-on-surface">বার্তা <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">/ Messages</span></h1>
+                    <span class="inline-flex items-center px-space-xs py-[2px] rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">{{ $counts['all'] }}</span>
+                </div>
+
+                <div class="relative flex items-center">
+                    <span class="material-symbols-outlined text-[18px] text-outline absolute left-space-sm pointer-events-none">search</span>
+                    <input id="conversation-search" type="search" autocomplete="off"
+                           class="w-full h-10 pl-9 pr-space-sm rounded-lg bg-surface-container-low text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20"
+                           placeholder="কোন প্রতিবেশী বা উপহার…">
+                </div>
+
+                {{-- Tabs filter the list in place; no reload, no page that pretends to filter. --}}
+                <div class="flex items-center gap-space-xs overflow-x-auto" role="tablist">
+                    @foreach($tabs as [$key, $label, $count])
+                        <button type="button" role="tab" data-filter="{{ $key }}"
+                                aria-selected="{{ $activeTab === $key ? 'true' : 'false' }}"
+                                class="filter-tab px-space-sm py-space-xs rounded-full font-label-sm text-label-sm whitespace-nowrap transition-colors {{ $activeTab === $key ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high' }}">{{ $label }} ({{ $count }})</button>
+                    @endforeach
+                </div>
+            </div>
+
+            <div id="conversation-list" class="flex flex-col divide-y divide-outline-variant/30 max-h-[70vh] overflow-y-auto">
+                @forelse($conversations as $conv)
+                    @php
+                        $peer = $conv->counterpartFor($user);   // $other is the open thread's peer; don't reuse the name
+                        $isActive = $active && $active->id === $conv->id;
+                        $live = $conv->status === 'handover_live';
+                        $unread = $conv->unreadFor($user);
+                    @endphp
+                    <a href="{{ route('messages.show', $conv) }}"
+                       class="conversation-item p-space-sm flex items-start gap-space-sm transition-colors {{ $isActive ? 'bg-primary-fixed/40' : 'hover:bg-surface-container-low/70' }}"
+                       data-status="{{ $live ? 'live' : ($conv->status === 'completed' ? 'completed' : 'pending') }}"
+                       data-search="{{ mb_strtolower($peer->name.' '.$conv->listing?->title.' '.$conv->snippet) }}">
+                        <span class="w-10 h-10 shrink-0 rounded-full bg-secondary-fixed text-on-secondary-fixed font-title-sm text-title-sm flex items-center justify-center relative">
+                            {{ $peer->avatarGlyph() }}
+                            @if($live)
+                                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
+                            @endif
+                        </span>
+                        <span class="flex-1 min-w-0">
+                            <span class="flex items-center justify-between gap-space-xs">
+                                <span class="font-label-lg text-label-lg text-on-surface truncate">{{ $peer->name }}</span>
+                                <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">{{ ($conv->last_message_at ?? $conv->updated_at)?->diffForHumans(short: true) }}</span>
+                            </span>
+                            <span class="block font-body-sm text-body-sm text-primary truncate">{{ $conv->listing?->title }}</span>
+                            <span class="block font-body-sm text-body-sm text-on-surface-variant truncate mt-[2px]">{{ $conv->snippet ?: 'সালাম দিয়ে কথাটা শুরু করুন' }}</span>
+                            @if($unread > 0)
+                                <span class="inline-flex mt-space-xs items-center px-1.5 py-[1px] rounded-full bg-secondary-container text-on-secondary font-label-sm text-[10px] font-bold">{{ $unread }} নতুন</span>
+                            @endif
+                        </span>
+                    </a>
+                @empty
+                    <p class="p-space-md font-body-sm text-body-sm text-on-surface-variant text-center">
+                        এখনো কোনো কথাবার্তা নেই — কোনো উপহারে অনুরোধ পাঠালে এখানে শুরু হবে।
+                    </p>
+                @endforelse
+                <p id="conversation-empty" class="hidden p-space-md font-body-sm text-body-sm text-on-surface-variant text-center">এই ছাঁকনিতে কিছু নেই।</p>
+            </div>
+        </aside>
+
+        {{-- ───────────────────────────── the thread ───────────────────────────── --}}
+        @if($active)
+            <section id="thread-pane" class="lg:col-span-5 bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
+                <div class="p-space-md flex items-center gap-space-sm border-b border-outline-variant/40">
+                    <a href="{{ route('messages.index', ['lean' => 1]) }}" class="lg:hidden w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0" aria-label="তালিকায় ফিরুন">
+                        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                    </a>
+                    <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary font-title-md text-title-md flex items-center justify-center shrink-0">{{ $other?->avatarGlyph() }}</span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="font-title-sm text-title-sm text-on-surface truncate">{{ $other?->name }}</h2>
+                        <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                            {{ $other?->trust_label ?? $other?->area }}
+                            @if($awaiting) · <span class="text-primary">{{ $awaiting }}</span> @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="px-space-md py-space-sm bg-surface-container-low flex items-center gap-space-sm">
+                    <img src="{{ $active->listing?->primaryPhoto() }}" alt="" class="w-8 h-8 rounded object-cover shrink-0">
+                    <a href="{{ $active->listing ? route('listings.show', $active->listing) : '#' }}" class="font-label-md text-label-md text-on-surface truncate hover:underline flex-1">{{ $active->listing?->title }}</a>
+                    <span class="material-symbols-outlined text-[16px] text-outline shrink-0">open_in_new</span>
+                </div>
+
+                <div class="px-space-md py-space-sm bg-primary-fixed/30 flex items-start gap-space-sm">
+                    <span class="material-symbols-outlined text-[16px] text-primary shrink-0 mt-[2px]">lock</span>
+                    <p class="font-body-sm text-body-sm text-on-primary-fixed">ফোন নম্বর, ঠিকানা, ব্যাংকের তথ্য স্বয়ংক্রিয়ভাবে আড়ালে থাকে। দেখা করুন কেবল প্রকাশ্য জায়গায়।</p>
+                </div>
+
+                <div id="chat-messages" class="p-space-md flex flex-col gap-space-md bg-surface/50 min-h-[320px] max-h-[52vh] overflow-y-auto">
+                    @forelse($messages as $message)
+                        @php $mine = $message->sender_id === $user->id; @endphp
+                        <div class="flex items-end gap-space-xs {{ $mine ? 'justify-end' : 'justify-start' }}" data-msg="{{ $message->id }}">
+                            @unless($mine)
+                                <span class="w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-sm text-[10px] flex items-center justify-center shrink-0">{{ $message->sender->avatarGlyph() }}</span>
+                            @endunless
+                            <div class="flex flex-col {{ $mine ? 'items-end' : 'items-start' }} max-w-[80%]">
+                                <div class="group relative {{ $mine ? 'bg-primary-container text-on-primary rounded-br-sm' : 'bg-surface-container-lowest text-on-surface rounded-bl-sm shadow-sm' }} px-space-md py-space-sm rounded-2xl">
+                                    <p class="font-body-sm text-body-sm leading-relaxed whitespace-pre-line">{{ $message->body }}</p>
+                                    @if(\App\Support\Threads::canDelete($message, $user))
+                                        <form method="POST" action="{{ route('messages.destroy', [$active, $message]) }}" class="mt-1">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="text-[11px] underline opacity-60 hover:opacity-100">মুছুন</button>
+                                        </form>
+                                    @endif
+                                </div>
+                                <span class="font-body-sm text-[10px] text-on-surface-variant mt-1">
+                                    {{ $mine ? 'আপনি' : $message->sender->name }} · {{ $message->created_at->format('g:i A') }}
+                                </span>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="font-body-sm text-body-sm text-on-surface-variant text-center py-space-lg">এই কথাবার্তায় এখনো কোনো বার্তা নেই — সালাম দিয়ে শুরু করুন।</p>
+                    @endforelse
+                </div>
+
+                <form method="POST" action="{{ route('messages.store', $active) }}" class="p-space-md flex flex-col gap-space-sm border-t border-outline-variant/40">
+                    @csrf
+                    <div class="flex items-center gap-space-xs overflow-x-auto">
+                        <button type="submit" name="body" value="আমি আসছি — I'm on my way" class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed font-label-sm text-label-sm whitespace-nowrap transition-colors">আমি আসছি</button>
+                        <button type="submit" name="body" value="নিরাপদ হাব-এ পৌঁছেছি — Reached the safe hub" class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed font-label-sm text-label-sm whitespace-nowrap transition-colors">হাবে পৌঁছেছি</button>
+                        <button type="submit" name="body" value="১০ মিনিট দেরি হচ্ছে — Running 10 minutes late" class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed font-label-sm text-label-sm whitespace-nowrap transition-colors">১০ মিনিট দেরি</button>
+                    </div>
+                    <div class="flex items-end gap-space-sm">
+                        <textarea name="body" rows="1" required maxlength="1000" id="chat-input"
+                                  class="flex-1 px-space-md py-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+                                  placeholder="{{ $other?->name }} কে সম্মানের সাথে লিখুন…"></textarea>
+                        <button type="submit" class="h-11 px-space-md rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg inline-flex items-center gap-space-xs shrink-0 transition-colors">
+                            পাঠান <span class="material-symbols-outlined text-[18px]">send</span>
+                        </button>
+                    </div>
+                    @error('body') <p class="font-body-sm text-body-sm text-error">{{ $message }}</p> @enderror
+                </form>
+            </section>
+        @else
+            <section class="hidden lg:flex lg:col-span-5 items-center justify-center bg-surface-container-lowest rounded-xl shadow-sm p-space-lg min-h-[320px]">
+                <p class="font-body-md text-body-md text-on-surface-variant text-center">বাঁ দিকের তালিকা থেকে একজন প্রতিবেশী বেছে নিন।</p>
+            </section>
         @endif
 
-        <div class="relative shrink-0 ml-space-xs">
-            <div class="w-10 h-10 rounded-full {{ $live ? 'bg-primary-container text-on-primary' : 'bg-secondary-fixed text-on-secondary-fixed' }} font-title-sm text-title-sm flex items-center justify-center">
-                {{ $other->avatarGlyph() }}
-            </div>
-            @if($live)
-                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface-container-lowest"></span>
-            @endif
-        </div>
-
-        <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-space-xs">
-                <span class="font-label-lg text-label-lg text-on-surface truncate">{{ $other->name }}</span>
-                <span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">
-                    {{ ($conv->last_message_at ?? $conv->updated_at)?->format('g:i A') }}
-                </span>
-            </div>
-            <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">{{ $other->trust_label ?? $other->area }}</p>
-            <p class="font-body-sm text-body-sm text-primary font-medium truncate mt-[2px]">{{ $conv->listing->title }}</p>
-            <div class="mt-space-xs flex items-center gap-space-xs">
-                <span class="inline-flex items-center gap-1 px-space-xs py-[2px] rounded-full {{ $live ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-surface-container-high text-on-surface-variant' }} font-label-sm text-[10px]">
-                    @if($live)
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                    @endif
-                    {{ $badgeText }}
-                </span>
-                @if($conv->unreadFor($user) > 0)
-                    <span class="font-label-sm text-[10px] font-bold px-1.5 py-[1px] rounded-full bg-secondary-container text-on-secondary">{{ $conv->unreadFor($user) }}</span>
+        {{-- ───────────────────────────── what is really arranged ───────────────────────────── --}}
+        <aside class="lg:col-span-3 flex flex-col gap-space-md {{ $active ? '' : 'hidden lg:flex' }}">
+            <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
+                @if($handover)
+                    <div class="flex items-center justify-between gap-space-xs">
+                        <span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">চলমান হস্তান্তর</span>
+                        <span class="w-2 h-2 rounded-full bg-primary"></span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                        {{ \App\Support\HandoverPolicy::METHODS[$handover->method][0] ?? $handover->method }}
+                        · {{ $handover->scheduled_at?->format('d M, H:i') }}
+                    </p>
+                    <div class="grid grid-cols-6 gap-1">
+                        @foreach(str_split((string) $handover->verification_pin) as $digit)
+                            <span class="h-11 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold" aria-hidden="true">{{ $digit }}</span>
+                        @endforeach
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">মিলিত হওয়ার সময় এই কোডটি দেখান — দুজনের যাচাই ছাড়া হস্তান্তর বন্ধ হয় না।</p>
+                    <a href="{{ route('handovers.pin', $handover) }}" class="w-full py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[18px]">verified</span> কোড ও নির্দেশনা
+                    </a>
+                    <a href="{{ route('handovers.reschedule', $handover) }}" class="w-full py-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-lg text-label-lg text-center">সময় বদলান / বাতিল</a>
+                @else
+                    <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">হস্তান্তর</p>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">এই উপহারের কোনো হস্তান্তর এখনো নির্ধারিত হয়নি। দাতা অনুমোদন করে মাধ্যম ও সময় ঠিক করলে এখানে কোড ও ঠিকানা আসবে।</p>
+                    <a href="{{ route('messages.index') }}" class="font-label-md text-label-md text-primary hover:underline">সব কথাবার্তা দেখুন</a>
                 @endif
             </div>
-            <p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-space-xs">{{ $conv->snippet ?: 'Say salam to start the conversation' }}</p>
-        </div>
-    </a>
-@empty
-    <div class="p-space-md text-center">
-        <p class="font-body-sm text-body-sm text-on-surface-variant">No conversations yet — send a request on a gift to start one.</p>
-    </div>
-@endforelse
-</div>
-</aside>
 
-<!-- Center Pane: Encrypted Coordination Thread (6 cols on 12-col grid) -->
-<section class="lg:col-span-6 bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
-<!-- Thread Header -->
-<div class="p-space-md bg-surface-container-lowest flex flex-wrap items-center justify-between gap-space-sm shadow-[0_1px_4px_rgba(0,0,0,0.03)] z-10">
-<div class="flex items-center gap-space-sm min-w-0">
-<div class="w-11 h-11 rounded-full bg-primary-container text-on-primary font-title-md text-title-md flex items-center justify-center shrink-0">{{ $other?->avatarGlyph() ?? 'H' }}</div>
-<div class="min-w-0">
-<div class="flex items-center gap-space-xs flex-wrap">
-<h1 class="font-title-md text-title-md text-on-surface truncate">{{ $other?->name ?? 'Neighbour' }}</h1>
-<span class="inline-flex items-center gap-1 px-space-xs py-[2px] rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-                  Safety Verified Neighbor
-                </span>
-</div>
-<div class="flex items-center gap-space-xs mt-[2px]">
-<img alt="A neat stack of colorful Bangladeshi NCTB Grade 9-10 textbooks tied together with a clean twine string resting on a warm wooden desk, soft natural daylight, warm emerald and cream " class="w-5 h-5 rounded object-cover shrink-0" data-alt="A neat stack of colorful Bangladeshi NCTB Grade 9-10 textbooks tied together with a clean twine string resting on a warm wooden desk, soft natural daylight, warm emerald and cream tones, photorealistic editorial style." src="/images/0220305397a5.jpg"/>
-<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Full Set Grade 9-10 NCTB Textbooks</span>
-</div>
-</div>
-</div>
-<a class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-lg text-label-lg transition-colors shrink-0" data-path="browse-items" href="{{ route('listings.index') }}">
-<span>View Listing</span>
-<span class="material-symbols-outlined text-[16px]">open_in_new</span>
-</a>
-</div>
-<!-- Privacy & Safety Banner -->
-<div class="px-space-md py-space-sm bg-primary-fixed/40 flex items-center gap-space-sm">
-<span class="material-symbols-outlined text-[18px] text-primary shrink-0">lock</span>
-<p class="font-body-sm text-body-sm text-on-primary-fixed">
-            Phone numbers, home addresses, and bank details are automatically concealed for your safety. Meet only at public landmarks.
-          </p>
-</div>
-<!-- Message Bubbles Area -->
-<div class="p-space-md flex flex-col gap-space-md bg-surface/50 min-h-[420px] max-h-[500px] overflow-y-auto" id="chat-messages">
-<!-- Date Divider -->
-<div class="flex items-center justify-center my-space-xs">
-<span class="px-space-md py-[2px] rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Today</span>
-</div>
-<!-- Incoming Message (Fahim, 2:15 PM) -->
-@foreach($messages as $message)
-    @php $mine = $message->sender_id === $user->id; @endphp
+            @if($meetup)
+                <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-[18px] text-primary">pin_drop</span>
+                        <h3 class="font-title-sm text-title-sm text-on-surface">মিলিত হওয়ার জায়গা</h3>
+                    </div>
+                    <p class="font-label-lg text-label-lg text-on-surface">{{ $meetup['label'] }}</p>
+                    @if($meetup['detail'])
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $meetup['detail'] }}</p>
+                    @endif
+                    @if($meetup['at'])
+                        <p class="font-body-sm text-body-sm text-on-surface-variant">{{ $meetup['at']->format('d M Y, g:i A') }}</p>
+                    @endif
+                    @if($meetup['map'])
+                        <a href="{{ $meetup['map'] }}" class="w-full py-space-xs rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-lg text-label-lg text-center">হাবের বিবরণ</a>
+                    @endif
+                </div>
+            @endif
 
-    <div class="flex items-end gap-space-xs {{ $mine ? 'justify-end' : 'justify-start' }}">
-        @unless($mine)
-            <div class="w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-sm text-[10px] flex items-center justify-center shrink-0">
-                {{ $other?->avatarGlyph() }}
+            <div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-xs">
+                <p class="font-body-sm text-body-sm text-on-surface-variant">কথাবার্তায় সমস্যা হচ্ছে, বা কেউ চাপ দিচ্ছে?</p>
+                <a href="{{ route('safety.index') }}" class="font-label-md text-label-md text-primary hover:underline inline-flex items-center gap-1">
+                    কমিউনিটি স্টুয়ার্ডের সাথে কথা বলুন <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                </a>
             </div>
-        @endunless
-
-        <div class="flex flex-col {{ $mine ? 'items-end' : 'items-start' }} max-w-[78%]">
-            <div class="{{ $mine ? 'bg-primary-container text-on-primary rounded-br-sm' : 'bg-surface-container-lowest text-on-surface rounded-bl-sm shadow-sm' }} px-space-md py-space-sm rounded-2xl">
-                <p class="font-body-sm text-body-sm leading-relaxed whitespace-pre-line">{{ $message->body }}</p>
-            </div>
-            <span class="font-bilingual-hint text-[10px] text-on-surface-variant mt-1">
-                {{ $mine ? 'You' : $message->sender->name }} • {{ $message->created_at->format('g:i A') }}
-            </span>
-        </div>
+        </aside>
     </div>
-@endforeach
-
-<form method="POST" action="{{ $active ? route('messages.store', $active) : '#' }}" class="flex flex-col gap-space-xs" id="chat-form">
-@csrf
-<div class="flex items-center gap-space-xs overflow-x-auto pb-1">
-<button class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface hover:text-on-primary-fixed font-label-md text-label-md whitespace-nowrap transition-colors" type="submit" name="body" value="I'm on my way (আমি আসছি)">I'm on my way (আমি আসছি)</button>
-<button class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface hover:text-on-primary-fixed font-label-md text-label-md whitespace-nowrap transition-colors" type="submit" name="body" value="Reached the landmark">Reached the landmark</button>
-<button class="quick-reply px-space-sm py-space-xs rounded-full bg-surface-container-low hover:bg-primary-fixed text-on-surface hover:text-on-primary-fixed font-label-md text-label-md whitespace-nowrap transition-colors" type="submit" name="body" value="Running 10 mins late">Running 10 mins late</button>
-</div>
-<div class="flex items-center gap-space-sm">
-<button class="w-11 h-11 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0 transition-colors" title="Attach photo" type="button">
-<span class="material-symbols-outlined text-[20px]">add_photo_alternate</span>
-</button>
-<input class="flex-1 h-11 px-space-md rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20" id="chat-input" placeholder="Write a respectful message to {{ $other?->name ?? 'your neighbour' }}... (বার্তা লিখুন)" type="text" name="body" required maxlength="1000"/>
-<button class="h-11 px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg inline-flex items-center gap-space-xs shrink-0 transition-colors shadow-sm" type="submit">
-<span>Send</span>
-<span class="material-symbols-outlined text-[18px]">send</span>
-</button>
-</div>
-</form>
-</div>
-</section>
-<!-- Right Pane: Live Handover & Safety Context (~320px / 3 cols on 12-col grid) -->
-<aside class="lg:col-span-3 flex flex-col gap-space-md">
-<!-- 6-Digit Handover OTP Card -->
-<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-md">
-<div class="flex items-center justify-between gap-space-xs">
-<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Live Safe Handover</span>
-<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-</div>
-<p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant -mt-space-sm">আসন্ন সরাসরি হস্তান্তর</p>
-<!-- 6-Digit PIN Display -->
-<div class="grid grid-cols-6 gap-space-xs">@foreach(str_split($handover?->verification_pin ?? '724910') as $digit)
-<div class="h-12 rounded-lg bg-surface-container-low flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold shadow-sm">{{ $digit }}</div>
-@endforeach
-</div>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-            Show this code to Fahim upon physical delivery to close the handover.
-          </p>
-@if($handover)
-<form method="GET" action="{{ route('handovers.pin', $handover) }}"><button class="w-full py-space-sm px-space-md rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg transition-colors shadow-sm flex items-center justify-center gap-space-xs" id="complete-handover-btn" type="submit">
-<span class="material-symbols-outlined text-[18px]">check_circle</span>
-<span>Mark Handover Complete</span>
-</button>
-</form>
-@endif
-</div>
-<!-- Safe Meetup Landmark Card -->
-<div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-sm">
-<div class="flex items-center gap-space-xs">
-<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">pin_drop</span>
-<h3 class="font-title-sm text-title-sm text-on-surface">Safe Meetup Landmark</h3>
-</div>
-<div class="w-full h-32 rounded-lg bg-cover bg-center bg-surface-container-low" data-location="Rabindra Sarobar, Dhanmondi, Dhaka" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCyhSWjI0SEPJHOfpxpIMrdDBB04Q3j9DAF3-0bUZhDxDMvv6pwdMFz7dtm6GFkVnZENpy8La3-0sYJZ0OsEpgZyw0IWxqevweAIPuMWiOow89Rbg2AvDMbJfLdqQw1jKVJ20leJyIcwSsWeIQ4K9RbiMyI6-hSfOXZdjCCh_V3i_uIAJJTjlql9v0ArqEARjDh3gg0jECIWJKKox55Z7YIaWiukcpAfkSGdsR9sLwt')"></div>
-<div>
-<p class="font-label-lg text-label-lg text-on-surface">{{ $active?->meetup_label ?? 'Rabindra Sarobar Main Gate' }}</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Open, well-lit public spot • 0.6 km away</p>
-</div>
-<button class="w-full py-space-xs px-space-md rounded-lg bg-surface-container-low hover:bg-surface-container-high text-primary font-label-lg text-label-lg transition-colors inline-flex items-center justify-center gap-space-xs" type="button">
-<span class="material-symbols-outlined text-[18px]">directions</span>
-<span>Get Directions</span>
-</button>
-</div>
-<!-- Civic Trust & Mediation -->
-<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
-<div class="flex items-start gap-space-xs">
-<span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-[2px]">support_agent</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-              Need a mediator or having trouble reaching Fahim?
-            </p>
-</div>
-<div class="flex flex-col gap-space-xs pt-1">
-<a class="font-label-md text-label-md text-primary hover:underline inline-flex items-center gap-1" data-path="safety-and-handover" href="{{ route('safety.index') }}">
-<span>Contact Community Steward</span>
-<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
-</a>
-<button class="text-left font-label-md text-label-md text-tertiary hover:underline" type="button">
-              Cancel / Reschedule
-            </button>
-</div>
-</div>
-</aside>
-</div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Two things this page does, both local: filter the list, and search it. Nothing is claimed
+// that a reload would take back.
+(function () {
+  const list = document.getElementById('conversation-list');
+  const items = () => Array.from(document.querySelectorAll('.conversation-item'));
+  const search = document.getElementById('conversation-search');
+  const empty = document.getElementById('conversation-empty');
+  let filter = new URLSearchParams(location.search).get('filter') || null;
+
+  // Start on the tab that matches the open thread.
+  const wanted = @json($activeTab);
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    const on = t.dataset.filter === (filter || wanted);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.classList.toggle('bg-primary', on);
+    t.classList.toggle('text-on-primary', on);
+    t.classList.toggle('bg-surface-container-low', !on);
+    t.classList.toggle('text-on-surface-variant', !on);
+  });
+
+  function apply() {
+    const q = (search?.value || '').trim().toLowerCase();
+    let shown = 0;
+    items().forEach(el => {
+      const statusOk = !filter || filter === 'all' || el.dataset.status === filter;
+      const textOk = !q || (el.dataset.search || '').includes(q);
+      const show = statusOk && textOk;
+      el.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    if (empty) empty.classList.toggle('hidden', shown !== 0);
+  }
+
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      filter = tab.dataset.filter;
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.classList.toggle('bg-primary', on);
+        t.classList.toggle('text-on-primary', on);
+        t.classList.toggle('bg-surface-container-low', !on);
+        t.classList.toggle('text-on-surface-variant', !on);
+      });
+      apply();
+    });
+  });
+
+  search?.addEventListener('input', apply);
+
+  // Keep the thread scrolled to the newest message.
+  const chat = document.getElementById('chat-messages');
+  if (chat) chat.scrollTop = chat.scrollHeight;
+
+  // Grow the composer with its text instead of hiding the line the member is writing.
+  const input = document.getElementById('chat-input');
+  input?.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  });
+})();
+</script>
+@endpush

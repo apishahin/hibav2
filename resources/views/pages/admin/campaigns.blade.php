@@ -12,6 +12,15 @@
         description="Collective giving drives shown on the Impact page. Publishing makes a campaign visible; featuring pins it to the hero slot.">
     </x-admin.page-header>
 
+    @if(session('status'))
+        <div class="mb-space-lg rounded-xl bg-primary-fixed text-on-primary-fixed px-space-md py-space-sm font-body-sm text-body-sm">{{ session('status') }}</div>
+    @endif
+    @if($errors->any())
+        <div class="mb-space-lg rounded-xl bg-error-container text-on-error-container px-space-md py-space-sm font-body-sm text-body-sm">
+            @foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+        </div>
+    @endif
+
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-xl">
         @foreach([
             ['Active', $totals['active'], 'campaign'],
@@ -26,6 +35,55 @@
             </div>
         @endforeach
     </div>
+
+    {{-- Open a drive. Only the fields the page actually prints: title, one line of context,
+         what it hopes to collect, and what is already pledged. --}}
+    <details class="rounded-xl bg-surface-container-lowest shadow-sm mb-space-xl overflow-hidden" {{ $campaigns->isEmpty() ? 'open' : '' }}>
+        <summary class="px-space-lg py-space-md font-title-sm text-title-sm text-on-surface cursor-pointer flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-[20px] text-primary">add_circle</span>
+            নতুন ড্রাইভ খুলুন · Open a drive
+        </summary>
+        <form method="POST" action="{{ route('admin.campaigns.store') }}" class="px-space-lg pb-space-lg grid grid-cols-1 md:grid-cols-2 gap-space-md">
+            @csrf
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">শিরোনাম (শর্ত: ১৬০ অক্ষর)</span>
+                <input name="title" required maxlength="160" value="{{ old('title') }}"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">এক লাইনের পরিচয় (Eyebrow)</span>
+                <input name="eyebrow" maxlength="80" value="{{ old('eyebrow') }}" placeholder="Urgent Winter Aid"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">বাংলা পরিচয়</span>
+                <input name="eyebrow_bn" maxlength="80" value="{{ old('eyebrow_bn') }}" placeholder="শীতবস্ত্র উপহার অভিযান"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">আইকন (Material symbol)</span>
+                <input name="icon" maxlength="40" value="{{ old('icon', 'ac_unit') }}" placeholder="ac_unit"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1 md:col-span-2">
+                <span class="font-label-sm text-label-sm text-on-surface">সংক্ষিপ্ত বর্ণনা</span>
+                <textarea name="summary" rows="2" maxlength="600" class="px-space-sm py-space-xs rounded-lg bg-surface-container-low font-body-sm text-body-sm">{{ old('summary') }}</textarea>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">লক্ষ্য (কতটি জিনিস)</span>
+                <input name="goal_count" type="number" min="1" required value="{{ old('goal_count', 100) }}"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface">এখন পর্যন্ত জমা</span>
+                <input name="raised_count" type="number" min="0" value="{{ old('raised_count', 0) }}"
+                       class="h-10 px-space-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+            </label>
+            <div class="md:col-span-2">
+                <button type="submit" class="px-space-lg py-space-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">ড্রাইভ তৈরি করুন</button>
+            </div>
+        </form>
+    </details>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-md">
         @foreach($campaigns as $campaign)
@@ -78,6 +136,41 @@
                             <span class="material-symbols-outlined text-[16px] align-middle">open_in_new</span>
                         </a>
                     </div>
+
+                    {{-- Edit: goal, pledged, wording. Deletion is guarded by a confirm because a
+                         drive with a public page should not vanish on a stray tap. --}}
+                    <details class="mt-2">
+                        <summary class="font-label-sm text-label-sm text-primary cursor-pointer">সংখ্যা বা লেখা বদলান</summary>
+                        <form method="POST" action="{{ route('admin.campaigns.update', $campaign) }}" class="mt-2 flex flex-col gap-1.5">
+                            @csrf @method('PUT')
+                            <input name="title" value="{{ $campaign->title }}" required maxlength="160"
+                                   class="h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                            <input name="eyebrow" value="{{ $campaign->eyebrow }}" maxlength="80" placeholder="Eyebrow"
+                                   class="h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                            <input name="eyebrow_bn" value="{{ $campaign->eyebrow_bn }}" maxlength="80" placeholder="বাংলা পরিচয়"
+                                   class="h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                            <textarea name="summary" rows="2" maxlength="600"
+                                      class="px-2 py-1 rounded-lg bg-surface-container-low font-body-sm text-body-sm">{{ $campaign->summary }}</textarea>
+                            <input name="icon" value="{{ $campaign->icon }}" maxlength="40" placeholder="icon"
+                                   class="h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                            <div class="flex gap-1.5">
+                                <label class="flex-1 font-label-sm text-label-sm text-on-surface-variant">লক্ষ্য
+                                    <input name="goal_count" type="number" min="1" value="{{ $campaign->goal_count }}"
+                                           class="mt-0.5 w-full h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                                </label>
+                                <label class="flex-1 font-label-sm text-label-sm text-on-surface-variant">জমা
+                                    <input name="raised_count" type="number" min="0" value="{{ $campaign->raised_count }}"
+                                           class="mt-0.5 w-full h-9 px-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                                </label>
+                            </div>
+                            <button type="submit" class="h-9 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm">সেভ</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.campaigns.destroy', $campaign) }}" class="mt-1.5"
+                              onsubmit="return confirm('{{ $campaign->title }} — এই ড্রাইভটি মুছে ফেলবেন? উপহারগুলো থাকবে।');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="w-full h-9 rounded-lg bg-error-container text-on-error-container font-label-sm text-label-sm">ড্রাইভ মুছুন</button>
+                        </form>
+                    </details>
                 </div>
             </div>
         @endforeach

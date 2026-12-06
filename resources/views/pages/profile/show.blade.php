@@ -74,15 +74,15 @@
 </div>
 <!-- 4. Quick Action Controls -->
 <div class="grid grid-cols-2 gap-space-sm">
-<button class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm active:scale-[0.98] transition-all whitespace-nowrap">
+<a href="{{ route('listings.create') }}" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm active:scale-[0.98] transition-all whitespace-nowrap">
 <span class="material-symbols-outlined text-[20px]">add_circle</span>
-<span>Give an Item</span>
-<span class="font-bilingual-hint text-[11px] opacity-90 hidden min-[360px]:inline">(উপহার দিন)</span>
-</button>
-<button class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-surface-container-high text-on-surface font-label-lg text-label-lg active:scale-[0.98] transition-all whitespace-nowrap">
-<span class="material-symbols-outlined text-[19px] text-on-surface-variant">visibility</span>
-<span>Public View</span>
-<span class="font-bilingual-hint text-[11px] text-on-surface-variant hidden min-[360px]:inline">(প্রোফাইল)</span>
+<span>উপহার দিন</span>
+</a>
+{{-- "Public view" of a profile would be a preview of a page that does not exist yet; the
+     honest second action is the one the member actually has: their own gifts. --}}
+<button type="button" data-profile-tab="gifts" id="quick-my-gifts" aria-controls="tab-pane-gifts" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-surface-container-high text-on-surface font-label-lg text-label-lg active:scale-[0.98] transition-all whitespace-nowrap">
+<span class="material-symbols-outlined text-[19px] text-on-surface-variant">inventory_2</span>
+<span>আমার উপহার</span>
 </button>
 </div>
 <!-- 2. Mutual Aid Dignity Metrics (2x2 Grid) -->
@@ -367,6 +367,24 @@
     var fromHash = (location.hash || '').replace('#', '');
     var initial  = panes[fromHash] ? fromHash : '{{ $tab }}';
     show(panes[initial] ? initial : 'gifts');
+})();
+</script>
+@endpush
+
+@push('scripts')
+<script>
+// The "আমার উপহার" quick action sits above the tab strip: tapping it opens the gifts pane,
+// scrolls it into view and flashes it once, so the tap has a visible result on a phone too.
+(function () {
+    var quick = document.getElementById('quick-my-gifts');
+    if (!quick) return;
+    quick.addEventListener('click', function () {
+        var pane = document.getElementById('tab-pane-gifts');
+        if (!pane) return;
+        pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        pane.classList.add('ring-2', 'ring-primary-container');
+        setTimeout(function () { pane.classList.remove('ring-2', 'ring-primary-container'); }, 1200);
+    });
 })();
 </script>
 @endpush

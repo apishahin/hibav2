@@ -174,6 +174,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Community & growth
     Route::get('/campaigns', [\App\Http\Controllers\Admin\ContentController::class, 'campaigns'])->name('campaigns');
+    Route::post('/campaigns', [\App\Http\Controllers\Admin\ContentController::class, 'storeCampaign'])->name('campaigns.store');
+    Route::put('/campaigns/{campaign}', [\App\Http\Controllers\Admin\ContentController::class, 'updateCampaign'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [\App\Http\Controllers\Admin\ContentController::class, 'destroyCampaign'])->name('campaigns.destroy');
     Route::post('/campaigns/{campaign}/toggle', [\App\Http\Controllers\Admin\ContentController::class, 'toggleCampaign'])->name('campaigns.toggle');
     Route::post('/campaigns/{campaign}/feature', [\App\Http\Controllers\Admin\ContentController::class, 'featureCampaign'])->name('campaigns.feature');
 
@@ -253,6 +256,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages.index');
     Route::get('/messages/{conversation}', [\App\Http\Controllers\MessageController::class, 'show'])->name('messages.show');
     Route::post('/messages/{conversation}', [\App\Http\Controllers\MessageController::class, 'store'])->name('messages.store');
+    Route::delete('/messages/{conversation}/{message}', [\App\Http\Controllers\MessageController::class, 'destroy'])->name('messages.destroy');
 
     // Member profile - the "Account" tab of the mobile bottom nav.
     Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
