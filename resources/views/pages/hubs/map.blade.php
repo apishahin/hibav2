@@ -157,7 +157,7 @@
                             </span>
                             <span class="flex flex-col min-w-0">
                                 <span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">{{ $m->name }}</span>
-                                <span class="font-bilingual-hint text-bilingual-hint text-outline truncate">{{ $m->trust_label ?? 'Civic steward' }}</span>
+                                <span class="font-bilingual-hint text-bilingual-hint text-outline truncate">{!! $m->trustLine() !!}</span>
                             </span>
                         </a>
                     @empty

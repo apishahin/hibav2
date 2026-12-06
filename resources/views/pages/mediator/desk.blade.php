@@ -171,7 +171,7 @@
                         <div class="flex flex-col gap-0.5 min-w-0">
                             <span class="font-label-sm text-[11px] text-on-surface-variant">দাতা / Giver</span>
                             <span class="font-label-md text-label-md text-on-surface font-semibold truncate">{{ $handover->donor?->name ?? '—' }}</span>
-                            <span class="font-bilingual-hint text-[11px] text-primary truncate">{{ $handover->donor?->trust_label ?? 'Verified' }}</span>
+                            <span class="font-bilingual-hint text-[11px] text-primary truncate">{!! $handover->donor?->trustLine() ?? 'Verified' !!}</span>
                         </div>
                         <div class="flex flex-col gap-0.5 min-w-0">
                             <span class="font-label-sm text-[11px] text-on-surface-variant">গ্রহীতা / Recipient</span>
@@ -389,7 +389,7 @@
                                         <td class="px-space-md py-2.5">
                                             <span class="inline-flex px-2 py-0.5 rounded-full font-label-sm text-label-sm
                                                 {{ $m->trust_label === 'suspended' ? 'bg-error-container text-on-error-container' : 'bg-surface-container text-on-surface-variant' }}">
-                                                {{ $m->trust_label ?? 'member' }}
+                                                {!! $m->trustLine() !!}
                                             </span>
                                         </td>
                                         <td class="px-space-md py-2.5 text-right">

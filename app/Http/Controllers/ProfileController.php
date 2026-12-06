@@ -7,6 +7,7 @@ use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\User;
 use App\Support\AuthPolicy;
+use App\Models\SavedGift;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,17 +30,38 @@ class ProfileController extends Controller
     /** Unit value used for the "wealth preserved" estimate, in BDT per kg. */
     private const BDT_PER_KG = 2500;
 
+    /**
+     * The member's own profile — five panes, one page, no reload.
+     *
+     * ধাপ L (৮ ডিসে): the user called the old screen "খুবই নিম্নমানের" and asked for a clean
+     * redesign, tabs on one page, and permission to drop what is not needed. So the screen is
+     * now: identity + four real numbers, then My gifts · Handovers · Duas · Badges · Settings.
+     *
+     * What was removed and why (nothing invented, nothing silently lost):
+     *   · the "Dignity score" tile — it was a stored column that nothing on the site updated;
+     *   · the "Century Pillar" tier progress bar — a hard-coded 25/25 that read as a real
+     *     milestone; the same progress now lives inside the Badges pane, with real counts;
+     *   · the "Wealth preserved ৳" figure — an estimate (kg × ৳2500) that looked like money
+     *     the member had received. The kg itself stays, which is the honest number.
+     *
+     * `?tab=` (and `#duas`) still work, so old links and bookmarks keep landing in place.
+     */
     public function show(Request $request): View
     {
         $user = $request->user();
 
-        // Gifts this member has given, newest first.
+        // Everyday work stays here; anything list-shaped asks the member to narrow it down.
         $listings = Listing::where('user_id', $user->id)
             ->latest('created_at')
             ->take(12)
             ->get();
 
-        $duas = GratitudeNote::with(['author', 'recipient'])
+        $counts = [
+            'gifts' => Listing::where('user_id', $user->id)->count(),
+            'published' => Listing::where('user_id', $user->id)->whereNotNull('published_at')->count(),
+        ];
+
+        $duas = GratitudeNote::with(['author', 'recipient', 'handover.listing'])
             ->where(fn ($q) => $q->where('author_id', $user->id)->orWhere('recipient_id', $user->id))
             ->latest()
             ->take(12)
@@ -48,31 +70,43 @@ class ProfileController extends Controller
         $handovers = Handover::with('listing')
             ->where(fn ($q) => $q->where('donor_id', $user->id)->orWhere('recipient_id', $user->id))
             ->latest()
+            ->take(8)
             ->get();
 
-        // ধাপ G: one source of truth. This used to be "the stored counter if it is non-zero,
-        // otherwise the sum of the rows", so the same member showed different numbers in
-        // different places (19.5 kg of seeded history here, 6 kg of real gifts one page over).
-        // The gifts are the ledger; the counter is only a memo of completed handovers.
-        $waste = (float) $listings->sum('item_weight_kg');
+        $saved = SavedGift::with('listing')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->take(6)
+            ->get()
+            ->filter(fn ($save) => $save->listing !== null);
+
+        // ধাপ G: one source of truth — the gifts are the ledger (see §১৯).
+        $waste = (float) Listing::where('user_id', $user->id)->sum('item_weight_kg');
+
+        $live = $handovers->whereNotIn('status', ['verified', 'cancelled'])->count();
+        $completedHandovers = Handover::where('donor_id', $user->id)->where('status', 'verified')->count();
 
         return view('pages.profile.show', [
             'member' => $user,
             'listings' => $listings,
             'duas' => $duas,
             'handovers' => $handovers,
+            'saved' => $saved,
+            'counts' => $counts,
             'stats' => [
-                'gifts' => $user->gifts_given_count ?: $listings->count(),
+                'gifts' => $counts['published'],
                 'duas' => $user->duas_received_count,
-                'wealth' => (int) round($waste * self::BDT_PER_KG),
-                'dignity' => $user->dignity_score,
                 'waste' => $waste,
+                'handedOver' => $completedHandovers,
+                'live' => $live,
                 'karma' => $user->karma_points,
+                'saved' => $saved->count(),
             ],
-            'honors' => $this->honors($user, $listings->count()),
+            'honors' => $this->honors($user, $counts['gifts'], $waste),
             'nextHonor' => $this->nextHonor($user),
             'ward' => $user->ward,
             'tab' => $request->query('tab', 'gifts'),
+            'handedOverKg' => $this->handedOverKg($user),
         ]);
     }
 

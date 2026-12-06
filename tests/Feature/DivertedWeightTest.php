@@ -101,13 +101,14 @@ class DivertedWeightTest extends TestCase
     {
         $this->gift(7.5);
 
-        // The public page prints the weight itself; the member's own desk prints it as the
-        // "wealth preserved" estimate (2500 taka per kg). Both now come from the same sum,
-        // where before the desk preferred a stored counter and the other page did not.
+        // ধাপ L removed the ৳ "wealth preserved" estimate from the member's own profile — it was
+        // kilograms × ৳2500 and read like money the member had received. Both pages now print
+        // the same honest number: the weight of the gifts on the ledger.
         $public = $this->get(route('neighbours.show', $this->giver))->assertOk()->getContent();
         $own = $this->actingAs($this->giver)->get(route('profile.show'))->assertOk()->getContent();
 
         $this->assertStringContainsString('7.5 kg', $public);
-        $this->assertStringContainsString('18,750', $own, '7.5 kg × ৳2500, the same weight');
+        $this->assertStringContainsString('৭.৫ kg', $own, 'the same weight, in Bangla numerals');
+        $this->assertStringNotContainsString('৳18,750', $own, 'the estimate is gone, not renamed');
     }
 }

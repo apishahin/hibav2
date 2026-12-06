@@ -67,7 +67,7 @@
 
                 <div class="lg:col-span-2 min-w-0">
                     <p class="font-label-lg text-label-lg text-on-surface truncate">{{ $listing->giver?->name ?? '—' }}</p>
-                    <p class="font-label-sm text-label-sm text-on-surface-variant">{{ $listing->giver?->trust_label ?? 'member' }}</p>
+                    <p class="font-label-sm text-label-sm text-on-surface-variant">{!! $listing->giver?->trustLine() ?? 'member' !!}</p>
                 </div>
 
                 <div class="lg:col-span-2">

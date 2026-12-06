@@ -237,7 +237,7 @@
                     <div class="flex flex-col min-w-0">
                         <h3 class="font-title-md text-title-md text-on-surface truncate">{{ $giver?->name ?? 'প্রতিবেশী' }}-এর বার্তা</h3>
                         <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">
-                            {{ $giver?->trust_label ?? $giver?->area ?? 'Hiba সদস্য' }}
+                            {!! $giver?->trustLine() ?? 'Hiba সদস্য' !!}
                         </p>
                     </div>
                 </div>
@@ -450,7 +450,7 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-label-sm text-on-surface-variant">{{ $listing->user_id === $counterpart->id ? 'দাতা' : 'গ্রহীতা' }}</span>
                             <span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">{{ $counterpart->name }}</span>
-                            <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium truncate">{{ $counterpart->trust_label ?? $counterpart->area }}</span>
+                            <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium truncate">{!! $counterpart->trustLine() ?? $counterpart->area !!}</span>
                         </div>
                     </div>
                     <span class="material-symbols-outlined text-outline-variant shrink-0">swap_horiz</span>

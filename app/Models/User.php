@@ -122,14 +122,29 @@ class User extends Authenticatable
 
     /**
      * Trust line shown under a giver's name, e.g. "Top Giver ⭐ • 42 shared".
+     *
+     * ধাপ L: the stored value is not safely printable on its own — the seeder writes emoji
+     * (⭐ ✓ 🏅), the letter-spaced UI font draws some of those as an empty box ("Top Giver □"),
+     * and the same column doubles as the suspension flag ("suspended"). One translator here
+     * means every surface says the same true thing.
      */
     public function trustLine(): string
     {
-        if (filled($this->trust_label)) {
-            return $this->trust_label;
+        $icons = [
+            '⭐' => ' <span class="material-symbols-outlined text-[12px] align-middle text-secondary" aria-hidden="true">star</span>',
+            '✓' => ' <span class="material-symbols-outlined text-[12px] align-middle text-primary" aria-hidden="true">verified</span>',
+            '🏅' => ' <span class="material-symbols-outlined text-[12px] align-middle text-tertiary" aria-hidden="true">military_tech</span>',
+        ];
+
+        if ($this->trust_label === 'suspended') {
+            return 'স্থগিত অ্যাকাউন্ট';
         }
 
-        return 'Verified Neighbor • '.$this->gifts_given_count.' shared';
+        if (filled($this->trust_label)) {
+            return strtr(e($this->trust_label), $icons);
+        }
+
+        return 'যাচাইকৃত প্রতিবেশী • '.$this->gifts_given_count.'টি শেয়ার';
     }
 
     public function xpPercent(): int

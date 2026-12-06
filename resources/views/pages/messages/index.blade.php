@@ -90,7 +90,7 @@
                     <div class="min-w-0 flex-1">
                         <h2 class="font-title-sm text-title-sm text-on-surface truncate">{{ $other?->name }}</h2>
                         <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
-                            {{ $other?->trust_label ?? $other?->area }}
+                            {!! $other?->trustLine() ?? $other?->area !!}
                             @if($awaiting) · <span class="text-primary">{{ $awaiting }}</span> @endif
                         </p>
                     </div>

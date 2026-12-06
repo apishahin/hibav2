@@ -299,7 +299,7 @@
 <div class="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-title-sm text-title-sm font-semibold">{{ $giver->avatarGlyph() }}</div>
 <div>
 <div class="font-title-sm text-title-sm text-on-surface">{{ \Illuminate\Support\Str::of($giver->name)->explode(' ')->first() }} {{ \Illuminate\Support\Str::of($giver->name)->explode(' ')->last() ? mb_substr(\Illuminate\Support\Str::of($giver->name)->explode(' ')->last(), 1, 1).'.' : '' }}</div>
-<div class="font-bilingual-hint text-bilingual-hint text-outline">{{ $giver->trust_label ?? 'Community member' }}</div>
+<div class="font-bilingual-hint text-bilingual-hint text-outline">{!! $giver->trustLine() !!}</div>
 </div>
 </div>
 </td>

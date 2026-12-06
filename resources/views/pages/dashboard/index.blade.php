@@ -52,7 +52,7 @@
 <span>•</span>
 <span>সদস্য {{ $user->created_at?->format('M Y') }} থেকে</span>
 <span>•</span>
-<span class="text-secondary font-medium">{{ $user->trust_label ?? 'Verified neighbour' }}</span>
+<span class="text-secondary font-medium">{!! $user->trustLine() !!}</span>
 </p>
 <!-- Tier Level Progress bar -->
 <div class="mt-space-xs max-w-md w-full bg-surface-container-low rounded-lg p-space-xs"><div class="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant mb-1"><span class="font-semibold text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">verified</span> Silver Neighborhood Steward (রৌপ্য স্টুয়ার্ড)</span><span class="font-medium text-on-surface">85 / 100 XP</span></div><div class="w-full h-2 rounded-full bg-surface-container-highest overflow-hidden"><div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 85%;"></div></div><div class="flex items-center justify-between mt-1 font-bilingual-hint text-[11px]"><span class="text-on-surface-variant">15 XP to Gold Community Pillar (স্বর্ণ অভিভাবক)</span><span class="inline-flex items-center gap-0.5 text-secondary font-medium"><span class="material-symbols-outlined text-[12px]">volunteer_activism</span> 445 Karma (+25 freshly earned)</span></div></div>

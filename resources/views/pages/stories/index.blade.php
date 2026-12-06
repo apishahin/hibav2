@@ -191,7 +191,7 @@
             <span class="w-8 h-8 rounded-full bg-secondary-fixed-dim/60 text-on-secondary-fixed flex items-center justify-center font-label-md text-label-md shrink-0">{{ $giver->avatarGlyph() }}</span>
             <span class="flex flex-col min-w-0">
                 <span class="font-label-md text-label-md text-on-surface font-semibold truncate">{{ $giver->name }}</span>
-                <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">{{ $giver->trust_label ?? $giver->area }}</span>
+                <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant truncate">{!! $giver->trustLine() ?? $giver->area !!}</span>
             </span>
         </div>
         <span class="shrink-0 font-label-sm text-label-sm text-primary font-semibold">{{ $giver->gifts_given_count }}টি</span>

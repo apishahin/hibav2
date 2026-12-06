@@ -78,14 +78,14 @@
                     <span class="material-symbols-outlined text-[14px] text-primary">volunteer_activism</span> দাতা · Giver
                 </span>
                 <p class="font-title-sm text-title-sm text-on-surface truncate mt-1">{{ $donor?->name ?? '—' }}</p>
-                <span class="font-bilingual-hint text-bilingual-hint text-secondary font-medium mt-0.5 truncate">{{ $donor?->trust_label ?? $donor?->area ?? 'Hiba সদস্য' }}</span>
+                <span class="font-bilingual-hint text-bilingual-hint text-secondary font-medium mt-0.5 truncate">{!! $donor?->trustLine() ?? 'Hiba সদস্য' !!}</span>
             </div>
             <div class="flex flex-col p-space-sm rounded-lg bg-surface-container-low min-w-0">
                 <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px] text-primary">favorite</span> গ্রহীতা · Recipient
                 </span>
                 <p class="font-title-sm text-title-sm text-on-surface truncate mt-1">{{ $recipient?->name ?? '—' }}</p>
-                <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium mt-0.5 truncate">{{ $recipient?->trust_label ?? $recipient?->area ?? 'Hiba সদস্য' }}</span>
+                <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium mt-0.5 truncate">{!! $recipient?->trustLine() ?? 'Hiba সদস্য' !!}</span>
             </div>
         </div>
 

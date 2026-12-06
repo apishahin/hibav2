@@ -492,7 +492,7 @@
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm font-semibold text-on-surface">{{ auth()->user()?->name ?? 'প্রতিবেশী' }}</span>
 <span class="font-bilingual-hint text-[10px] text-primary flex items-center gap-0.5">
-<span class="material-symbols-outlined text-[11px]">verified</span> {{ auth()->user()?->trust_label ?? (auth()->user()?->area ?? 'Hiba সদস্য') }}
+<span class="material-symbols-outlined text-[11px]">verified</span> {!! auth()->user()?->trustLine() ?? 'Hiba সদস্য' !!}
                     </span>
 </div>
 </div>

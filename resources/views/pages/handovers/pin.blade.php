@@ -106,7 +106,7 @@
                         <div class="w-9 h-9 rounded-full {{ $tone }} flex items-center justify-center font-title-sm text-title-sm font-semibold shrink-0">{{ $person->avatarGlyph() }}</div>
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-lg text-label-lg font-semibold text-on-surface truncate">{{ $person->name }}</span>
-                            <span class="font-label-sm text-label-sm text-on-surface-variant truncate">{{ $person->trust_label ?? $person->area ?? 'Hiba সদস্য' }}</span>
+                            <span class="font-label-sm text-label-sm text-on-surface-variant truncate">{!! $person->trustLine() ?? 'Hiba সদস্য' !!}</span>
                         </div>
                     </div>
                     <span class="shrink-0 font-label-sm text-label-sm text-on-surface-variant">{{ $label }}</span>

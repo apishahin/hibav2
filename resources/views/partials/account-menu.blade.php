@@ -63,7 +63,7 @@
             {{-- trustLine() is the model's own single source for this line; it used to be
                  duplicated here with a fallback that printed a stray box glyph. --}}
             <p class="font-bilingual-hint text-[11px] text-on-surface-variant truncate">
-                {{ $user->area ?? 'ঢাকা' }} · {{ $user->trustLine() }}
+                {{ $user->area ?? 'ঢাকা' }} · {!! $user->trustLine() !!}
             </p>
         </div>
     </div>
