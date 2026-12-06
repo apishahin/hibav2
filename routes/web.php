@@ -93,7 +93,13 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::get('/give-an-item', [ListingController::class, 'create'])->name('listings.create');
-Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+// ধাপ I: a gift opens by id *or* by its slug. The id is what the route model binding uses;
+// the slug is what older links (and anything shared by hand) carry — /listings/hb-842-914 used
+// to 404 even though the gift existed. The regex keeps ids numeric-only, so no ambiguity.
+Route::get('/listings/{listing}', [ListingController::class, 'show'])
+    ->where('listing', '[0-9]+')->name('listings.show');
+Route::get('/listings/{slug}', [ListingController::class, 'showBySlug'])
+    ->where('slug', '[A-Za-z0-9\-]+')->name('listings.show.slug');
 
 // ধাপ G: a giver's public page — what they have given so far. Deliberately outside the auth
 // group: a neighbour's giving history is public, like a noticeboard, with no login and no

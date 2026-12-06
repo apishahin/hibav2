@@ -42,6 +42,26 @@ class ListingController extends Controller
         ]);
     }
 
+    /**
+     * ধাপ I: the same page reached by its slug, so an old or hand-copied link never dies.
+     * An unpublished gift is not visible to a stranger; its owner and the stewards can
+     * still open it (the id route already allowed that).
+     */
+    public function showBySlug(Request $request, string $slug): View
+    {
+        $listing = Listing::where('slug', $slug)->firstOrFail();
+
+        if ($listing->published_at === null) {
+            $user = $request->user();
+            abort_unless(
+                $user && ($user->id === $listing->user_id || in_array($user->role, ['steward', 'admin', 'super_admin'], true)),
+                404
+            );
+        }
+
+        return $this->show($listing);
+    }
+
     public function show(Listing $listing): View
     {
         $listing->load(['giver', 'safeHub.ward']);

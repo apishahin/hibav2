@@ -96,7 +96,7 @@
                             <button class="px-2.5 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm hover:bg-surface-container-high transition-colors">Unlist</button>
                         </form>
                     @endif
-                    <a href="{{ route('listings.show', $listing->slug) }}"
+                    <a href="{{ route('listings.show', $listing) }}"
                        class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant" title="View public page">
                         <span class="material-symbols-outlined text-[18px]">open_in_new</span>
                     </a>

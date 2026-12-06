@@ -45,8 +45,8 @@
 
         {{-- ── desktop navigation: appears once the row can hold it ──────── --}}
         <nav class="hidden xl:flex items-center gap-0.5 shrink-0" aria-label="Primary">
-            <a @if($on(['listings.index', 'listings.show', 'claims.show'])) aria-current="page" @endif
-               class="{{ $navBase }} {{ $on(['listings.index', 'listings.show', 'claims.show']) ? $navActive : $navIdle }}"
+            <a @if($on(['listings.index', 'listings.show', 'listings.show.slug', 'claims.show'])) aria-current="page" @endif
+               class="{{ $navBase }} {{ $on(['listings.index', 'listings.show', 'listings.show.slug', 'claims.show']) ? $navActive : $navIdle }}"
                data-path="browse-items" href="{{ route('listings.index') }}">Browse Items</a>
 
             <a @if($current === 'wishlist.index') aria-current="page" @endif

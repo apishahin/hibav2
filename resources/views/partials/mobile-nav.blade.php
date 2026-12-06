@@ -32,9 +32,10 @@
             <span class="font-label-sm text-label-sm mt-0.5">Home</span>
         </a>
 
-        <a class="{{ $item }} {{ in_array($current, ['listings.index', 'listings.show'], true) ? $active : $idle }}"
+        @php $onExplore = in_array($current, ['listings.index', 'listings.show', 'listings.show.slug'], true); @endphp
+        <a class="{{ $item }} {{ $onExplore ? $active : $idle }}"
            data-path="explore-gifts" href="{{ route('listings.index') }}"
-           @if(in_array($current, ['listings.index', 'listings.show'], true)) aria-current="page" @endif>
+           @if($onExplore) aria-current="page" @endif>
             <span class="material-symbols-outlined text-[24px]">explore</span>
             <span class="font-label-sm text-label-sm mt-0.5">Explore</span>
         </a>
