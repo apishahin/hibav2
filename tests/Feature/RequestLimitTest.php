@@ -372,7 +372,7 @@ class RequestLimitTest extends TestCase
         $this->assertSame(1, GiftRequest::where('requester_id', $this->member->id)->where('listing_id', $gift->id)->count());
     }
 
-    public function test_the_gift_page_states_the_limit_before_the_member_acts(): void
+    public function test_the_gift_page_keeps_a_normal_button_and_explains_on_press(): void
     {
         $this->setLimit(['limit_enabled' => true, 'mode' => 'daily', 'daily_max' => 1, 'block_while_handover_open' => false]);
         $gift = $this->gift();
@@ -385,7 +385,56 @@ class RequestLimitTest extends TestCase
 
         $html = $this->actingAs($this->member)->get(route('listings.show', $gift))->assertOk()->getContent();
 
-        $this->assertStringContainsString('এখন আবেদন করা যাবে না', $html);
+        // F3 (আপনার নির্দেশ): the page must not announce the limit up front — the button looks
+        // like a normal request button, and only carries the marker the dialog listens for.
+        $this->assertStringNotContainsString('এখন আবেদন করা যাবে না', $html);
+        $this->assertStringContainsString('মর্যাদাপূর্ণ আবেদন করুন', $html);
+        $this->assertStringContainsString('data-limited="1"', $html);
+        // The dialog itself is on the page, with the real reason in it.
+        $this->assertStringContainsString('id="limitModal"', $html);
         $this->assertStringContainsString('সীমা 1টি', $html);
+    }
+
+    public function test_a_member_with_allowance_left_gets_no_blocking_marker(): void
+    {
+        $this->setLimit(['limit_enabled' => true, 'mode' => 'daily', 'daily_max' => 3, 'block_while_handover_open' => false]);
+
+        $html = $this->actingAs($this->member)->get(route('listings.show', $this->gift()))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-limited="0"', $html);
+    }
+
+    public function test_the_members_own_desk_shows_the_allowance_and_a_way_to_give_first(): void
+    {
+        $this->setLimit([
+            'limit_enabled' => true,
+            'mode' => 'daily',
+            'daily_max' => 1,
+            'give_to_get' => true,
+            'given_ratio' => 1,
+            'block_while_handover_open' => false,
+        ]);
+
+        // A new neighbour who has asked once and given nothing: the desk says so and offers the
+        // gift form. (The demo member already owns gifts, so they are not the right witness.)
+        $newcomer = User::create([
+            'name' => 'ডেস্ক পরীক্ষার প্রতিবেশী',
+            'email' => 'desk-'.random_int(1000, 9999).'@hiba.test',
+            'password' => bcrypt('password'),
+            'role' => 'member',
+        ]);
+
+        GiftRequest::create([
+            'listing_id' => $this->gift()->id,
+            'requester_id' => $newcomer->id,
+            'message' => 'ডেস্কে সীমা দেখানোর জন্য একটি আবেদন।',
+            'status' => 'pending',
+        ]);
+
+        $html = $this->actingAs($newcomer->fresh())->get(route('requests.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('আজ আর কতটি আবেদন', $html, 'the counter card exists');
+        $this->assertStringContainsString('আগে একটি উপহার দিতে হবে', $html, 'the reason is printed');
+        $this->assertStringContainsString(route('listings.create'), $html, 'and the way out is a link');
     }
 }

@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // ধাপ F: the request limit is one rule, read by every screen that can start a request
         // (gift page, catalogue card, modal). Resolved once per request, only for a signed-in
         // member, and never on the admin panel.
-        View::composer(['partials.request-modal', 'pages.listings.show', 'components.listing-card'], function ($view) {
+        View::composer(['partials.request-modal', 'partials.limit-modal', 'pages.listings.show', 'components.listing-card'], function ($view) {
             $user = auth()->user();
             $view->with('requestLimit', $user && ! str_starts_with(request()->path(), 'admin')
                 ? \App\Support\RequestLimit::check($user)

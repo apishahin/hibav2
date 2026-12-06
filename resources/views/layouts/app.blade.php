@@ -81,6 +81,7 @@
         </div>
     </main>
     @include('partials.request-modal')
+        @include('partials.limit-modal')
     @else
     <main class="w-full pt-16 pb-20 lg:pt-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
         @yield('content')
@@ -89,6 +90,7 @@
     @include('partials.footer')
 
     @include('partials.request-modal')
+        @include('partials.limit-modal')
 
     {{-- Mobile bottom navigation (hidden from lg upwards) --}}
     @auth

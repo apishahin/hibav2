@@ -67,6 +67,10 @@ class RequestController extends Controller
                 'completed' => $completed,
             ],
             'nextSlot' => $nextSlot,
+            // ধাপ F2: the member's own allowance, on their own desk — the same resolver every
+            // other screen uses, so the number here can never disagree with the button there.
+            'requestLimit' => $request->user() ? \App\Support\RequestLimit::check($request->user()) : null,
+            'giveToGet' => \App\Support\RequestLimit::giveToGet(),
         ]);
     }
 
