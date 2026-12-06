@@ -81,12 +81,22 @@
                 {{-- Cards for a reserved / finished gift open the gift page instead of
                      offering a request the database would refuse. --}}
                 @if($listing->isAvailable())
-                    <button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-1 shadow-sm"
-                            onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver->name), @js($listing->area))"
-                            type="button">
-                        <span>Request</span>
-                        <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
-                    </button>
+                    @if(isset($requestLimit) && $requestLimit && ! $requestLimit['allowed'])
+                        {{-- ধাপ F: the card states the blocked reason instead of offering a
+                             request the server would refuse. --}}
+                        <button class="w-full py-2 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1 cursor-not-allowed"
+                                type="button" onclick="alert(@js($requestLimit['message']))">
+                            <span>সীমা শেষ</span>
+                            <span class="material-symbols-outlined text-[14px]">block</span>
+                        </button>
+                    @else
+                        <button class="w-full py-2 px-3 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-1 shadow-sm"
+                                onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver->name), @js($listing->area))"
+                                type="button">
+                            <span>Request</span>
+                            <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+                        </button>
+                    @endif
                 @else
                     <a href="{{ route('listings.show', $listing) }}"
                        class="w-full py-2 px-3 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1">

@@ -73,6 +73,16 @@ class ClaimController extends Controller
             return back()->withErrors(['claim' => 'এই উপহারটি ইতিমধ্যে অন্য একজন প্রতিবেশী গ্রহণ করেছেন।']);
         }
 
+        // ধাপ F: the one-tap claim from a shared link creates a request too, so it asks the same
+        // question the gift page and the modal ask. Every path, one rule.
+        $already = GiftRequest::where('listing_id', $listing->id)->where('requester_id', $user->id)->first();
+        $verdict = \App\Support\RequestLimit::check($user, $already);
+        if (! $verdict['allowed']) {
+            return redirect()
+                ->route('claims.show', $listing)
+                ->withErrors(['claim' => $verdict['message']]);
+        }
+
         $validated = $request->validate([
             'intended_use' => ['nullable', 'in:self,elderly,student'],
             'message' => ['nullable', 'string', 'max:400'],

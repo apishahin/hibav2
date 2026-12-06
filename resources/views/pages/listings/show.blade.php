@@ -337,12 +337,31 @@
                     </a>
                 @elseif($listing->isAvailable() && ! $activeHandover)
                     @auth
-                        <button type="button"
-                                onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver?->name ?? 'প্রতিবেশী'), @js($listing->area))"
-                                class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary transition-all shadow-md">
-                            <span class="material-symbols-outlined text-[18px]">handshake</span>
-                            মর্যাদাপূর্ণ আবেদন করুন
-                        </button>
+                        {{-- ধাপ F: the button says the truth before it is pressed. A blocked
+                             member sees the reason in Bangla, not a dead control. --}}
+                        @if(isset($requestLimit) && $requestLimit && ! $requestLimit['allowed'])
+                            <div class="w-full flex flex-col gap-2">
+                                <button type="button"
+                                        class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg cursor-not-allowed"
+                                        onclick="alert(@js($requestLimit['message']))">
+                                    <span class="material-symbols-outlined text-[18px]">block</span>
+                                    এখন আবেদন করা যাবে না
+                                </button>
+                                <p class="font-bilingual-hint text-[11.5px] text-on-surface-variant rounded-lg bg-surface-container-low px-3 py-2">
+                                    {{ $requestLimit['message'] }}
+                                </p>
+                            </div>
+                        @else
+                            <button type="button"
+                                    onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver?->name ?? 'প্রতিবেশী'), @js($listing->area))"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary transition-all shadow-md">
+                                <span class="material-symbols-outlined text-[18px]">handshake</span>
+                                মর্যাদাপূর্ণ আবেদন করুন
+                            </button>
+                            @if(isset($requestLimit) && $requestLimit && $requestLimit['remaining'] !== null)
+                                <p class="font-bilingual-hint text-[11px] text-on-surface-variant text-center">{{ $requestLimit['message'] }}</p>
+                            @endif
+                        @endif
                     @else
                         <a href="{{ route('login') }}"
                            class="w-full inline-flex items-center justify-center gap-2 px-space-md py-space-sm rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">

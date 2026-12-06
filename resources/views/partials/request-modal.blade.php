@@ -22,6 +22,21 @@
             </p>
         </div>
 
+        {{-- ধাপ F: the limit is explained here, in Bangla, before the member writes anything —
+             not hidden behind a disabled button after they submit. --}}
+        @if(isset($requestLimit) && $requestLimit)
+            <div class="rounded-xl px-3 py-2.5 font-bilingual-hint text-[11.5px] flex items-start gap-2
+                        {{ $requestLimit['allowed'] ? 'bg-primary-fixed/40 text-on-primary-fixed' : 'bg-error-container text-on-error-container' }}">
+                <span class="material-symbols-outlined text-[16px] shrink-0">{{ $requestLimit['allowed'] ? 'info' : 'block' }}</span>
+                <span>
+                    {{ $requestLimit['message'] }}
+                    @if($requestLimit['allowed'] && $requestLimit['remaining'] !== null)
+                        <span class="block opacity-80">সীমা স্টুয়ার্ড ঠিক করেন — /safety/handover পাতায় নিয়মগুলো লেখা আছে।</span>
+                    @endif
+                </span>
+            </div>
+        @endif
+
         <form id="requestForm" method="POST" action="" class="flex flex-col gap-space-md">
             @csrf
             <input type="hidden" name="handover_window" id="handoverWindow" value="Today Evening (5-8 PM)"/>
@@ -76,10 +91,21 @@
                 <button class="px-space-md py-space-xs font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" onclick="closeRequestModal()" type="button">
                     Cancel
                 </button>
-                <button class="inline-flex items-center gap-1.5 px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all" type="submit">
-                    <span class="material-symbols-outlined text-[18px]">send</span>
-                    <span>Send Free Request</span>
-                </button>
+                @if(isset($requestLimit) && $requestLimit && ! $requestLimit['allowed'])
+                    {{-- Honest, not silent: the button stays visible, says why it cannot be used,
+                         and the reason is printed above. --}}
+                    <button class="inline-flex items-center gap-1.5 px-space-lg py-space-sm rounded-xl bg-surface-container-high text-on-surface-variant font-label-lg text-label-lg cursor-not-allowed"
+                            type="button" title="{{ $requestLimit['message'] }}"
+                            onclick="alert(@js($requestLimit['message']))">
+                        <span class="material-symbols-outlined text-[18px]">block</span>
+                        <span>এখন আবেদন করা যাবে না</span>
+                    </button>
+                @else
+                    <button class="inline-flex items-center gap-1.5 px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary transition-all" type="submit">
+                        <span class="material-symbols-outlined text-[18px]">send</span>
+                        <span>Send Free Request</span>
+                    </button>
+                @endif
             </div>
         </form>
 

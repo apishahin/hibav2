@@ -139,6 +139,9 @@ class SettingsController extends Controller
             'divisions' => \App\Models\Location::level('division')->orderBy('position')->get(),
             // ধাপ C — the handover rules, all of them steward-controlled.
             'handover' => \App\Support\HandoverPolicy::all(),
+            // ধাপ F — the request-limit card reads the same resolver the screens use, so what
+            // the steward sees is exactly what a member is subject to.
+            'requestLimit' => \App\Support\RequestLimit::all(),
             'handoverMethods' => \App\Support\HandoverPolicy::METHODS,
         ]);
     }
@@ -206,6 +209,85 @@ class SettingsController extends Controller
         AdminSetting::put('handover.max_reschedules', (int) ($handover['max_reschedules'] ?? 3));
         AdminSetting::put('handover.date_required', $request->boolean('date_required'));
         AdminSetting::put('handover.reschedule_allowed', $request->boolean('reschedule_allowed'));
+
+        // ---------------------------------------------------------- ধাপ F — request limits
+        $limits = $request->validate([
+            'limit_enabled' => ['nullable'],
+            'limit_mode' => ['nullable', 'in:daily,dates,both'],
+            'daily_max' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'count_status' => ['nullable', 'in:pending_approved,pending,active'],
+            'given_ratio' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'block_while_handover_open' => ['nullable'],
+            'give_to_get' => ['nullable'],
+            'date_limits' => ['nullable', 'array'],
+            'date_limits.*.date' => ['nullable', 'date'],
+            'date_limits.*.max' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'window_limits' => ['nullable', 'array'],
+            'window_limits.*.from' => ['nullable', 'date'],
+            'window_limits.*.to' => ['nullable', 'date'],
+            'window_limits.*.max' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'weekday_limits' => ['nullable', 'array'],
+            'weekday_limits.*' => ['nullable', 'integer', 'min:0', 'max:99'],
+            'tier_limits' => ['nullable', 'array'],
+            'tier_limits.*' => ['nullable', 'integer', 'min:0', 'max:99'],
+        ]);
+
+        AdminSetting::put('requests.limit_enabled', $request->boolean('limit_enabled'));
+        AdminSetting::put('requests.mode', $limits['limit_mode'] ?? 'both');
+        AdminSetting::put('requests.daily_max', (int) ($limits['daily_max'] ?? 2));
+        AdminSetting::put('requests.count_status', $limits['count_status'] ?? 'pending_approved');
+        AdminSetting::put('requests.given_ratio', max(1, (int) ($limits['given_ratio'] ?? 1)));
+        AdminSetting::put('requests.block_while_handover_open', $request->boolean('block_while_handover_open'));
+        AdminSetting::put('requests.give_to_get', $request->boolean('give_to_get'));
+
+        // Exact dates: a blank date row disappears, the same date overwrites the old number.
+        $dates = [];
+        foreach ((array) $request->input('date_limits', []) as $row) {
+            $date = trim((string) ($row['date'] ?? ''));
+            $max = $row['max'] ?? null;
+            if ($date === '' || $max === null || $max === '') {
+                continue;
+            }
+            $dates[\Illuminate\Support\Carbon::parse($date)->toDateString()] = max(0, (int) $max);
+        }
+        AdminSetting::put('requests.date_limits', $dates);
+
+        // Windows: both ends required and the order is fixed for the steward.
+        $windows = [];
+        foreach ((array) $request->input('window_limits', []) as $row) {
+            $from = trim((string) ($row['from'] ?? ''));
+            $to = trim((string) ($row['to'] ?? ''));
+            $max = $row['max'] ?? null;
+            if ($from === '' || $to === '' || $max === null || $max === '') {
+                continue;
+            }
+            $fromDate = \Illuminate\Support\Carbon::parse($from)->toDateString();
+            $toDate = \Illuminate\Support\Carbon::parse($to)->toDateString();
+            if ($toDate < $fromDate) {
+                [$fromDate, $toDate] = [$toDate, $fromDate];
+            }
+            $windows[] = ['from' => $fromDate, 'to' => $toDate, 'max' => max(0, (int) $max)];
+        }
+        AdminSetting::put('requests.window_limits', $windows);
+
+        // Weekdays and tiers: an empty box means "no special rule", not zero.
+        $weekdays = [];
+        foreach ((array) $request->input('weekday_limits', []) as $day => $max) {
+            if ($max === null || $max === '') {
+                continue;
+            }
+            $weekdays[(int) $day] = max(0, (int) $max);
+        }
+        AdminSetting::put('requests.weekday_limits', $weekdays);
+
+        $tiers = [];
+        foreach ((array) $request->input('tier_limits', []) as $tier => $max) {
+            if ($max === null || $max === '') {
+                continue;
+            }
+            $tiers[(string) $tier] = max(0, (int) $max);
+        }
+        AdminSetting::put('requests.tier_limits', $tiers);
 
         return back()->with('status', 'General settings saved.');
     }

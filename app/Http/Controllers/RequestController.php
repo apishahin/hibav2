@@ -93,6 +93,17 @@ class RequestController extends Controller
             return back()->withErrors(['message' => 'এই উপহারটি ইতিমধ্যে অন্য একজন প্রতিবেশী গ্রহণ করেছেন।']);
         }
 
+        // ধাপ F: one rule, checked here — not only on the button. Re-asking for the same gift is
+        // an update of an existing request, so it is never counted twice.
+        $existing = GiftRequest::where('listing_id', $listing->id)
+            ->where('requester_id', $request->user()->id)
+            ->first();
+
+        $verdict = \App\Support\RequestLimit::check($request->user(), $existing);
+        if (! $verdict['allowed']) {
+            return back()->withErrors(['message' => $verdict['message']])->withInput();
+        }
+
         GiftRequest::updateOrCreate(
             ['listing_id' => $listing->id, 'requester_id' => $request->user()->id],
             [
