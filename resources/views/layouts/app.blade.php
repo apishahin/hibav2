@@ -92,10 +92,9 @@
     @include('partials.request-modal')
         @include('partials.limit-modal')
 
-    {{-- Mobile bottom navigation (hidden from lg upwards) --}}
-    @auth
-        @include('partials.mobile-nav')
-    @endauth
+    {{-- Mobile bottom navigation (hidden from lg upwards).
+         ধাপ J: shown to guests as well — on a phone this bar *is* the navigation. --}}
+    @include('partials.mobile-nav')
     @endif
 
     @stack('scripts')

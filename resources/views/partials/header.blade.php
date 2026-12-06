@@ -119,10 +119,18 @@
                 </a>
                 <a class="hidden 2xl:inline-flex px-space-xs py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors whitespace-nowrap"
                    data-path="dashboard" href="{{ route('dashboard') }}">Dashboard</a>
-                <a href="{{ route('profile.show') }}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
-                   aria-label="Your account">
+                {{-- ধাপ K: the avatar opens a menu instead of jumping straight to /profile. --}}
+                <button type="button" data-account-trigger aria-controls="accountMenu" aria-expanded="false"
+                        aria-haspopup="true" aria-label="অ্যাকাউন্ট মেনু"
+                        class="hidden lg:flex w-8 h-8 rounded-full bg-primary items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.1)] ring-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-                </a>
+                </button>
+                {{-- phones get the same panel as a bottom sheet, opened from the header avatar --}}
+                <button type="button" data-account-trigger aria-controls="accountSheet" aria-expanded="false"
+                        aria-haspopup="true" aria-label="অ্যাকাউন্ট মেনু"
+                        class="lg:hidden w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+                    <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+                </button>
             @else
                 <a class="hidden 2xl:inline-flex px-space-xs py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors"
                    data-path="login" href="{{ route('login') }}">Log In</a>
@@ -134,4 +142,15 @@
         </div>
 
     </div>
+
+    @auth
+        @include('partials.account-menu', ['variant' => 'dropdown'])
+    @endauth
 </header>
+
+@auth
+    {{-- phone: same menu, as a bottom sheet over a scrim --}}
+    <div id="accountScrim" class="hidden lg:hidden fixed inset-0 z-[60] bg-black/40"></div>
+    @include('partials.account-menu', ['variant' => 'sheet'])
+    @include('partials.account-menu-script')
+@endauth

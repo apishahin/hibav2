@@ -12,6 +12,8 @@
 @php
     $current = request()->route()->getName();
     $unread = auth()->check() ? auth()->user()->unreadNotificationsCount() : 0;
+    // ধাপ J: guests can switch language from the bar without hunting for the desktop pill.
+    $localeNow = session('locale', \App\Models\AdminSetting::get('locale.default', 'en'));
 
     $item = 'flex flex-col items-center justify-center flex-1 h-full transition-colors';
     $idle = 'text-on-surface-variant';
@@ -40,6 +42,31 @@
             <span class="font-label-sm text-label-sm mt-0.5">Explore</span>
         </a>
 
+        @guest
+            {{-- ধাপ J — guests get the bar too. Before this the bar lived inside @auth, so a
+                 logged-out phone had no navigation at all: no Browse, no way to sign in. --}}
+            <a class="{{ $item }} {{ in_array($current, ['catalog.index'], true) ? $active : $idle }}"
+               data-path="search" href="{{ route('catalog.index') }}"
+               @if($current === 'catalog.index') aria-current="page" @endif>
+                <span class="material-symbols-outlined text-[24px]">search</span>
+                <span class="font-label-sm text-label-sm mt-0.5">খোঁজ</span>
+            </a>
+
+            <a class="{{ $item }}" data-path="language" href="{{ route('locale.switch', $localeNow === 'bn' ? 'en' : 'bn') }}"
+               hreflang="{{ $localeNow === 'bn' ? 'en' : 'bn' }}" rel="alternate">
+                <span class="material-symbols-outlined text-[24px]">translate</span>
+                <span class="font-label-sm text-label-sm mt-0.5">{{ $localeNow === 'bn' ? 'English' : 'বাংলা' }}</span>
+            </a>
+
+            <a class="{{ $item }} {{ in_array($current, ['login'], true) ? $active : $idle }}"
+               data-path="login" href="{{ route('login') }}"
+               @if($current === 'login') aria-current="page" @endif>
+                <span class="material-symbols-outlined text-[24px]">login</span>
+                <span class="font-label-sm text-label-sm mt-0.5">প্রবেশ</span>
+            </a>
+        @endguest
+
+        @auth
         {{-- Raised centre action.
              The design export renders this as a padding-driven pill (~85x38),
              not a fixed square: its Tailwind config had no w-13/h-13 step, so
@@ -71,5 +98,6 @@
             <span class="material-symbols-outlined text-[24px]">person_outline</span>
             <span class="font-label-sm text-label-sm mt-0.5">Account</span>
         </a>
+        @endauth
     </div>
 </nav>
