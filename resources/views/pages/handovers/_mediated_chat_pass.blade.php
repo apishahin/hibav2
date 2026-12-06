@@ -266,7 +266,9 @@
                     </div>
                 </div>
                 <span class="bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full font-label-sm text-[10px] font-semibold shrink-0">
-                    {{ $listing?->distance_km ? rtrim(rtrim(number_format((float) $listing->distance_km, 1), '0'), '.').' km away' : 'Nearby' }}
+                    {{-- Same rule as everywhere else in E: a distance only when one was measured. --}}
+                    @php $measured = \App\Support\Distance::labelFor($listing); @endphp
+                    {{ $measured ?: ($listing?->area ?: 'Nearby') }}
                 </span>
             </div>
 

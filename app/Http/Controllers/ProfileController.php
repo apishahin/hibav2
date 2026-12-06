@@ -125,7 +125,10 @@ class ProfileController extends Controller
         if (! empty($validated['location_id'])) {
             $node = \App\Models\Location::find($validated['location_id']);
             if ($node) {
-                $validated['area'] = $validated['area'] ?: $node->name_bn;
+                // `area` is optional in the form, so it is absent (not null) when left blank —
+                // reading it directly is what made saving the profile a 500. ধাপ E depends on
+                // this save working: it is how a member fixes an area that maps to nothing.
+                $validated['area'] = ($validated['area'] ?? null) ?: ($node->name_bn ?: $node->name_en);
             }
         }
 

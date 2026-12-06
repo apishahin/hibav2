@@ -181,20 +181,19 @@
                             @endforeach
                         </div>
 
+                        {{-- ধাপ E: a km slider needs a coordinate per gift; nothing in the data has
+                             one yet, so it was removed rather than filtering on an invented number.
+                             What a member can really control is the order: their own area first. --}}
                         <div class="bg-surface-container-low p-space-sm rounded-xl mt-space-xs flex flex-col gap-space-xs">
-                            <div class="flex justify-between items-center font-label-sm text-label-sm gap-2">
-                                <span class="text-on-surface font-medium">Distance:</span>
-                                <span class="text-primary font-bold" id="distance-readout">
-                                    {{ $filters['max_distance'] ? '< '.$filters['max_distance'].' km' : 'Any distance' }}
-                                </span>
-                            </div>
-                            <input type="range" name="max_distance" min="0.5" max="10" step="0.5"
-                                   value="{{ $filters['max_distance'] ?: 10 }}" id="distance-range"
-                                   class="w-full accent-primary cursor-pointer h-1.5 bg-surface-container-highest rounded-lg"/>
-                            <div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
-                                <span>Walkable (500 m)</span>
-                                <span>10 km</span>
-                            </div>
+                            <span class="font-label-sm text-label-sm text-on-surface font-medium">সাজানোর ধরন</span>
+                            <span class="font-body-sm text-body-sm text-on-surface-variant">
+                                “নিজের এলাকা আগে” বাছলে আপনার সংরক্ষিত এলাকার উপহারগুলো উপরে আসে — দূরত্বের সংখ্যা নয়, এলাকার মিল।
+                            </span>
+                            @auth
+                                <a href="{{ route('profile.account') }}" class="font-label-sm text-label-sm text-primary hover:underline">
+                                    আপনার এলাকা: {{ auth()->user()->area ?: 'এখনো দেওয়া হয়নি' }} · বদলান
+                                </a>
+                            @endauth
                         </div>
                     </div>
 
@@ -486,14 +485,6 @@
 @push('scripts')
 <script>
 (function () {
-    // Distance readout follows the slider without submitting.
-    var range = document.getElementById('distance-range');
-    var out = document.getElementById('distance-readout');
-    if (range && out) {
-        range.addEventListener('input', function () {
-            out.textContent = Number(range.value) >= 10 ? 'Any distance' : '< ' + range.value + ' km';
-        });
-    }
 
     // Grid / list layout switch (the design shows all three toggles; the map one
     // links to the real hub map).

@@ -87,7 +87,7 @@
                 <div class="relative inline-flex items-center">
                     <select name="sort" onchange="this.form.submit()"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer font-medium">
-                        <option value="nearest" @selected(request('sort') === 'nearest')>Nearest to Me (&lt; 3 km)</option>
+                        <option value="nearest" @selected(request('sort') === 'nearest')>Nearest to Me · আমার এলাকা আগে</option>
                         <option value="newest" @selected(request('sort') === 'newest')>Newly Listed First</option>
                         <option value="expiring" @selected(request('sort') === 'expiring')>Expiring / Urgent Handover</option>
                     </select>

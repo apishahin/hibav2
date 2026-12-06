@@ -54,9 +54,10 @@ class ExchangeController extends Controller
             : collect();
 
         $hub = $handover->safeHub;
+        // ধাপ E: an unrecorded spot is "—" here, never a borrowed "#4".
         $spot = $handover->micro_spot_decal
             ? '#'.ltrim(ltrim($handover->micro_spot_decal, '#'), '0')
-            : '#4';
+            : '—';
 
         $pin = (string) $handover->verification_pin;
         $isDonor = $user->id === $handover->donor_id;

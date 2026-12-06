@@ -457,10 +457,11 @@
 <span>❄️ Winter Relief</span>
 </span>
 </div>
-<!-- Distance Pill -->
+<!-- Area Pill — ধাপ E: the preview card used to advertise "0.8 km away" next to a picker
+     that had never measured anything. It now shows the area the member actually picked. -->
 <div class="absolute bottom-3 right-3 bg-inverse-surface/85 backdrop-blur-md text-inverse-on-surface px-space-sm py-0.5 rounded-full font-label-sm text-[11px] flex items-center gap-1">
-<span class="material-symbols-outlined text-[12px]">near_me</span>
-<span>0.8 km away</span>
+<span class="material-symbols-outlined text-[12px]">location_on</span>
+<span id="previewLocation">এলাকা বাছুন · Area</span>
 </div>
 </div>
 <!-- Card Body -->
@@ -650,6 +651,7 @@ function syncLocationPreview() {
 document.addEventListener('change', function (e) {
     if (e.target.closest && e.target.closest('.location-picker')) syncLocationPreview();
 });
+document.addEventListener('DOMContentLoaded', syncLocationPreview);
 
 // Local preview of the chosen photos — nothing has been uploaded at this point.
 function syncPhotoPreview(input) {

@@ -54,11 +54,15 @@ class JourneyController extends Controller
     {
         return strtr($copy, [
             '{ward}' => $ward,
-            '{area}' => $handover->donor?->area ?? 'Dhanmondi',
+            '{area}' => $handover->donor?->area
+                ?? $handover->listing?->area
+                ?? $handover->safeHub?->ward?->name_en
+                ?? '—',
             '{hub}' => $hub,
             '{spot}' => $spot,
             '{when}' => optional($handover->scheduled_at)->format('l g:i A') ?? 'Scheduled',
-            '{mediator}' => $handover->mediator?->name ?? 'the ward mediator',
+            '{mediator}' => $handover->mediator?->name
+                ?? 'এখনো কেউ নির্ধারিত হননি (not assigned yet)',
             '{recipient}' => $handover->recipient?->name ?? 'the recipient',
             '{donor}' => $handover->donor?->name ?? 'the donor',
         ]);
@@ -76,10 +80,12 @@ class JourneyController extends Controller
 
         $handover->load(['listing', 'donor.ward', 'recipient.ward', 'mediator', 'safeHub.ward', 'gratitudeNote']);
 
-        // Older rows stored '#04'; the design prints '#4'.
-        $spot = $handover->micro_spot_decal ? '#'.ltrim(ltrim($handover->micro_spot_decal, '#'), '0') : '#4';
+        // Older rows stored '#04'; the design prints '#4'. ধাপ E: an unknown spot or ward is
+        // printed as an em dash — the journey used to claim "#4 in Dhanmondi Ward 15" for every
+        // handover in the country.
+        $spot = $handover->micro_spot_decal ? '#'.ltrim(ltrim($handover->micro_spot_decal, '#'), '0') : '—';
         $hub = $handover->safeHub?->name_bn ?? 'community hub';
-        $ward = $handover->donor?->ward?->name_en ?? 'Dhanmondi Ward 15';
+        $ward = $handover->donor?->ward?->name_en ?? $handover->safeHub?->ward?->name_en ?? '';
 
         // A verified handover has completed all seven stages; a scheduled one
         // has only cleared the first four (creation, claim, hub, schedule).
@@ -130,10 +136,12 @@ class JourneyController extends Controller
         $handover->load(['listing', 'donor.ward', 'recipient', 'safeHub']);
 
         $hub = $handover->safeHub?->name_bn ?? 'community hub';
+        // ধাপ E: these two used to fall back to "#4" and "Dhanmondi Ward 15" — a printed protocol
+        // for a handover in Cumilla said Dhanmondi. An unknown spot is an em dash, not a guess.
         $spot = $handover->micro_spot_decal
             ? '#'.ltrim(ltrim($handover->micro_spot_decal, '#'), '0')
-            : '#4';
-        $ward = $handover->donor?->ward?->name_en ?? 'Dhanmondi Ward 15';
+            : '—';
+        $ward = $handover->donor?->ward?->name_en ?? $handover->safeHub?->ward?->name_en ?? '';
 
         return view('pages.handovers.protocol', [
             'handover' => $handover,

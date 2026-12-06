@@ -158,6 +158,15 @@
 
                 <div class="flex flex-col gap-1">
                     <span class="{{ $label }}">এলাকা (Neighbourhood)</span>
+                    @if(! $member->location_id)
+                        {{-- ধাপ E: the member's saved text has no node behind it, so nothing in the
+                             app will claim a distance for them until they pick one here (or a
+                             steward maps it from /admin/locations). --}}
+                        <span class="inline-flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-tertiary-container/30 text-on-tertiary-container font-body-sm text-body-sm">
+                            <span class="material-symbols-outlined text-[16px] shrink-0 mt-[1px]">help</span>
+                            <span>আপনার লেখা এলাকা (“{{ $member->area ?: '—' }}”) কোনো এলাকার সাথে মেলেনি। নিচে একবার বেছে নিলেই দূরত্ব ও খোঁজা ঠিক হয়ে যাবে।</span>
+                        </span>
+                    @endif
                     {{-- ধাপ B: the same tree as the gift form. `area` still posts (a member may
                          keep a landmark name), but the tree node is what distances use. --}}
                     <x-location-picker :chain="\App\Support\LocationPicker::chainFor(null, $member)" />

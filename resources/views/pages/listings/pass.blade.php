@@ -52,7 +52,9 @@
                 <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/95 text-on-surface shadow-sm flex items-center gap-1">
                     <span class="material-symbols-outlined text-[14px] text-primary">near_me</span>
                     <span class="font-label-sm text-label-sm font-medium">
-                        {{ rtrim(rtrim(number_format((float) ($listing?->distance_km ?? 0.8), 1), '0'), '.') }} km ({{ $listing?->area ?? 'Dhanmondi' }})
+                        {{-- ধাপ E: this chip used to fall back to "0.8 km (Dhanmondi)" — a distance and
+                             an area that belonged to nobody. It now prints the gift's own area. --}}
+                        {{ $listing?->area ?: 'এলাকা দেওয়া হয়নি' }}
                     </span>
                 </div>
 

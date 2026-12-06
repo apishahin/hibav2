@@ -15,7 +15,10 @@
     <link rel="stylesheet" href="/fonts/symbols.css"/>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
+    {{-- ধাপ E: this app has no Livewire components, so the livewire style/script directives
+         never had anything to load. Leaving them in made Laravel ask the livewire package to
+         publish a file this install never contains (vendor/livewire/livewire/dist/livewire.js),
+         so every page carried a dead `/livewire/livewire.js` 500. They are not emitted now. --}}
     @include('partials.theme-overrides')
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
@@ -26,7 +29,6 @@
     <main class="w-full bg-surface min-h-screen overflow-x-hidden">
         @yield('content')
     </main>
-    @livewireScripts
     @stack('scripts')
 </body>
 </html>
@@ -94,7 +96,6 @@
     @endauth
     @endif
 
-    @livewireScripts
     @stack('scripts')
 </body>
 </html>

@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="/fonts/symbols.css"/>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
+    {{-- ধাপ E: no Livewire components exist here; see layouts/app.blade.php. --}}
     @include('partials.theme-overrides')
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
@@ -316,7 +316,6 @@
     </div>
 </main>
 
-@livewireScripts
 <script>
 /* Phone hub strip (design #44) — filled from server values, after the view has rendered. */
 (function initStewardHubStrip() {

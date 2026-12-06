@@ -80,10 +80,13 @@ class HandoverController extends Controller
 
         $handover->load(['listing', 'donor', 'recipient', 'mediator', 'safeHub.ward']);
 
-        $scannedToken = (string) $request->query('token', $handover->qr_auth_token);
+        // ধাপ E: the token used to default to the stored one, so the page *always* claimed
+        // "QR Code Matched!" without anything having been read. Now the match is only true when a
+        // token actually arrives with the request, and a wrong token is a wrong token.
+        $scannedToken = trim((string) $request->query('token', ''));
         $matched = $scannedToken !== '' && hash_equals((string) $handover->qr_auth_token, $scannedToken);
 
-        if (! $matched) {
+        if ($scannedToken !== '' && ! $matched) {
             return redirect()
                 ->route('handovers.pin', $handover)
                 ->withErrors(['pin' => 'QR পাসটি মেলেনি। ম্যানুয়াল কীপ্যাডে ৬-সংখ্যার কোড লিখুন।']);
@@ -92,6 +95,9 @@ class HandoverController extends Controller
         return view('pages.handovers.scan', [
             'handover' => $handover,
             'hub' => $handover->safeHub,
+            'matched' => $matched,
+            // The 6-digit code is never printed on this screen; the party holding the gift reads
+            // it out and this viewer types it. `code` stays for the keypad fallback link only.
             'code' => (string) $handover->verification_pin,
         ]);
     }

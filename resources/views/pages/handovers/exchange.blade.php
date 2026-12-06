@@ -98,7 +98,7 @@
             <div class="lg:col-span-3 flex items-center lg:flex-col gap-2 lg:items-start p-space-sm rounded-xl bg-surface-container-lowest border border-outline-variant/30">
                 <div class="flex items-center gap-1.5 min-w-0">
                     <span class="material-symbols-outlined text-primary text-[16px] shrink-0">storefront</span>
-                    <span class="font-label-sm text-[11px] font-semibold text-on-surface truncate">Safe meet-up: Table {{ $spot }}</span>
+                    <span class="font-label-sm text-[11px] font-semibold text-on-surface truncate">Safe meet-up: {{ $spot === '—' ? 'spot not set' : 'Table '.$spot }}</span>
                 </div>
                 <span class="font-bilingual-hint text-[10px] text-on-surface-variant truncate">{{ $hubLabel }}@if($ward), {{ $ward->name_en }}@endif</span>
             </div>
@@ -229,7 +229,7 @@
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
                     @foreach([
                         ['On my way', '🚶'],
-                        ['Reached Table '.$spot, '📍'],
+                        ['Reached '.($spot === '—' ? 'the hub' : 'Table '.$spot), '📍'],
                         ['5 minutes late', '⏳'],
                         ['Need the mediator', '🙋'],
                     ] as [$text, $emoji])
@@ -309,7 +309,7 @@
                         <div class="flex flex-col min-w-0">
                             <span class="font-label-sm text-[11px] font-bold text-on-primary flex items-center gap-1">
                                 <span class="material-symbols-outlined text-[13px] shrink-0">location_on</span>
-                                <span class="leading-4">{{ $hubLabel }} — Table {{ $spot }}</span>
+                                <span class="leading-4">{{ $hubLabel }} — {{ $spot === '—' ? 'spot not set' : 'Table '.$spot }}</span>
                             </span>
                             <span class="font-bilingual-hint text-[10px] text-on-primary/80 leading-3 line-clamp-2">{{ $hub?->address }}</span>
                         </div>
@@ -362,10 +362,10 @@
                         <p class="font-bilingual-hint text-[10px] leading-4 text-center text-on-surface-variant px-2">
                             @if($isDonor)
                                 Read these digits aloud to {{ $handover->recipient?->name }} in front of mediator
-                                {{ $mediator?->name ?? 'the steward' }} at Table {{ $spot }} — the pass closes the gift.
+                                {{ $mediator?->name ?? 'the steward' }}{{ $spot === '—' ? '' : ' at Table '.$spot }} — the pass closes the gift.
                             @else
                                 Show this PIN to {{ $donor?->name }} in front of mediator {{ $mediator?->name ?? 'the steward' }}
-                                at Table {{ $spot }} when you receive the item.
+                                {{ $spot === '—' ? 'at the hub' : 'at Table '.$spot }} when you receive the item.
                             @endif
                         </p>
                     @else

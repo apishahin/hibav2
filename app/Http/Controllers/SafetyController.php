@@ -9,6 +9,18 @@ use Illuminate\Contracts\View\View;
 
 class SafetyController extends Controller
 {
+    /**
+     * ধাপ E — the handover safety page.
+     *
+     * The entry screen said the handover protocol was "6-digit PIN" and then had nowhere to
+     * read what the protocol actually is. Every number on this page comes from HandoverPolicy,
+     * so a steward changing the policy changes the published rule too.
+     */
+    public function handover(): View
+    {
+        return view('pages.safety.handover');
+    }
+
     public function index(): View
     {
         return view('pages.safety.index');

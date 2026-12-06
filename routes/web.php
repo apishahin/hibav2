@@ -128,6 +128,7 @@ Route::get('/safety', [SafetyController::class, 'index'])->name('safety.index');
 
 // Civic Safety & Dignity Hub — safety_centre_safety_hiba
 Route::get('/safety/centre', [SafetyController::class, 'centre'])->name('safety.centre');
+Route::get('/safety/handover', [SafetyController::class, 'handover'])->name('safety.handover');
 
 // Confidential incident reporting — member_safety_incident_report_flow_hiba.
 // Left open to guests too: a neighbour who is not signed in must still be able
@@ -235,6 +236,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/locations/{location}', [\App\Http\Controllers\Admin\LocationController::class, 'update'])->name('locations.update');
     Route::post('/locations/{location}/toggle', [\App\Http\Controllers\Admin\LocationController::class, 'toggle'])->name('locations.toggle');
     Route::post('/locations/{location}/move', [\App\Http\Controllers\Admin\LocationController::class, 'move'])->name('locations.move');
+    Route::post('/locations/assign-area', [\App\Http\Controllers\Admin\LocationController::class, 'assignArea'])->name('locations.assign-area');
     Route::get('/locations/export.csv', [\App\Http\Controllers\Admin\LocationController::class, 'export'])->name('locations.export');
 
     Route::get('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'languages'])->name('languages');

@@ -84,6 +84,8 @@ class Distance
             return null;
         }
 
-        return self::toListing($listing)['label'] ?? null;
+        $measured = self::toListing($listing);
+
+        return $measured['label'] ?? null;
     }
 }

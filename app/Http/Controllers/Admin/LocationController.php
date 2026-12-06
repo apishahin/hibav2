@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Listing;
 use App\Models\Location;
 use App\Models\User;
+use App\Support\AreaAudit;
 use App\Support\Locations;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,32 @@ class LocationController extends Controller
             ],
             'parentOptions' => $this->parentOptions(),
             'levels' => Location::LEVELS,
+            // ধাপ E: the rows that still carry free text and no node. Nothing is guessed for
+            // them; a steward points each one at the right place from this screen.
+            'unmappedUsers' => AreaAudit::unmappedUsers(),
+            'unmappedListings' => AreaAudit::unmappedListings(),
+            'unmappedCounts' => AreaAudit::counts(),
         ]);
+    }
+
+    /** ধাপ E: point one member or one gift at the node a steward picked. */
+    public function assignArea(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'kind' => ['required', 'in:user,listing'],
+            'id' => ['required', 'integer', 'min:1'],
+            'location_id' => ['required', 'integer', 'min:1'],
+            'force' => ['nullable', 'boolean'],
+        ]);
+
+        [$ok, $message] = AreaAudit::assign(
+            $data['kind'],
+            (int) $data['id'],
+            (int) $data['location_id'],
+            (bool) ($data['force'] ?? false),
+        );
+
+        return back()->with($ok ? 'status' : 'error', $message);
     }
 
     public function store(Request $request): RedirectResponse

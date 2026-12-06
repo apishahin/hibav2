@@ -244,7 +244,10 @@
                     </span>
                     @php $dist = \App\Support\Distance::labelFor($listing, guest: auth()->guest()); @endphp
                     <span class="text-outline">
-                        {{ $listing->area }}@if($dist) · আপনার থেকে {{ $dist }}@endif
+                        {{-- ধাপ E: a gift whose area maps to no node says so instead of pretending
+                             it is a verified place; a measured distance is only added when there is
+                             one (a member with a saved position looking at a gift with coordinates). --}}
+                        {{ $listing->area ?: 'এলাকা দেওয়া হয়নি' }}@if(! $listing->location_id) <span class="text-tertiary">· এলাকা যাচাই হয়নি</span>@endif@if($dist) · আপনার থেকে {{ $dist }}@endif
                     </span>
                 </div>
             </div>

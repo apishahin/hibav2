@@ -133,14 +133,19 @@ class Listing extends Model
                         ->orWhereHas('giver', fn (Builder $g) => $g->whereRaw('lower(name) like ?', [$term]));
                 });
             })
+            // ধাপ E: `distance_km` on a listing was never measured (the old create path wrote a
+            // flat 1.0), so it is no longer allowed to decide an order. "Nearest" now means the
+            // order a neighbour can actually trust: same area first, then the newest.
             ->when(($filters['sort'] ?? 'curated') === 'curated',
-                fn (Builder $q) => $q->orderBy('sort_weight')->orderBy('distance_km'))
+                fn (Builder $q) => $q->orderBy('sort_weight')->orderByDesc('published_at'))
             ->when(($filters['sort'] ?? null) === 'nearest',
-                fn (Builder $q) => $q->orderBy('distance_km'))
+                fn (Builder $q) => $q
+                    ->orderByRaw('case when area_key = ? then 0 else 1 end', [(string) ($filters['viewer_area_key'] ?? '')])
+                    ->orderByDesc('published_at'))
             ->when(($filters['sort'] ?? null) === 'newest',
                 fn (Builder $q) => $q->orderByDesc('published_at'))
             ->when(($filters['sort'] ?? null) === 'expiring',
-                fn (Builder $q) => $q->orderByDesc('is_urgent')->orderBy('distance_km'))
+                fn (Builder $q) => $q->orderByDesc('is_urgent')->orderBy('claim_deadline_at'))
             ->when(($filters['sort'] ?? null) === 'trust',
                 fn (Builder $q) => $q->orderByDesc(
                     \App\Models\User::select('karma_points')->whereColumn('users.id', 'listings.user_id')
@@ -151,9 +156,8 @@ class Listing extends Model
             ->when(! empty($filters['areas']), function (Builder $q) use ($filters) {
                 $q->whereIn('area_key', (array) $filters['areas']);
             })
-            ->when(! empty($filters['max_distance']), function (Builder $q) use ($filters) {
-                $q->where('distance_km', '<=', (float) $filters['max_distance']);
-            })
+            // The old "within N km" filter read the same unmeasured column. Until a listing has
+            // a coordinate, a distance filter cannot honestly be offered — see E3 in DECISIONS §13.
             ->when(! empty($filters['conditions']), function (Builder $q) use ($filters) {
                 $q->whereIn('condition', (array) $filters['conditions']);
             })

@@ -40,7 +40,20 @@ class MediatorDeskController extends Controller
         $all = Handover::with('listing')->whereIn('status', ['scheduled', 'in_progress', 'verified'])->get();
 
         $mediator = $user;
-        $hub = SafeHub::where('id', $user->ward_id)->first() ?? SafeHub::first();
+
+        // ধাপ E: a mediator's own hub is `users.safe_hub_id`; `ward_id` is a ward, not a hub id.
+        // Looking a hub up by `users.ward_id` matched the wrong row (or nothing) and then fell
+        // back to "the first hub in the table", so the roster and the duty list belonged to
+        // somebody else's area. Ask the hub column first, and only then the ward.
+        $hub = null;
+        if (! empty($user->safe_hub_id)) {
+            $hub = SafeHub::find($user->safe_hub_id);
+        }
+        if (! $hub && ! empty($user->ward_id)) {
+            $hub = SafeHub::where('ward_id', $user->ward_id)->first();
+        }
+        // A mediator with no hub of their own keeps an empty roster rather than a borrowed one:
+        // the screen says so in words instead of showing another area's people.
         $wardId = $hub?->ward_id ?? $user->ward_id;
 
         // v2 screen 32 blocks: today's duty, the area roster, and the open cases

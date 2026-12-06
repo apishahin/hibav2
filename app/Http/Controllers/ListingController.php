@@ -173,7 +173,10 @@ class ListingController extends Controller
             'claim_status' => 'available',
             'item_weight_kg' => 2.0,
             ...$this->locationPayload($validated, $request),
-            'distance_km' => 1.0,
+            // ধাপ E: nothing here measured a distance. The made-up `1.0` used to make "Nearest"
+            // sort and the "within 5 km" filter look authoritative on a number nobody measured.
+            // A real distance is written on the handover when two people actually arrange one.
+            'distance_km' => null,
             'handover_mode' => $validated['handover_mode'],
             'badge_primary' => '100% FREE GIFT',
             'badge_secondary' => 'Newly Listed',

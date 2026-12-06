@@ -35,7 +35,7 @@ class CatalogController extends Controller
             'areas' => array_values(array_filter((array) $request->input('areas', []))),
             'hubs' => array_values(array_filter((array) $request->input('hubs', []))),
             'conditions' => array_values(array_filter((array) $request->input('conditions', []))),
-            'max_distance' => $request->input('max_distance'),
+            // ধাপ E: `max_distance` is no longer accepted — see Listing::filtered().
             'ready_today' => $request->boolean('ready_today'),
             'mediator' => $request->boolean('mediator'),
             'safe_weather' => $request->boolean('safe_weather'),
@@ -105,9 +105,7 @@ class CatalogController extends Controller
             $chips[] = ['label' => 'Condition: '.(self::CONDITIONS[$condition][0] ?? $condition), 'key' => 'conditions', 'value' => $condition];
         }
 
-        if ($filters['max_distance']) {
-            $chips[] = ['label' => 'Within '.$filters['max_distance'].' km', 'key' => 'max_distance'];
-        }
+
 
         foreach ([
             'ready_today' => 'Ready today',

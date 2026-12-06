@@ -27,6 +27,19 @@
             <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
                 Hiba removes shame and risk from neighborhood gifting. No phone numbers are published, no money changes hands, and every completed gift is confirmed by a private code known only to the giver and the receiver.
             </p>
+            {{-- ধাপ E: the page said “read the protocol” and gave nobody a way to read it. --}}
+            <div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+                <a href="{{ route('safety.handover') }}"
+                   class="inline-flex items-center gap-1.5 h-11 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg font-semibold">
+                    <span class="material-symbols-outlined text-[18px]">policy</span>
+                    পুরো পলিসি পড়ুন · Read the handover policy
+                </a>
+                <a href="#verification"
+                   class="inline-flex items-center gap-1.5 h-11 px-space-lg rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg">
+                    <span class="material-symbols-outlined text-[18px]">fact_check</span>
+                    ধাপে ধাপে কী হয়
+                </a>
+            </div>
         </div>
     </section>
 
@@ -80,6 +93,12 @@
                         <span class="material-symbols-outlined text-[18px]">check_circle</span>
                         <span class="font-label-sm text-label-sm font-semibold">Instant gift verification</span>
                     </div>
+
+                    <a href="{{ route('safety.handover') }}"
+                       class="w-full h-11 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">policy</span>
+                        পুরো পলিসি পড়ুন · Read the handover policy
+                    </a>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm w-full pt-space-sm">
                         <div class="bg-surface-container-low rounded-xl p-space-sm flex flex-col items-center">

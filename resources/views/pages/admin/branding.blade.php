@@ -433,7 +433,7 @@
 </div>
 <!-- Distance Badge -->
 <div class="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded-lg bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-sm text-label-sm shadow-sm">
-                0.4 km away
+                ধানমন্ডি · Dhanmondi
               </div>
 </div>
 <!-- Card Meta -->

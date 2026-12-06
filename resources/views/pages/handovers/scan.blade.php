@@ -129,11 +129,18 @@
                 <div class="absolute inset-0 bg-primary/10 pointer-events-none animate-pulse"></div>
             </div>
 
-            <!-- Recognition badge -->
-            <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary shadow-lg">
-                <span class="material-symbols-outlined text-[16px] text-primary-fixed">verified</span>
-                <span class="font-label-md text-label-md font-semibold">Pass Detected • কোড সনাক্ত হয়েছে</span>
-            </div>
+            <!-- Recognition badge — only true when a token really arrived and matched -->
+            @if($matched)
+                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-on-primary shadow-lg">
+                    <span class="material-symbols-outlined text-[16px] text-primary-fixed">verified</span>
+                    <span class="font-label-md text-label-md font-semibold">Pass Detected • কোড সনাক্ত হয়েছে</span>
+                </div>
+            @else
+                <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-inverse-surface/80 text-surface shadow-lg">
+                    <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span>
+                    <span class="font-label-md text-label-md font-semibold">স্ক্যানার প্রস্তুত • দাতার পাসটি ফ্রেমে ধরুন</span>
+                </div>
+            @endif
 
             <div class="mt-2 flex flex-col items-center gap-0.5 text-center">
                 <p class="font-body-sm text-body-sm text-surface font-medium drop-shadow">
@@ -154,6 +161,12 @@
 
         <div class="w-12 h-1.5 rounded-full bg-outline-variant/50 self-center"></div>
 
+        @if($errors->any())
+            <div class="rounded-xl bg-error-container px-3 py-2 font-label-sm text-label-sm text-on-error-container">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
         <!-- Match header -->
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -161,8 +174,10 @@
                     <span class="material-symbols-outlined text-[20px]">check_circle</span>
                 </div>
                 <div class="flex flex-col min-w-0">
-                    <span class="font-title-sm text-title-sm text-on-surface">QR Code Matched!</span>
-                    <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium">হস্তান্তর পাস সফলভাবে পাওয়া গেছে</span>
+                    <span class="font-title-sm text-title-sm text-on-surface">{{ $matched ? 'QR Code Matched!' : 'QR এখনো পড়া হয়নি · Not scanned yet' }}</span>
+                    <span class="font-bilingual-hint text-bilingual-hint text-primary font-medium">
+                        {{ $matched ? 'হস্তান্তর পাস সফলভাবে পাওয়া গেছে' : 'নিচে কোড লিখে হস্তান্তর শেষ করতে পারবেন' }}
+                    </span>
                 </div>
             </div>
             <div class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold flex items-center gap-1 shrink-0">
@@ -191,11 +206,13 @@
             </div>
         </div>
 
-        <!-- Handover code -->
-        <div class="flex flex-col gap-1.5">
+        <!-- Handover code — the 6 digits are typed here, so they must be inside the form that
+             posts to handovers.verify. ধাপ E: the field used to sit outside every form. -->
+        <form method="POST" action="{{ route('handovers.verify', $handover) }}" class="flex flex-col gap-1.5">
+            @csrf
             <div class="flex items-center justify-between px-1">
                 <span class="font-label-sm text-label-sm text-on-surface-variant">Verified Handover Code</span>
-                <span class="font-bilingual-hint text-bilingual-hint text-primary-container font-medium">স্বয়ংক্রিয় কোড যাচাইকৃত</span>
+                <span class="font-bilingual-hint text-bilingual-hint text-primary-container font-medium">{{ $matched ? 'পাস মিলেছে — কোড লিখে শেষ করুন' : 'কোড হাতে লিখে যাচাই হবে' }}</span>
             </div>
             <p class="font-body-sm text-body-sm text-on-surface-variant px-1">
                 এই স্ক্রিনে কোডটি দেখানো হয় না — কেউ পাশ থেকে দেখে ফেলতে পারে। দাতা নিজের পাস খুলে ছয়টি
@@ -217,14 +234,12 @@
 
         <!-- Actions -->
         <div class="flex flex-col gap-2 pt-1">
-            <form method="POST" action="{{ route('handovers.verify', $handover) }}">
-                @csrf
                 <button type="submit"
                         class="w-full h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md active:bg-primary-container active:scale-[0.99] transition-all">
                     <span>Confirm Handover &amp; Say Thanks</span>
                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </button>
-            </form>
+        </form>
 
             <a href="{{ route('handovers.pin', $handover) }}"
                class="w-full h-10 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 active:bg-surface-container transition-colors">

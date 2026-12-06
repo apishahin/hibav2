@@ -48,7 +48,7 @@
                     <span class="material-symbols-outlined text-[14px]">location_on</span>
                     {{-- ধাপ B: a measured distance when this viewer has a position, otherwise the
                          area alone — the old line printed the seeded sort weight as "km away". --}}
-                    {{ $listing->area }}@if($dist) • {{ $dist['label'] }} দূরে@endif
+                    {{ $listing->area ?: 'এলাকা দেওয়া হয়নি' }}@if(! $listing->location_id)<span class="text-tertiary"> · যাচাই হয়নি</span>@endif@if($dist) • {{ $dist['label'] }} দূরে@endif
                 </span>
                 <span class="text-on-surface-variant">{{ $listing->published_at?->diffForHumans(short: true) ?? 'just now' }}</span>
             </div>

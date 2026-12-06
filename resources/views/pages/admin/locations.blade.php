@@ -20,6 +20,86 @@
         </div>
     @endif
 
+    @if(session('status'))
+        <div class="rounded-xl bg-primary-fixed text-on-primary-fixed px-space-lg py-space-sm mb-space-lg font-label-lg text-label-lg">{{ session('status') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="rounded-xl bg-error-container text-on-error-container px-space-lg py-space-sm mb-space-lg font-label-lg text-label-lg">{{ session('error') }}</div>
+    @endif
+
+    {{-- ───────────── ধাপ E: এলাকা মিলানো বাকি ─────────────
+         These rows still hold free text ("Civic Hall", "Shantinagar") with no node behind it.
+         The app prints "এলাকা যাচাই হয়নি" for them and never invents a distance. A steward
+         points each one at the right place here — or the member does it from their profile. --}}
+    <section class="rounded-xl bg-surface-container-lowest shadow-sm mb-space-xl overflow-hidden">
+        <div class="px-space-lg py-space-md flex flex-wrap items-center justify-between gap-space-sm border-b border-outline-variant/40">
+            <div class="flex items-center gap-space-sm">
+                <span class="material-symbols-outlined text-[22px] text-tertiary">link_off</span>
+                <div>
+                    <h2 class="font-title-sm text-title-sm text-on-surface">এলাকা মিলানো বাকি</h2>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">
+                        {{ $unmappedCounts['users'] }} জন সদস্য · {{ $unmappedCounts['listings'] }} টি উপহার — এদের লেখা এলাকা কোনো নোডের সাথে মেলেনি।
+                    </p>
+                </div>
+            </div>
+            @if($unmappedCounts['users'] + $unmappedCounts['listings'] === 0)
+                <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+                    <span class="material-symbols-outlined text-[16px]">check_circle</span> সব মিলে গেছে
+                </span>
+            @endif
+        </div>
+
+        @if($unmappedCounts['users'] + $unmappedCounts['listings'] > 0)
+            <div class="divide-y divide-outline-variant/30">
+                @foreach($unmappedUsers as $person)
+                    <form method="POST" action="{{ route('admin.locations.assign-area') }}"
+                          class="px-space-lg py-space-sm flex flex-col lg:flex-row lg:items-center gap-space-sm">
+                        @csrf
+                        <input type="hidden" name="kind" value="user"/>
+                        <input type="hidden" name="id" value="{{ $person->id }}"/>
+                        <div class="min-w-0 lg:w-64">
+                            <p class="font-label-lg text-label-lg text-on-surface truncate">{{ $person->name }}</p>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                সদস্য · লিখেছেন: <span class="font-semibold text-tertiary">“{{ $person->area }}”</span>
+                            </p>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <x-location-picker name="location_id" :detect="false"/>
+                        </div>
+                        <button type="submit" class="h-10 px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md shrink-0">
+                            মিলিয়ে দিন
+                        </button>
+                    </form>
+                @endforeach
+
+                @foreach($unmappedListings as $gift)
+                    <form method="POST" action="{{ route('admin.locations.assign-area') }}"
+                          class="px-space-lg py-space-sm flex flex-col lg:flex-row lg:items-center gap-space-sm">
+                        @csrf
+                        <input type="hidden" name="kind" value="listing"/>
+                        <input type="hidden" name="id" value="{{ $gift->id }}"/>
+                        <div class="min-w-0 lg:w-64">
+                            <p class="font-label-lg text-label-lg text-on-surface truncate">{{ $gift->title }}</p>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant">
+                                উপহার · লেখা: <span class="font-semibold text-tertiary">“{{ $gift->area }}”</span>
+                            </p>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <x-location-picker name="location_id" :detect="false"/>
+                        </div>
+                        <button type="submit" class="h-10 px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md shrink-0">
+                            মিলিয়ে দিন
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+            <p class="px-space-lg py-space-sm font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low">
+                যতক্ষণ মিলছে না, এই সদস্যদের প্রোফাইলে <strong>“এলাকা যাচাই হয়নি”</strong> লেখা থাকে আর কোথাও দূরত্বের দাবি আসে না —
+                তবে তাঁদের উপহার পাবলিক তালিকায় দেখা যায়, লেখা এলাকার নাম সহ।
+            </p>
+        @endif
+    </section>
+
     {{-- Totals: what the tree actually holds, never a rounded "100% mapped". --}}
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-xl">
         @foreach([
