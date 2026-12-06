@@ -52,7 +52,11 @@ class CivicHonors
     {
         return [
             'gifts' => (int) $this->member->gifts_given_count,
-            'kg' => rtrim(rtrim(number_format((float) $this->member->waste_diverted_kg, 1, '.', ''), '0'), '.'),
+            // ধাপ G: the same figure the profile and the public page print — the weight of the
+            // gifts on the ledger. The stored counter used to say 19.5 kg here and 12 kg there.
+            'kg' => rtrim(rtrim(number_format(
+                (float) $this->member->listings()->whereNotNull('published_at')->sum('item_weight_kg'), 1, '.', ''
+            ), '0'), '.'),
             'duas' => (int) $this->member->duas_received_count,
         ];
     }

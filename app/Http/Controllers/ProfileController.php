@@ -50,7 +50,11 @@ class ProfileController extends Controller
             ->latest()
             ->get();
 
-        $waste = (float) ($user->waste_diverted_kg ?: $listings->sum('item_weight_kg'));
+        // ধাপ G: one source of truth. This used to be "the stored counter if it is non-zero,
+        // otherwise the sum of the rows", so the same member showed different numbers in
+        // different places (19.5 kg of seeded history here, 6 kg of real gifts one page over).
+        // The gifts are the ledger; the counter is only a memo of completed handovers.
+        $waste = (float) $listings->sum('item_weight_kg');
 
         return view('pages.profile.show', [
             'member' => $user,
@@ -69,6 +73,65 @@ class ProfileController extends Controller
             'nextHonor' => $this->nextHonor($user),
             'ward' => $user->ward,
             'tab' => $request->query('tab', 'gifts'),
+        ]);
+    }
+
+    /**
+     * GET /neighbours/{user} — the public face of a giver.
+     *
+     * ধাপ G: a name anywhere on the site (a gift card, a gift page, a story) now opens this page,
+     * so a neighbour can see what that person has actually given — not a badge with no evidence
+     * behind it. Only what is already public on the gift surfaces is shown: the display name,
+     * the area, the gifts that are (or were) listed, and the gratitude they received. Phone
+     * numbers, coordinates and the proxy token are never read here.
+     */
+    public function publicProfile(Request $request, User $user): View
+    {
+        abort_unless($user->is_active ?? true, 404);
+
+        // Gifts this neighbour has published, newest first. A removed or draft listing stays out.
+        $given = Listing::with(['location', 'safeHub'])
+            ->where('user_id', $user->id)
+            ->whereNotNull('published_at')
+            ->latest('published_at')
+            ->get();
+
+        // Gratitude notes hang off the handover, not the listing — `note_text` is the body.
+        $duas = GratitudeNote::with(['author', 'handover.listing'])
+            ->where('recipient_id', $user->id)
+            ->where('is_public', true)
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $completed = $given->filter(fn ($listing) => in_array($listing->claim_status, ['completed', 'claimed'], true));
+
+        $categories = $given->groupBy('category')
+            ->map(fn ($rows) => $rows->count())
+            ->sortDesc()
+            ->take(6);
+
+        // Same rule as the member's own desk: the weight of the gifts shown below is the number.
+        $weight = (float) $given->sum('item_weight_kg');
+
+        return view('pages.profile.public', [
+            'member' => $user,
+            'given' => $given,
+            'available' => $given->filter(fn ($l) => $l->claim_status === 'available'),
+            'completed' => $completed,
+            'duas' => $duas,
+            'categories' => $categories,
+            'stats' => [
+                'gifts' => $given->count(),
+                'completed' => $completed->count(),
+                'duas' => $duas->count(),
+                'waste' => $weight,
+                'karma' => $user->karma_points,
+                'since' => $user->created_at,
+            ],
+            'handedOverKg' => $this->handedOverKg($user),
+            'honors' => $this->honors($user, $given->count(), $weight),
+            'isSelf' => $request->user()?->id === $user->id,
         ]);
     }
 
@@ -181,7 +244,19 @@ class ProfileController extends Controller
      * Badge thresholds, mirroring the five honors shown on the design.
      * Each returns [unlocked, label, bangla, requirement, icon, tone].
      */
-    private function honors(User $user, int $listingCount): array
+    /**
+     * How much of the member's weight sits on handovers that actually finished — the honest
+     * backing for the "বাঁচানো জিনিস" tile, which otherwise counts a gift that never left.
+     */
+    private function handedOverKg(User $user): float
+    {
+        return (float) Handover::where('donor_id', $user->id)
+            ->where('status', 'verified')
+            ->join('listings', 'listings.id', '=', 'handovers.listing_id')
+            ->sum('listings.item_weight_kg');
+    }
+
+    private function honors(User $user, int $listingCount, float $divertedKg = 0.0): array
     {
         $gifts = max($user->gifts_given_count, $listingCount);
 
@@ -222,8 +297,9 @@ class ProfileController extends Controller
                 'bn' => 'শূন্য-অপচয় নায়ক',
                 'icon' => 'eco',
                 'requirement' => '15 kg Diverted',
-                'unlocked' => (float) $user->waste_diverted_kg >= 15,
-                'progress' => min(100, (int) round((float) $user->waste_diverted_kg / 15 * 100)),
+                // Uses the figure the page prints, not the seeded counter.
+                'unlocked' => $divertedKg >= 15,
+                'progress' => min(100, (int) round($divertedKg / 15 * 100)),
                 'tone' => 'bg-primary-fixed text-primary',
             ],
             [

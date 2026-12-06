@@ -70,7 +70,9 @@
                         {{ $giver->avatarGlyph() }}
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-label-sm text-label-sm font-semibold text-on-surface">{{ $giver->name }}</span>
+                        <a href="{{ route('neighbours.show', $giver) }}"
+                           class="font-label-sm text-label-sm font-semibold text-on-surface hover:text-primary hover:underline"
+                           title="{{ $giver->name }}-এর দেওয়া উপহারগুলো">{{ $giver->name }}</a>
                         <span class="font-bilingual-hint text-[10px] text-on-surface-variant">{{ $giver->trustLine() }}</span>
                     </div>
                 </div>

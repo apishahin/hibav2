@@ -94,6 +94,11 @@ Route::middleware('auth')->group(function () {
 */
 Route::get('/give-an-item', [ListingController::class, 'create'])->name('listings.create');
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+
+// ধাপ G: a giver's public page — what they have given so far. Deliberately outside the auth
+// group: a neighbour's giving history is public, like a noticeboard, with no login and no
+// private detail. (It sat inside the group at first and silently asked for a login.)
+Route::get('/neighbours/{user}', [\App\Http\Controllers\ProfileController::class, 'publicProfile'])->name('neighbours.show');
 Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->middleware('auth')->name('listings.edit');
 Route::post('/listings/{listing}/edit', [ListingController::class, 'update'])->middleware('auth')->name('listings.update');
 Route::post('/listings/{listing}/toggle', [ListingController::class, 'toggle'])->middleware('auth')->name('listings.toggle');

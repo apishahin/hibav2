@@ -131,7 +131,9 @@
                                 {{-- Who thanks whom: the author is grateful to the recipient.
                                      The arrow was the other way round and read as if the donor
                                      were thanking the neighbour. --}}
-                                {{ $author->name }} → {{ $recipientUser->name }}
+                                <a href="{{ route('neighbours.show', $author) }}" class="hover:text-primary hover:underline">{{ $author->name }}</a>
+                                →
+                                <a href="{{ route('neighbours.show', $recipientUser) }}" class="hover:text-primary hover:underline">{{ $recipientUser->name }}</a>
                             </p>
                         @endif
                     </blockquote>

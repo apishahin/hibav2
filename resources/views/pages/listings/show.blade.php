@@ -108,7 +108,12 @@
                 <div class="flex flex-wrap items-center gap-y-1 gap-x-space-md font-body-sm text-body-sm text-on-surface-variant">
                     <span class="flex items-center gap-1 text-on-surface font-medium min-w-0">
                         <span class="material-symbols-outlined text-[18px] text-primary">person_check</span>
-                        <span class="truncate">{{ $giver?->name ?? 'প্রতিবেশী' }}</span>
+                        @if($giver)
+                            <a href="{{ route('neighbours.show', $giver) }}" class="truncate hover:text-primary hover:underline"
+                               title="{{ $giver->name }}-এর দেওয়া উপহারগুলো">{{ $giver->name }}</a>
+                        @else
+                            <span class="truncate">প্রতিবেশী</span>
+                        @endif
                     </span>
                     <span class="flex items-center gap-1 min-w-0">
                         <span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
