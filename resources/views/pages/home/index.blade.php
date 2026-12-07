@@ -17,17 +17,17 @@
             <div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-lg">
                 <div class="inline-flex items-center gap-space-xs bg-surface-container-lowest px-space-md py-space-xs rounded-full shadow-sm text-on-surface">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
-                    <span class="font-label-sm text-label-sm font-semibold tracking-wide uppercase text-primary">Civic Mutual Aid Network</span>
+                    <x-ui.t key="home.eyebrow" class="font-label-sm text-label-sm font-semibold tracking-wide uppercase text-primary" :hint="false"/>
                     <span class="text-outline-variant">•</span>
-                    <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-medium">বাংলাদেশ জুড়ে নিঃশর্ত উপহার প্ল্যাটফর্ম</span>
+                    <x-ui.t key="home.eyebrowHint" class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-medium" :hint="false"/>
                 </div>
                 <div class="inline-flex items-center gap-space-xs bg-surface-container-high/80 backdrop-blur-md px-space-md py-space-xs rounded-full shadow-sm">
                     <span class="material-symbols-outlined text-[18px] text-secondary">location_on</span>
-                    <span class="font-label-md text-label-md text-on-surface font-semibold">Active Hub: Dhaka City</span>
+                    <x-ui.t key="home.activeHub" class="font-label-md text-label-md text-on-surface font-semibold" :hint="false"/>
                     {{-- Count comes from the DB (HomeController $totalCount); the "1,240" in the
                  original screen was invented, so it is only used as a label when the
                  live figure is bigger than what the feed can show. --}}
-                    <span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded-full">{{ number_format($totalCount) }} gifts ready</span>
+                    <span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest px-2 py-0.5 rounded-full">{{ \App\Support\Lang::number($totalCount) }} <x-ui.t key="home.giftsReady" :hint="false"/></span>
                 </div>
             </div>
 
@@ -42,13 +42,12 @@
                             <span class="text-primary font-extrabold">receive what you need</span> <br/>
                             with dignity.
                         </h1>
-                        <p class="font-headline-sm text-headline-sm text-primary-container font-medium mt-space-xs">
-                            সম্মান ও ভালোবাসায় মুক্ত উপহারের নাগরিক মেলবন্ধন
-                        </p>
+                        <x-ui.t key="home.heroSub" class="font-headline-sm text-headline-sm text-primary-container font-medium mt-space-xs" :hint="false"/>
                     </div>
 
-                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
-                        Hiba is a 100% free, neighbor-to-neighbor gifting network across Bangladesh. Zero platform fees, zero buying or selling, and no patronizing charity. Simply neighbors sharing abundance with respect.
+                    @php $heroBody = \App\Support\UiStrings::pair('home.heroBody'); @endphp
+                    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed" lang="{{ $heroBody['lang'] }}">
+                        {{ $heroBody['primary'] }}
                     </p>
 
                     <!-- Primary CTAs -->
@@ -56,7 +55,7 @@
                         <a class="inline-flex items-center justify-center gap-space-xs px-space-xl py-space-md rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary hover:shadow-lg transition-all transform hover:-translate-y-0.5"
                            data-path="give-an-item" href="{{ route('listings.create') }}">
                             <span class="material-symbols-outlined text-[22px]">volunteer_activism</span>
-                            <span>+ Give an Item <span class="font-bilingual-hint text-bilingual-hint opacity-95">/ উপহার দিন</span></span>
+                            <span>+ <x-ui.t key="nav.give" :hint="false"/></span>
                         </a>
                         <a class="inline-flex items-center justify-center gap-space-xs px-space-xl py-space-md rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-high transition-all" href="#discovery-feed">
                             <span class="material-symbols-outlined text-[20px] text-primary">search</span>

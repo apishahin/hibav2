@@ -20,6 +20,8 @@ class User extends Authenticatable
         'role', 'avatar_initial', 'area', 'phone', 'bio', 'trust_label',
         // step B: the location tree, the privacy-safe coordinates and the new profile fields
         'location_id', 'latitude', 'longitude', 'name_bn',
+        // step O: the member's language ('en' | 'bn' | null = follow the platform default)
+        'locale',
     ];
 
     protected $hidden = [

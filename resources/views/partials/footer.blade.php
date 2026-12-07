@@ -8,35 +8,36 @@
                     <img alt="Hiba Community Logo" class="h-8 w-auto object-contain" src="/images/logo.png"/>
                     <span class="font-headline-sm text-headline-sm text-primary">Hiba</span>
                 </div>
-                <p class="font-body-md text-body-md text-on-surface-variant max-w-md">A pure peer-to-peer reciprocal gifting and mutual aid ecosystem empowering neighborhoods across Bangladesh. Built with civic dignity, transparent accountability, and unconditional goodwill.</p>
+                @php $footerTagline = \App\Support\UiStrings::pair('footer.tagline'); @endphp
+                <p class="font-body-md text-body-md text-on-surface-variant max-w-md" lang="{{ $footerTagline['lang'] }}">{{ $footerTagline['primary'] }}</p>
                 <div class="inline-flex items-center gap-space-xs bg-surface-container-high px-space-md py-space-xs rounded-full w-fit">
                     <span class="material-symbols-outlined text-[16px] text-secondary">volunteer_activism</span>
-                    <span class="font-label-sm text-label-sm text-on-surface font-semibold">Zero fees, zero profit, 100% community free giving</span>
+                    <x-ui.t key="footer.zeroFees" class="font-label-sm text-label-sm text-on-surface font-semibold" :hint="false"/>
                 </div>
             </div>
 
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-sm text-title-sm text-on-surface">Community</h4>
+                <h4 class="font-title-sm text-title-sm text-on-surface"><x-ui.t key="footer.community" :hint="false"/></h4>
                 <nav class="flex flex-col gap-space-xs">
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="browse-items" href="{{ route('listings.index') }}">Browse Free Items</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="stories-and-gratitude" href="{{ route('stories.index') }}">Stories &amp; Gratitude Wall</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="campaigns" href="{{ route('campaigns.index') }}">Active Mutual Aid Drives</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="give-an-item" href="{{ route('listings.create') }}">List a Free Gift</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="browse-items" href="{{ route('listings.index') }}"><x-ui.t key="footer.browseItems" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="stories-and-gratitude" href="{{ route('stories.index') }}"><x-ui.t key="footer.storiesWall" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="campaigns" href="{{ route('campaigns.index') }}"><x-ui.t key="footer.drives" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="give-an-item" href="{{ route('listings.create') }}"><x-ui.t key="footer.listGift" :hint="false"/></a>
                 </nav>
             </div>
 
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-sm text-title-sm text-on-surface">Safety &amp; Trust</h4>
+                <h4 class="font-title-sm text-title-sm text-on-surface"><x-ui.t key="footer.safetyTrust" :hint="false"/></h4>
                 <nav class="flex flex-col gap-space-xs">
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}">6-Digit Handover Protocol</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}#verification">Neighbor Verification Rules</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="impact-and-transparency" href="{{ route('impact.index') }}">Civic Transparency Ledger</a>
-                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="admin-portal" href="{{ route('admin.dashboard') }}">Community Stewards (Admin)</a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}"><x-ui.t key="footer.protocol" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}#verification"><x-ui.t key="footer.verification" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="impact-and-transparency" href="{{ route('impact.index') }}"><x-ui.t key="footer.ledger" :hint="false"/></a>
+                    <a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="admin-portal" href="{{ route('admin.dashboard') }}"><x-ui.t key="footer.stewards" :hint="false"/></a>
                 </nav>
             </div>
 
             <div class="flex flex-col gap-space-sm">
-                <h4 class="font-title-sm text-title-sm text-on-surface">Active Hubs</h4>
+                <h4 class="font-title-sm text-title-sm text-on-surface"><x-ui.t key="footer.activeHubs" :hint="false"/></h4>
                 {{-- Counted from safe_hubs + listings. The old list printed five cities with
                      invented totals (1,420 / 580 / 310 / 240 / 190) while the database held
                      one hub; cities with no hub now say so instead of inventing a number. --}}
@@ -44,10 +45,11 @@
                     @forelse($footerHubs as $hub)
                         <li>
                             <a class="hover:text-primary transition-colors" href="{{ route('hubs.map') }}">{{ $hub->name_en }}{{ $hub->name_bn ? ' ('.$hub->name_bn.')' : '' }}</a>
-                            · {{ $hub->open_gifts_count }} {{ $hub->open_gifts_count === 1 ? 'open gift' : 'open gifts' }}
+                            · {{ \App\Support\Lang::number($hub->open_gifts_count) }}
+                            <x-ui.t :key="$hub->open_gifts_count === 1 ? 'footer.openGift' : 'footer.openGifts'" :hint="false"/>
                         </li>
                     @empty
-                        <li>এখনো কোনো হাব যোগ করা হয়নি — স্টুয়ার্ড প্যানেল থেকে যোগ করুন।</li>
+                        <li><x-ui.t key="footer.noHubs" :hint="false"/></li>
                     @endforelse
                 </ul>
             </div>
@@ -55,15 +57,15 @@
         </div>
 
         <div class="mt-space-xl pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md">
-            <p class="font-body-sm text-body-sm text-on-surface-variant">© {{ date('Y') }} Hiba (হীবা) Mutual Aid Foundation. Non-profit public interest infrastructure.</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant"><x-ui.t key="footer.copyright" :hint="false" :params="['year' => date('Y')]"/></p>
             <div class="flex items-center gap-space-md font-label-md text-label-md text-on-surface-variant">
-                <a class="hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}">Community Guidelines</a>
-                <a class="hover:text-primary transition-colors" data-path="impact-and-transparency" href="{{ route('impact.index') }}">Open Impact Metrics</a>
+                <a class="hover:text-primary transition-colors" data-path="safety-and-handover" href="{{ route('safety.index') }}"><x-ui.t key="footer.guidelines" :hint="false"/></a>
+                <a class="hover:text-primary transition-colors" data-path="impact-and-transparency" href="{{ route('impact.index') }}"><x-ui.t key="footer.metrics" :hint="false"/></a>
                 @guest
-                    <a class="hover:text-primary transition-colors" data-path="login" href="{{ route('login') }}">Portal Sign In</a>
+                    <a class="hover:text-primary transition-colors" data-path="login" href="{{ route('login') }}"><x-ui.t key="footer.signIn" :hint="false"/></a>
                 @else
                     <form method="POST" action="{{ route('logout') }}">@csrf
-                        <button type="submit" class="hover:text-primary transition-colors" data-path="logout">Sign Out</button>
+                        <button type="submit" class="hover:text-primary transition-colors" data-path="logout"><x-ui.t key="footer.signOut" :hint="false"/></button>
                     </form>
                 @endguest
             </div>

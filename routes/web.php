@@ -24,8 +24,17 @@ Route::get('/', HomeController::class)->name('home');
 // setting since the first batch. This makes the control honest: it stores the
 // reader's choice and returns them to the page they were on.
 Route::get('/locale/{locale}', function (string $locale) {
-    abort_unless(in_array($locale, ['en', 'bn'], true), 404);
+    abort_unless(in_array($locale, App\Support\Lang::SUPPORTED, true), 404);
+
+    // ধাপ O: the session copy makes the switch take effect on this very redirect; the column
+    // keeps it for the member's next device and next visit. Guests only get the session one,
+    // and it becomes theirs the moment they sign in (see LoginController).
     session(['locale' => $locale]);
+
+    if ($user = auth()->user()) {
+        $user->forceFill(['locale' => $locale])->saveQuietly();
+    }
+
     return back(fallback: route('home'));
 })->name('locale.switch');
 // Public mediator registry lookup — the QR printed on a mediator pass resolves
@@ -252,6 +261,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'languages'])->name('languages');
     Route::post('/languages', [\App\Http\Controllers\Admin\SettingsController::class, 'saveLanguages'])->name('languages.save');
+    // ধাপ O — reword any interface string, or put it back, without a deploy.
+    Route::post('/languages/strings', [\App\Http\Controllers\Admin\SettingsController::class, 'saveStrings'])->name('languages.strings.save');
+    Route::post('/languages/strings/reset', [\App\Http\Controllers\Admin\SettingsController::class, 'resetStrings'])->name('languages.strings.reset');
     Route::get('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'general'])->name('settings');
     Route::post('/general-settings', [\App\Http\Controllers\Admin\SettingsController::class, 'saveGeneral'])->name('settings.save');
 

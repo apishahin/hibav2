@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminSetting;
 use App\Models\Category;
+use App\Support\UiStrings;
 use App\Models\Ward;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -92,14 +93,66 @@ class SettingsController extends Controller
         return back()->with('status', 'Courier API settings saved.');
     }
 
-    public function languages(): View
+    public function languages(Request $request): View
     {
+        $search = trim((string) $request->query('q', ''));
+        $place = $request->query('place');
+        $place = in_array($place, UiStrings::places(), true) ? $place : null;
+
         return view('pages.admin.languages', [
             'default' => AdminSetting::get('locale.default', 'en'),
             'secondary' => AdminSetting::get('locale.secondary', 'bn'),
             'show_hints' => (bool) AdminSetting::get('locale.show_bilingual_hints', true),
             'categories' => Category::orderBy('position')->get(),
+            // ধাপ O — the interface strings the steward may reword, filtered by search/place.
+            'rows' => UiStrings::rows($search, $place),
+            'places' => UiStrings::places(),
+            'coverage' => UiStrings::coverage(),
+            'search' => $search,
+            'place' => $place,
         ]);
+    }
+
+    /**
+     * ধাপ O — save reworded interface strings.
+     *
+     * One form for the whole filtered list: an empty box puts the shipped wording back, and a
+     * box that still holds the shipped wording stores nothing, so "edited" means edited.
+     */
+    public function saveStrings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'strings' => ['nullable', 'array'],
+            'strings.*.en' => ['nullable', 'string', 'max:300'],
+            'strings.*.bn' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $changed = UiStrings::save($data['strings'] ?? [], $request->user()?->name);
+
+        // The whole request is answered from this catalogue — drop any rendered copies in this
+        // response path, and the remember-forever cache the settings layer keeps.
+        cache()->forget('admin.setting.'.UiStrings::SETTING);
+
+        return back()->with('status', $changed === 0
+            ? 'No wording changed.'
+            : $changed.' label'.($changed === 1 ? '' : 's').' updated. Every screen picks it up on the next page load.');
+    }
+
+    /** ধাপ O — put one label, or every label, back to the shipped wording. */
+    public function resetStrings(Request $request): RedirectResponse
+    {
+        $key = $request->input('key');
+
+        if ($key !== null && ! array_key_exists($key, UiStrings::CATALOGUE)) {
+            abort(404);
+        }
+
+        UiStrings::reset($key);
+        cache()->forget('admin.setting.'.UiStrings::SETTING);
+
+        return back()->with('status', $key === null
+            ? 'Every label is back to the shipped wording.'
+            : 'That label is back to the shipped wording.');
     }
 
     public function saveLanguages(Request $request): RedirectResponse

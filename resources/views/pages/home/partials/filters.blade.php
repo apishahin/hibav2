@@ -11,7 +11,8 @@
                 @php $isActive = $activeCategory === $category->slug; @endphp
                 <a href="{{ route('listings.index', array_filter(array_merge(request()->except(['category','page']), ['category' => $category->slug === 'all' ? null : $category->slug]))) }}"
                    class="category-pill {{ $isActive ? 'active' : '' }} shrink-0 px-space-md py-space-xs rounded-full font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm {{ $isActive ? 'bg-primary-container text-on-primary font-semibold' : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium' }}">
-                    <span>@if($category->glyph){{ $category->glyph }} @endif{{ $category->label }}</span>
+                    @php $catLabel = \App\Support\Lang::t($category->label, $category->label_bn); @endphp
+                    <span lang="{{ \App\Support\Lang::current() }}">@if($category->glyph){{ $category->glyph }} @endif{{ $catLabel }}</span>
                     <span class="text-xs {{ $isActive ? 'bg-surface-container-lowest/20 text-on-primary' : 'text-on-surface-variant bg-surface-container-high' }} px-1.5 py-0.5 rounded-full font-mono">{{ number_format($category->display_count) }}</span>
                 </a>
             @endforeach
@@ -40,7 +41,7 @@
                     <select name="location_id" onchange="this.form.submit()"
                             aria-label="Area"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm pl-9 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
-                        <option value="" @selected(! $selectedLocation)>সব এলাকা (All areas)</option>
+                        <option value="" @selected(! $selectedLocation)>{{ \App\Support\UiStrings::get('browse.allAreas') }}</option>
                         @foreach($divisions as $division)
                             <optgroup label="{{ $division->name_bn }} ({{ $division->name_en }})">
                                 <option value="{{ $division->id }}" @selected($selectedLocation === $division->id)>
@@ -61,7 +62,7 @@
                 <div class="relative inline-flex items-center">
                     <select name="condition" onchange="this.form.submit()"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
-                        <option value="all" @selected(request('condition', 'all') === 'all')>Condition: Any</option>
+                        <option value="all" @selected(request('condition', 'all') === 'all')>{{ \App\Support\UiStrings::get('browse.anyCondition') }}</option>
                         <option value="new" @selected(request('condition') === 'new')>Brand New (অব্যবহৃত)</option>
                         <option value="gently-used" @selected(request('condition') === 'gently-used')>Gently Used (খুব ভালো)</option>
                         <option value="functional" @selected(request('condition') === 'functional')>Functional / Works Well</option>
@@ -73,7 +74,7 @@
                 <div class="relative inline-flex items-center">
                     <select name="handover" onchange="this.form.submit()"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer">
-                        <option value="all" @selected(request('handover', 'all') === 'all')>Handover: Any Method</option>
+                        <option value="all" @selected(request('handover', 'all') === 'all')>{{ \App\Support\UiStrings::get('browse.anyHandover') }}</option>
                         <option value="pickup" @selected(request('handover') === 'pickup')>🤝 Safe In-Person Handover</option>
                         <option value="courier" @selected(request('handover') === 'courier')>🚚 Verified Courier Supported</option>
                     </select>
@@ -83,11 +84,11 @@
 
             <!-- Sort Control -->
             <div class="flex items-center gap-space-xs ml-auto">
-                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium hidden sm:inline">Sort:</span>
+                <span class="font-label-sm text-label-sm text-on-surface-variant font-medium hidden sm:inline"><x-ui.t key="browse.sort" :hint="false"/></span>
                 <div class="relative inline-flex items-center">
                     <select name="sort" onchange="this.form.submit()"
                             class="appearance-none bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-3 pr-8 py-2 rounded-lg shadow-sm focus:outline-none cursor-pointer font-medium">
-                        <option value="nearest" @selected(request('sort') === 'nearest')>Nearest to Me · আমার এলাকা আগে</option>
+                        <option value="nearest" @selected(request('sort') === 'nearest')>{{ \App\Support\UiStrings::get('browse.sortNearest') }}</option>
                         <option value="newest" @selected(request('sort') === 'newest')>Newly Listed First</option>
                         <option value="expiring" @selected(request('sort') === 'expiring')>Expiring / Urgent Handover</option>
                     </select>

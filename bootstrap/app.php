@@ -29,10 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\MaintenanceMode::class,
         ]);
 
-        // v2 screen 47: idle timeout + mandatory-2FA gate for privileged roles.
-        // Appended globally so every authenticated request honours the policy
-        // saved on the security screen — no route has to opt in.
+        // ধাপ O: the reader's language is settled first among our own middleware, so every
+        // screen and every notice below is already in the right language.
+        //
+        // It must run *after* Laravel's own web stack, not before: `prepend` put it ahead of
+        // StartSession, so it read an empty session and the interface fell back to English —
+        // the labels looked right (views run later, when the session exists) but `<html lang>`
+        // did not. A browser run caught it; the tests could not, because a test hands the same
+        // session store over before the request begins.
         $middleware->web(append: [
+            \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\EnforceAuthPolicy::class,
         ]);
     })

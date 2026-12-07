@@ -130,15 +130,18 @@ class HibaSeeder extends Seeder
         ]);
 
         // ----------------------------------------------------------- categories
+        // ধাপ O: both language names from the start. `label_bn` existed on the table and on the
+        // admin screen but was never filled, so the category row stayed English on a Bangla page
+        // while the gifts underneath were Bangla.
         $categories = [
-            ['slug' => 'all', 'label' => 'All Items', 'glyph' => null, 'display_count' => 1240, 'position' => 0],
-            ['slug' => 'winter_warmth', 'label' => 'Winter Warmth', 'glyph' => '❄️', 'display_count' => 342, 'position' => 1],
-            ['slug' => 'books_study', 'label' => 'Books & Study', 'glyph' => '📚', 'display_count' => 218, 'position' => 2],
-            ['slug' => 'kids_baby', 'label' => 'Kids & Baby', 'glyph' => '🍼', 'display_count' => 184, 'position' => 3],
-            ['slug' => 'home_kitchen', 'label' => 'Home & Kitchen', 'glyph' => '🍳', 'display_count' => 165, 'position' => 4],
-            ['slug' => 'electronics', 'label' => 'Electronics', 'glyph' => '💻', 'display_count' => 98, 'position' => 5],
-            ['slug' => 'medical_mobility', 'label' => 'Medical & Mobility', 'glyph' => '🩹', 'display_count' => 64, 'position' => 6],
-            ['slug' => 'food_pantry', 'label' => 'Free Food / Pantry', 'glyph' => '🍲', 'display_count' => 112, 'position' => 7],
+            ['slug' => 'all', 'label' => 'All Items', 'label_bn' => 'সব উপহার', 'glyph' => null, 'display_count' => 1240, 'position' => 0],
+            ['slug' => 'winter_warmth', 'label' => 'Winter Warmth', 'label_bn' => 'শীতের উষ্ণতা', 'glyph' => '❄️', 'display_count' => 342, 'position' => 1],
+            ['slug' => 'books_study', 'label' => 'Books & Study', 'label_bn' => 'বই ও পড়াশোনা', 'glyph' => '📚', 'display_count' => 218, 'position' => 2],
+            ['slug' => 'kids_baby', 'label' => 'Kids & Baby', 'label_bn' => 'শিশু ও বাচ্চা', 'glyph' => '🍼', 'display_count' => 184, 'position' => 3],
+            ['slug' => 'home_kitchen', 'label' => 'Home & Kitchen', 'label_bn' => 'ঘর ও রান্নাঘর', 'glyph' => '🍳', 'display_count' => 165, 'position' => 4],
+            ['slug' => 'electronics', 'label' => 'Electronics', 'label_bn' => 'ইলেকট্রনিক্স', 'glyph' => '💻', 'display_count' => 98, 'position' => 5],
+            ['slug' => 'medical_mobility', 'label' => 'Medical & Mobility', 'label_bn' => 'চিকিৎসা ও চলাচল', 'glyph' => '🩹', 'display_count' => 64, 'position' => 6],
+            ['slug' => 'food_pantry', 'label' => 'Free Food / Pantry', 'label_bn' => 'খাদ্য ও প্যান্ট্রি', 'glyph' => '🍲', 'display_count' => 112, 'position' => 7],
         ];
         foreach ($categories as $c) {
             Category::updateOrCreate(['slug' => $c['slug']], $c);

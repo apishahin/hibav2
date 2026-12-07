@@ -15,13 +15,14 @@
             <div class="flex flex-col">
                 <div class="inline-flex items-center gap-space-xs text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider mb-1">
                     <span class="material-symbols-outlined text-[18px]">inventory_2</span>
-                    <span>Civic Mutual Aid Network</span>
+                    <x-ui.t key="home.eyebrow" :hint="false"/>
                 </div>
                 <h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">
-                    Browse Free Gifts in Dhaka
+                    <span class="hidden sm:inline"><x-ui.t key="browse.title" :hint="false"/></span>
+                    <span class="sm:hidden"><x-ui.t key="browse.titleShort" :hint="false"/></span>
                 </h1>
                 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant font-medium">
-                    ঢাকা ও আশেপাশের এলাকার সচল উপহার
+                    <x-ui.t key="browse.subtitle" :hint="false"/>
                 </p>
             </div>
 
@@ -43,16 +44,16 @@
         <div class="max-w-[1280px] mx-auto px-margin">
             <div class="flex items-center justify-between mb-space-md">
                 <div class="flex items-baseline gap-space-xs">
-                    <h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Available Free Gifts</h2>
-                    <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant hidden sm:inline">• {{ number_format($totalCount) }} সচল উপহার</span>
+                    <h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight"><x-ui.t key="home.section.gifts" :hint="false"/></h2>
+                    <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant hidden sm:inline">• {{ \App\Support\Lang::number($totalCount) }} <x-ui.t key="browse.activeGifts" :hint="false"/></span>
                 </div>
-                <span class="font-label-sm text-label-sm text-primary font-semibold">Showing {{ $listings->count() }} of {{ number_format($listings->total()) }}</span>
+                <span class="font-label-sm text-label-sm text-primary font-semibold"><x-ui.t key="browse.showingOf" :hint="false" :params="['shown' => \App\Support\Lang::number($listings->count()), 'total' => \App\Support\Lang::number($listings->total())]"/></span>
             </div>
 
             @if($listings->isEmpty())
                 <div class="bg-surface-container-lowest rounded-2xl shadow-sm p-space-2xl flex flex-col items-center text-center gap-space-sm">
                     <span class="material-symbols-outlined text-[40px] text-outline">search_off</span>
-                    <h3 class="font-title-md text-title-md text-on-surface font-bold">No free gifts match those filters yet</h3>
+                    <h3 class="font-title-md text-title-md text-on-surface font-bold"><x-ui.t key="browse.empty" :hint="false"/></h3>
                     <p class="font-body-sm text-body-sm text-on-surface-variant">এই ফিল্টারে এখন কোনো উপহার নেই। ফিল্টার পরিবর্তন করে দেখুন।</p>
                     <a href="{{ route('listings.index') }}" class="mt-space-xs inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all">
                         <span class="material-symbols-outlined text-[18px]">refresh</span>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Support\Lang;
+
 use App\Http\Controllers\Controller;
 use App\Support\AuthPolicy;
 use Illuminate\Contracts\View\View;
@@ -66,6 +68,13 @@ class LoginController extends Controller
 
         RateLimiter::clear($key);
         $request->session()->regenerate();
+
+        // ধাপ O: a member who picked Bangla before signing in keeps it, and one who never
+        // picked gets their saved preference — the session copy is only the visit's choice.
+        if ($user = auth()->user()) {
+            $picked = session('locale');
+            $user->forceFill(['locale' => in_array($picked, Lang::SUPPORTED, true) ? $picked : $user->locale])->saveQuietly();
+        }
 
         // Remember the member's choice so the form opens with the same answer next
         // time — a re-login can mean another paid OTP. Stored on the user row and

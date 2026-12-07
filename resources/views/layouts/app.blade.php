@@ -29,6 +29,7 @@
     <main class="w-full bg-surface min-h-screen overflow-x-hidden">
         @yield('content')
     </main>
+    @include('partials.language-switch', ['floating' => true])
     @include('partials.instant-nav')
     @stack('scripts')
 </body>
@@ -46,7 +47,7 @@
                     <div id="flash-status" class="pointer-events-auto flex items-start gap-2 px-space-sm py-2.5 rounded-xl bg-primary text-on-primary shadow-lg font-label-md text-label-md">
                         <span class="material-symbols-outlined text-[18px] shrink-0">check_circle</span>
                         <p class="min-w-0 flex-1">{{ session('status') }}</p>
-                        <button type="button" onclick="document.getElementById('flash-status').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="বন্ধ করুন">
+                        <button type="button" onclick="document.getElementById('flash-status').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="{{ \App\Support\UiStrings::get('common.close') }}">
                             <span class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>
@@ -59,7 +60,7 @@
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
-                        <button type="button" onclick="document.getElementById('flash-error').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="বন্ধ করুন">
+                        <button type="button" onclick="document.getElementById('flash-error').remove()" class="shrink-0 opacity-80 hover:opacity-100" aria-label="{{ \App\Support\UiStrings::get('common.close') }}">
                             <span class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>

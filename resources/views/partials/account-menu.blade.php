@@ -31,27 +31,29 @@
     $rowIcon = 'material-symbols-outlined text-[19px] text-on-surface-variant shrink-0';
     $badge = 'ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] flex items-center justify-center';
 
+    // ধাপ O: the labels come from the catalogue, so the steward can reword them, and the
+    // reader's language is the primary line with the other one as the small hint.
     $links = [
-        ['person', 'প্রোফাইল ও ব্যাজ', 'Profile & badges', route('profile.show'), null],
-        ['inventory_2', 'আমার উপহার', 'My gifts', route('dashboard'), null],
-        ['handshake', 'হস্তান্তর ডেস্ক', 'Handover desk', route('requests.index'), null],
-        ['chat_bubble', 'বার্তা', 'Messages', route('messages.index'), $unreadMessages],
-        ['bookmark', 'সংরক্ষিত উপহার', 'Saved gifts', route('saved.index'), null],
-        ['notifications', 'বিজ্ঞপ্তি', 'Notifications', route('notifications.index'), $unreadNotifications],
-        ['volunteer_activism', 'কৃতজ্ঞতা ও স্টোরি', 'Gratitude & stories', route('stories.index'), null],
-        ['workspace_premium', 'সম্মাননা ও সনদ', 'Honors & certificate', route('honors.show'), null],
+        ['person', 'menu.profile', route('profile.show'), null],
+        ['inventory_2', 'menu.myGifts', route('dashboard'), null],
+        ['handshake', 'menu.handoverDesk', route('requests.index'), null],
+        ['chat_bubble', 'menu.messages', route('messages.index'), $unreadMessages],
+        ['bookmark', 'menu.saved', route('saved.index'), null],
+        ['notifications', 'menu.notifications', route('notifications.index'), $unreadNotifications],
+        ['volunteer_activism', 'menu.gratitude', route('stories.index'), null],
+        ['workspace_premium', 'menu.honors', route('honors.show'), null],
     ];
 
     $settingsLinks = [
-        ['manage_accounts', 'সেটিংস ও গোপনীয়তা', 'Settings & privacy', route('profile.account')],
-        ['translate', 'ভাষা', 'Language', route('locale.switch', session('locale', AdminSetting::get('locale.default', 'en')) === 'bn' ? 'en' : 'bn')],
+        ['manage_accounts', 'menu.settings', route('profile.account')],
+        ['translate', 'menu.language', route('locale.switch', \App\Support\Lang::isBangla() ? 'en' : 'bn')],
     ];
     $isSteward = in_array($user->role, ['steward', 'admin', 'super_admin'], true);
 @endphp
 
 <div id="{{ $menuId }}"
      class="hidden {{ $panelPosition }} bg-surface-container-lowest shadow-[0_12px_40px_rgba(0,0,0,0.18)] border border-outline-variant/40"
-     role="menu" aria-label="অ্যাকাউন্ট মেনু">
+     role="menu" aria-label="{{ \App\Support\UiStrings::get('action.menu') }}">
 
     {{-- who you are --}}
     <div class="px-3 pt-3 pb-2 border-b border-outline-variant/40 flex items-center gap-2.5">
@@ -69,10 +71,16 @@
     </div>
 
     <div class="p-1.5">
-        @foreach($links as [$icon, $bn, $en, $href, $count])
-            <a href="{{ $href }}" role="menuitem" class="{{ $row }}">
+        @foreach($links as [$icon, $key, $href, $count])
+            @php $pair = \App\Support\UiStrings::pair($key); @endphp
+            <a href="{{ $href }}" role="menuitem" class="{{ $row }}" data-string="{{ $key }}" lang="{{ $pair['lang'] }}">
                 <span class="{{ $rowIcon }}">{{ $icon }}</span>
-                <span class="font-label-md text-label-md truncate">{{ $bn }}</span>
+                <span class="min-w-0 flex flex-col">
+                    <span class="font-label-md text-label-md truncate">{{ $pair['primary'] }}</span>
+                    @if(filled($pair['hint']))
+                        <span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate" lang="{{ $pair['hintLang'] }}">{{ $pair['hint'] }}</span>
+                    @endif
+                </span>
                 @if($count)
                     <span class="{{ $badge }}">{{ $count }}</span>
                 @endif
@@ -81,17 +89,23 @@
     </div>
 
     <div class="p-1.5 border-t border-outline-variant/40">
-        @foreach($settingsLinks as [$icon, $bn, $en, $href])
-            <a href="{{ $href }}" role="menuitem" class="{{ $row }}">
+        @foreach($settingsLinks as [$icon, $key, $href])
+            @php $pair = \App\Support\UiStrings::pair($key); @endphp
+            <a href="{{ $href }}" role="menuitem" class="{{ $row }}" data-string="{{ $key }}" lang="{{ $pair['lang'] }}">
                 <span class="{{ $rowIcon }}">{{ $icon }}</span>
-                <span class="font-label-md text-label-md truncate">{{ $bn }}</span>
+                <span class="min-w-0 flex flex-col">
+                    <span class="font-label-md text-label-md truncate">{{ $pair['primary'] }}</span>
+                    @if(filled($pair['hint']))
+                        <span class="font-bilingual-hint text-[11px] text-on-surface-variant truncate" lang="{{ $pair['hintLang'] }}">{{ $pair['hint'] }}</span>
+                    @endif
+                </span>
             </a>
         @endforeach
 
         @if($isSteward)
             <a href="{{ route('admin.dashboard') }}" role="menuitem" class="{{ $row }}">
                 <span class="{{ $rowIcon }}">admin_panel_settings</span>
-                <span class="font-label-md text-label-md truncate">স্টুয়ার্ড প্যানেল</span>
+                <span class="font-label-md text-label-md truncate"><x-ui.t key="menu.steward" :hint="false"/></span>
             </a>
         @endif
 
@@ -100,7 +114,7 @@
             <button type="submit" role="menuitem"
                     class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-error hover:bg-error/10 transition-colors">
                 <span class="material-symbols-outlined text-[19px] shrink-0">logout</span>
-                <span class="font-label-md text-label-md">লগআউট</span>
+                <span class="font-label-md text-label-md"><x-ui.t key="menu.logout" :hint="false"/></span>
             </button>
         </form>
     </div>
@@ -108,7 +122,7 @@
     @if($variant === 'sheet')
         <button type="button" data-account-close
                 class="w-full py-3 border-t border-outline-variant/40 font-label-md text-label-md text-on-surface-variant">
-            বন্ধ করুন
+            <x-ui.t key="menu.close" :hint="false"/>
         </button>
     @endif
 </div>

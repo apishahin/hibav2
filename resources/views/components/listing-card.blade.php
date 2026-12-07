@@ -23,7 +23,7 @@
 
         <!-- Badges -->
         <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">
-            <span class="bg-primary text-on-primary font-label-sm text-label-sm font-bold px-2 py-0.5 rounded-full shadow-sm">{{ $listing->badge_primary ?? '100% FREE GIFT' }}</span>
+            <span class="bg-primary text-on-primary font-label-sm text-label-sm font-bold px-2 py-0.5 rounded-full shadow-sm">{{ $listing->badge_primary ?? \App\Support\UiStrings::get('card.free') }}</span>
 
             @if($listing->badge_secondary)
                 <span class="bg-surface-container-lowest/90 backdrop-blur-md {{ $secondaryToneClass }} font-label-sm text-label-sm font-semibold px-2 py-0.5 rounded-full shadow-sm {{ $listing->badge_secondary_icon === 'dot' ? 'flex items-center gap-1' : '' }}">
@@ -36,7 +36,8 @@
         </div>
 
         <span class="absolute bottom-2.5 right-2.5 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-sm text-label-sm px-2 py-0.5 rounded-md font-medium shadow-sm">
-            {{ $listing->handover_mode === 'courier' ? '🚚 Courier OK' : '🤝 Safe Pickup Only' }}
+            @if($listing->handover_mode === 'courier')<span aria-hidden="true">🚚</span> <x-ui.t key="card.courierOk" :hint="false"/>
+            @else<span aria-hidden="true">🤝</span> <x-ui.t key="card.pickupOnly" :hint="false"/>@endif
         </span>
     </div>
 
@@ -50,7 +51,7 @@
                          area alone — the old line printed the seeded sort weight as "km away". --}}
                     {{ $listing->area ?: 'এলাকা দেওয়া হয়নি' }}@if(! $listing->location_id)<span class="text-tertiary"> · যাচাই হয়নি</span>@endif@if($dist) • {{ $dist['label'] }} দূরে@endif
                 </span>
-                <span class="text-on-surface-variant">{{ $listing->published_at?->diffForHumans(short: true) ?? 'just now' }}</span>
+                <span class="text-on-surface-variant">{{ \App\Support\Lang::ago($listing->published_at) }}</span>
             </div>
 
             <h3 class="font-title-sm text-title-sm text-on-surface font-bold line-clamp-1 group-hover:text-primary transition-colors">
@@ -90,7 +91,7 @@
                             onclick="openRequestModal({{ $listing->id }}, @js($listing->title), @js($giver->name), @js($listing->area))"
                             data-limited="{{ isset($requestLimit) && $requestLimit && ! $requestLimit['allowed'] ? '1' : '0' }}"
                             type="button">
-                        <span>Request</span>
+                        <span><x-ui.t key="card.request" :hint="false"/></span>
                         <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
                     </button>
                 @else
@@ -105,7 +106,7 @@
                     @csrf
                     <button class="w-full py-2 px-3 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold hover:brightness-95 transition-all flex items-center justify-center gap-1" type="submit">
                         <span class="material-symbols-outlined text-[14px]">favorite</span>
-                        <span>Say Thanks</span>
+                        <span><x-ui.t key="card.thanks" :hint="false"/></span>
                     </button>
                 </form>
             </div>
