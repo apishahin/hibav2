@@ -20,6 +20,9 @@
          publish a file this install never contains (vendor/livewire/livewire/dist/livewire.js),
          so every page carried a dead `/livewire/livewire.js` 500. They are not emitted now. --}}
     @include('partials.theme-overrides')
+
+    {{-- ধাপ P: manifest, theme colour, Apple tags and the service worker. --}}
+    @include('partials.pwa-head')
 </head>
 <body class="bg-surface font-body-md text-body-md text-on-surface">
 

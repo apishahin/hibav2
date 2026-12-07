@@ -68,6 +68,14 @@
                         <button type="submit" class="hover:text-primary transition-colors" data-path="logout"><x-ui.t key="footer.signOut" :hint="false"/></button>
                     </form>
                 @endguest
+                {{-- ধাপ P — a member who wants the app on their phone gets a one-tap way to do it.
+                     Hidden by default: it appears only when the browser says an install is
+                     actually available, so a desktop reader never sees a button that does nothing. --}}
+                <button type="button" id="hiba-install" hidden
+                        class="inline-flex items-center gap-1 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">install_mobile</span>
+                    <span class="hiba-install-label">অ্যাপ ইনস্টল করুন</span>
+                </button>
             </div>
         </div>
 

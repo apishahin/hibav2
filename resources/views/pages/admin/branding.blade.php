@@ -529,6 +529,122 @@
 </div>
 </div>
 </div>
+
 </form>
+{{-- ── ধাপ P: the installable app ──
+     Kept as its own form because a file upload must not be able to break a palette save (and
+     the palette form is a plain POST that the JS also drives). --}}
+<section style="grid-column: 1 / -1;" class="rounded-2xl bg-surface-container-lowest shadow-sm p-space-md lg:p-space-lg flex flex-col gap-space-md">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <div class="flex flex-col min-w-0">
+            <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">install_mobile</span>
+                ইনস্টলযোগ্য অ্যাপ · Installable app (PWA)
+            </h2>
+            <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
+                ফোনের হোম স্ক্রিনে যোগ করলে এই আইকন ও নামটাই দেখা যাবে। বদলালে পরেরবার অ্যাপ খোলার সময়েই কাজে লাগবে।
+                <span class="block">This icon and name are what a member sees on their home screen.</span>
+            </p>
+        </div>
+        <a href="{{ route('pwa.manifest') }}" target="_blank" rel="noopener"
+           class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm">
+            <span class="material-symbols-outlined text-[16px]">code</span> manifest.webmanifest
+        </a>
+    </div>
+
+    @if(session('pwa_status'))
+        <div class="flex items-center gap-2 p-space-sm rounded-xl bg-primary-fixed/50 text-on-primary-fixed font-label-md text-label-md">
+            <span class="material-symbols-outlined text-[18px]">check_circle</span> {{ session('pwa_status') }}
+        </div>
+    @endif
+    {{-- The icon is stored like every other photo (storage/app/public) and served through the
+         public link. Without the link the upload succeeds and the icon 404s — which looks like a
+         broken save and silently stops the app being installable, so it is said out loud here. --}}
+    @if(! file_exists(public_path('storage')))
+        <div class="flex items-start gap-2 p-space-sm rounded-xl bg-error-container text-on-error-container font-label-md text-label-md">
+            <span class="material-symbols-outlined text-[18px]">link_off</span>
+            <span>
+                ছবির লিংক তৈরি হয়নি — আইকন আপলোড হলেও দেখা যাবে না।
+                <span class="block font-bilingual-hint text-bilingual-hint">The public storage link is missing. Run <code>php artisan storage:link</code> once.</span>
+            </span>
+        </div>
+    @endif
+
+    @if($errors->has('icon'))
+        <div class="flex items-center gap-2 p-space-sm rounded-xl bg-error-container text-on-error-container font-label-md text-label-md">
+            <span class="material-symbols-outlined text-[18px]">error</span> {{ $errors->first('icon') }}
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+        {{-- the icon --}}
+        <form method="POST" action="{{ route('admin.branding.icon') }}" enctype="multipart/form-data"
+              class="flex flex-col gap-2 p-space-md rounded-xl bg-surface-container-low">
+            @csrf
+            <p class="font-title-sm text-title-sm text-on-surface font-semibold">অ্যাপের আইকন · App icon</p>
+            <div class="flex items-center gap-3">
+                <img src="{{ \App\Support\Pwa::iconUrl() }}" alt="বর্তমান আইকন"
+                     class="w-16 h-16 rounded-2xl object-cover bg-surface-container shadow-sm"/>
+                <div class="min-w-0">
+                    <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">
+                        বর্গাকার, অন্তত ৫১২×৫১২ PNG। ছোট ছবি দিলে ফোনে ঝাপসা দেখাবে — তাই ছোট হলে সেভ হবে না।
+                    </p>
+                    <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+                        Square PNG, 512×512 or larger. Smaller images are refused rather than upscaled.
+                    </p>
+                </div>
+            </div>
+            <input type="file" name="icon" accept="image/png,image/jpeg,image/webp"
+                   class="block w-full text-label-md text-on-surface file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-primary file:text-on-primary file:font-label-md"/>
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                <span class="material-symbols-outlined text-[18px]">upload</span> আইকন সেভ করুন
+            </button>
+        </form>
+
+        {{-- the name and colours the installed app shows --}}
+        <form method="POST" action="{{ route('admin.branding.pwa') }}"
+              class="flex flex-col gap-2 p-space-md rounded-xl bg-surface-container-low">
+            @csrf
+            <p class="font-title-sm text-title-sm text-on-surface font-semibold">নাম ও রং · Name &amp; colours</p>
+
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface-variant">নাম (বাংলা)</span>
+                <input type="text" name="name_bn" maxlength="40" required
+                       value="{{ $pwa['name_bn'] }}"
+                       class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface"/>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Name (English)</span>
+                <input type="text" name="name_en" maxlength="40" required
+                       value="{{ $pwa['name_en'] }}"
+                       class="h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface"/>
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">স্ট্যাটাস বারের রং</span>
+                    <input type="color" name="theme_color" value="{{ $pwa['theme_color'] }}"
+                           class="w-full h-10 rounded-lg bg-transparent border-0 p-0 cursor-pointer"/>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant">খোলার সময়ের পেছনের রং</span>
+                    <input type="color" name="background_color" value="{{ $pwa['background_color'] }}"
+                           class="w-full h-10 rounded-lg bg-transparent border-0 p-0 cursor-pointer"/>
+                </label>
+            </div>
+
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                <span class="material-symbols-outlined text-[18px]">save</span> সেভ করুন
+            </button>
+        </form>
+    </div>
+
+    <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
+        নোট: অ্যাপ ইনস্টল করা সদস্যদের ফোনে আইকন/নাম বদলাতে ২৪ ঘণ্টা পর্যন্ত লাগতে পারে — ব্রাউজার ম্যানিফেস্ট ক্যাশে রাখে।
+        <span class="block">Installed devices may take up to a day to pick up a new icon or name; the browser caches the manifest.</span>
+    </p>
+</section>
 
 @endsection

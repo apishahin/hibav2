@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SafetyController;
 use App\Http\Controllers\StoriesController;
@@ -18,6 +19,17 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', HomeController::class)->name('home');
+
+/*
+| ধাপ P — the installable web app.
+|
+| Three public routes: the manifest the browser reads when it offers "Add to home screen", the
+| offline screen the service worker falls back to, and (registered by the layout) the worker
+| itself at /sw.js. None of them carry member data, so they are safe to keep in a cache.
+*/
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
+Route::get('/sw.js', [PwaController::class, 'worker'])->name('pwa.worker');
 
 // Language switch — the header's EN | বাংলা control used to be a dead <button>
 // with no handler, while admin/general-settings has shipped a locale.default
@@ -240,6 +252,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'update'])->name('branding.save');
     Route::post('/branding-and-appearance/reset', [\App\Http\Controllers\Admin\BrandingController::class, 'reset'])->name('branding.reset');
+    // ধাপ P: the installable app's icon, name and colours live on the same screen.
+    Route::post('/branding-and-appearance/icon', [\App\Http\Controllers\Admin\BrandingController::class, 'saveIcon'])->name('branding.icon');
+    Route::post('/branding-and-appearance/pwa', [\App\Http\Controllers\Admin\BrandingController::class, 'savePwa'])->name('branding.pwa');
     Route::post('/branding-and-appearance/preset/{preset}', [\App\Http\Controllers\Admin\BrandingController::class, 'loadPreset'])->name('branding.preset');
 
     // ধাপ B: the location tree — division → district → upazila → union/pourashava → ward.
