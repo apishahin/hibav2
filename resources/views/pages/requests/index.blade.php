@@ -56,10 +56,14 @@
 
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-sm">
                     @foreach([
-                        ['outgoing_mail', 'সক্রিয় আবেদন', $counts['pending'], 'pending / matched', 'primary'],
-                        ['featured_seasonal_and_gifts', 'আমার উপহারের হ্যান্ডওভার', $counts['approved'], 'শিডিউলড', 'secondary'],
-                        ['qr_code_scanner', 'আসন্ন সেফ হাব স্লট', $counts['approved'], 'OTP সক্রিয়', 'primary'],
-                        ['diversity_3', 'সম্পন্ন পারস্পরিক বিনিময়', $counts['completed'], 'সফল সহমর্মিতা', 'tertiary'],
+                        ['outgoing_mail', 'সক্রিয় আবেদন', $counts['pending'], 'অপেক্ষমাণ', 'primary'],
+                        ['featured_seasonal_and_gifts', 'হস্তান্তর নির্ধারিত', $counts['approved'], 'সময় ও হাব ঠিক আছে', 'secondary'],
+                        ['diversity_3', 'সম্পন্ন পারস্পরিক বিনিময়', $counts['completed'], 'সফল সহহমর্মিতা', 'tertiary'],
+                        ['rule', 'আজ আর কতটি আবেদন', $requestLimit['remaining'] ?? '—',
+                            $requestLimit['limit']
+                                ? 'সীমা '.$requestLimit['limit'].'টি'
+                                : ($requestLimit['allowed'] ? 'সীমা নেই' : 'কারণ উপরে লেখা'),
+                            'primary'],
                     ] as [$icon, $label, $value, $note])
                         <div class="flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low">
                             <div class="flex items-center justify-between">
@@ -77,6 +81,25 @@
         @if(session('status'))
             <div class="flex items-center gap-2 p-space-sm rounded-xl bg-primary-fixed/50 text-on-primary-fixed font-label-md text-label-md">
                 <span class="material-symbols-outlined text-[18px]">check_circle</span> {{ session('status') }}
+            </div>
+        @endif
+
+        {{-- ধাপ F2: the member's own allowance, in plain Bangla, on the page they check daily. --}}
+        @if($requestLimit)
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-space-sm rounded-xl
+                        {{ $requestLimit['allowed'] ? 'bg-surface-container-low text-on-surface' : 'bg-error-container text-on-error-container' }}">
+                <span class="material-symbols-outlined text-[18px] shrink-0">{{ $requestLimit['allowed'] ? 'info' : 'block' }}</span>
+                <p class="font-bilingual-hint text-bilingual-hint flex-1">{{ $requestLimit['message'] }}</p>
+                @if(! $requestLimit['allowed'])
+                    @if($giveToGet || $requestLimit['reason'] === 'give_to_get')
+                        <a href="{{ route('listings.create') }}"
+                           class="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                            <span class="material-symbols-outlined text-[16px]">volunteer_activism</span>
+                            একটি উপহার দিন
+                        </a>
+                    @endif
+                    <a href="{{ route('safety.handover') }}" class="shrink-0 font-label-md text-label-md underline">নিয়মগুলো</a>
+                @endif
             </div>
         @endif
 

@@ -34,6 +34,10 @@ class HandoverFlowTest extends TestCase
         parent::setUp();
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
         $this->listing = $this->freshListing();
+
+        // ধাপ F: the seeded requester already has a live handover, and the default rule refuses
+        // new requests while one is open. These tests are about the flow, not the limit.
+        Handover::query()->whereIn('status', ['scheduled', 'in_progress'])->update(['status' => 'cancelled']);
     }
 
     /** A gift the donor owns, with no handover of its own yet — the demo data ships some. */

@@ -135,6 +135,14 @@ class HibaFlowTest extends TestCase
     public function test_member_can_send_a_dignified_request_and_it_persists(): void
     {
         $member = User::where('email', 'member@hiba.org')->firstOrFail();
+
+        // ধাপ F: this member's demo data includes a live handover, and with the default
+        // "blocked while a handover is open" rule a new request is correctly refused. This test
+        // is about the request being stored, so the demo handover is stood down first.
+        Handover::query()
+            ->where(fn ($q) => $q->where('recipient_id', $member->id)->orWhere('donor_id', $member->id))
+            ->whereIn('status', ['scheduled', 'in_progress'])
+            ->update(['status' => 'cancelled']);
         $listing = Listing::where('title', 'Microwave Oven 20L (Clean & Tested)')->firstOrFail();
 
         $response = $this->actingAs($member)->post(route('listings.request', $listing), [
