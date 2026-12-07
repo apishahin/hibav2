@@ -43,5 +43,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // ধাপ N: /api/* always answers in the app's one error envelope — never an HTML page,
+        // never a redirect to the login screen.
+        $exceptions->render(fn (Throwable $e, Illuminate\Http\Request $request) =>
+            \App\Exceptions\ApiExceptionRenderer::render($e, $request));
     })->create();

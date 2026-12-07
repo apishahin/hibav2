@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Models\SafeHub;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +24,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // ধাপ N: the app's three speeds. Reading is generous (a member may scroll and refresh),
+        // writing is modest, and signing in is strict — the web form's own limit is the model.
+        // The names are prefixed so the partner API's limits are untouched.
+        RateLimiter::for('api-read', fn (Request $r) => Limit::perMinute(120)
+            ->by($r->user()?->id ?: $r->ip()));
+
+        RateLimiter::for('api-write', fn (Request $r) => Limit::perMinute(30)
+            ->by($r->user()?->id ?: $r->ip()));
+
+        RateLimiter::for('api-login', fn (Request $r) => [
+            Limit::perMinute(10)->by($r->ip()),
+            Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
+        ]);
+
         // The footer used to print five invented city totals. It now prints the hubs that
         // exist, with a live count of the gifts waiting at each one.
         // ধাপ F: the request limit is one rule, read by every screen that can start a request
