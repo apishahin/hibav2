@@ -12,7 +12,7 @@
     $hideWhenClaimed = false;
 @endphp
 
-<article class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group">
+<article data-gift-card class="flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group">
 
     <div class="relative aspect-[4/3] w-full overflow-hidden bg-surface-container">
         <a href="{{ route('listings.show', $listing) }}" class="block w-full h-full">
@@ -73,7 +73,7 @@
                         <a href="{{ route('neighbours.show', $giver) }}"
                            class="font-label-sm text-label-sm font-semibold text-on-surface hover:text-primary hover:underline"
                            title="{{ $giver->name }}-এর দেওয়া উপহারগুলো">{{ $giver->name }}</a>
-                        <span class="font-bilingual-hint text-[10px] text-on-surface-variant">{{ $giver->trustLine() }}</span>
+                        <span class="font-bilingual-hint text-[10px] text-on-surface-variant">{!! $giver->trustLine() !!}</span>
                     </div>
                 </div>
                 <span class="material-symbols-outlined text-[18px] text-primary" title="Verified Neighbor">verified</span>

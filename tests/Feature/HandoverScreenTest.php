@@ -206,8 +206,10 @@ class HandoverScreenTest extends TestCase
             ['key' => 'handover.min_notice_hours'],
             ['value' => '6', 'group' => 'handover']
         );
-        // AdminSetting::remembered() keeps what it read; without this the old 2 survives.
+        // AdminSetting::remembered() keeps what it read, and (ধাপ M) get() keeps a per-request
+        // memo; without both of these the old 2 survives.
         Cache::flush();
+        AdminSetting::forgetMemo();
 
         $this->assertSame(6, HandoverPolicy::minNoticeHours());
 

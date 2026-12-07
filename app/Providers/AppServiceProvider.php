@@ -33,6 +33,19 @@ class AppServiceProvider extends ServiceProvider
                 : null);
         });
 
+        // ধাপ M: the request-limit verdict is memoised per member per request (the card grid
+        // used to recompute it thirteen times). Any row that can change the answer clears the
+        // memo through model events, so a test that creates a handover mid-request, or a member
+        // who is approved a handover in another tab, never sees a stale verdict.
+        $flush = fn () => \App\Support\RequestLimit::forgetVerdicts();
+        \App\Models\Handover::saved($flush);
+        \App\Models\Handover::deleted($flush);
+        \App\Models\Request::saved($flush);
+        \App\Models\Request::deleted($flush);
+        \App\Models\User::saved($flush);
+        \App\Models\Listing::saved($flush);
+        \App\Models\Listing::deleted($flush);
+
         View::composer('partials.footer', function ($view) {
             $view->with('footerHubs', SafeHub::query()
                 ->withCount(['listings as open_gifts_count' => fn ($q) => $q->where('claim_status', 'available')])

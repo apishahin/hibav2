@@ -193,7 +193,38 @@ class RequestLimit
      *
      * @return array{allowed: bool, reason: string|null, limit: int|null, used: int, remaining: int|null, message: string}
      */
+    /**
+     * ধাপ M — the verdict is identical for every card on a page, so it is computed once.
+     *
+     * The card view's composer asks for a verdict, and a listing page renders thirteen cards,
+     * so `check()` ran thirteen times: thirteen "is there an open handover" queries plus a
+     * cache round-trip per setting it reads (the favourites cache of the seeded settings made
+     * it worse). One verdict per member per day is all the page can ever show.
+     *
+     * The memo is keyed by member + day + the request being replaced, and lives only for the
+     * current PHP process — a fresh request, or a write through `put()`, starts clean.
+     * `$at` (an explicit date, one day) is never memoised: tests and the steward preview use it
+     * to ask about other days in the same process.
+     */
+    private static array $verdicts = [];
+
+    public static function forgetVerdicts(): void
+    {
+        self::$verdicts = [];
+    }
+
     public static function check(User $user, ?GiftRequest $replacing = null, ?CarbonInterface $at = null): array
+    {
+        if ($at !== null) {
+            return self::decide($user, $replacing, $at);
+        }
+
+        $key = $user->id.'|'.$replacing?->id;
+
+        return self::$verdicts[$key] ??= self::decide($user, $replacing, null);
+    }
+
+    private static function decide(User $user, ?GiftRequest $replacing, ?CarbonInterface $at): array
     {
         $day = ($at ? Carbon::parse($at) : Carbon::now('Asia/Dhaka'))
             ->setTimezone('Asia/Dhaka')
@@ -397,6 +428,13 @@ class RequestLimit
             ->whereIn('status', ['scheduled', 'in_progress'])
             ->latest('id')
             ->first();
+    }
+
+    /** Called by the steward panel after any request-rule setting is saved. */
+    public static function flush(): void
+    {
+        self::$verdicts = [];
+        AdminSetting::forgetMemo();
     }
 
     private static function allow(?int $limit, int $used, ?string $label = null): array

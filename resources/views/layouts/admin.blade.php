@@ -355,6 +355,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();
 </script>
+@include('partials.instant-nav')
 @stack('scripts')
 </body>
 </html>

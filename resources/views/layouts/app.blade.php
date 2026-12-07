@@ -29,6 +29,7 @@
     <main class="w-full bg-surface min-h-screen overflow-x-hidden">
         @yield('content')
     </main>
+    @include('partials.instant-nav')
     @stack('scripts')
 </body>
 </html>
@@ -97,6 +98,8 @@
     @include('partials.mobile-nav')
     @endif
 
+    {{-- ধাপ M: prefetch + progress bar + view transitions (see the partial's own note) --}}
+    @include('partials.instant-nav')
     @stack('scripts')
 </body>
 </html>

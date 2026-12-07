@@ -37,7 +37,7 @@
                 <div class="min-w-0 flex-1">
                     <h1 class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">{{ $member->name }}</h1>
                     <p class="{{ $hint }} flex flex-wrap items-center gap-1.5 mt-0.5">
-                        <span>{{ $member->trustLine() }}</span>
+                        <span>{!! $member->trustLine() !!}</span>
                         <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
                         <span class="inline-flex items-center gap-1">
                             <span class="material-symbols-outlined text-[13px]">location_on</span>
