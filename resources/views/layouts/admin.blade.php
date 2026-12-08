@@ -209,15 +209,10 @@
             @endif
         </div>
 
-        <div class="flex items-center gap-space-sm pl-space-sm lg:pl-space-md lg:border-l border-outline-variant/40 shrink-0">
-            <div class="hidden sm:flex flex-col items-end">
-                <span class="font-label-sm text-label-sm text-on-surface font-semibold">{{ auth()->user()->name }}</span>
-                <span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Lead Admin</span>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-lg text-label-lg">
-                {{ auth()->user()->avatarGlyph() }}
-            </div>
-        </div>
+        {{-- ধাপ A7: this used to be a plain <div> — no link, no handler, no menu. Clicking the
+             steward's own avatar did nothing, and the panel had no logout at all. Now it is the
+             real account menu (profile, password, messages, settings, view site, log out). --}}
+        @include('pages.admin.partials.account-menu', ['variant' => 'dropdown'])
     </div>
 </header>
 
@@ -251,12 +246,8 @@
                class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant">
                 <span class="material-symbols-outlined text-[22px]">search</span>
             </a>
-            <div class="relative flex items-center justify-center">
-                <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[11px] font-bold shadow-sm">
-                    {{ auth()->user()->avatarGlyph() }}
-                </div>
-                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-fixed ring-2 ring-surface"></span>
-            </div>
+            {{-- Same menu, sheet variant: the phone bar's avatar was decoration too. --}}
+            @include('pages.admin.partials.account-menu', ['variant' => 'sheet'])
         </div>
     </div>
 </header>
