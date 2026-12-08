@@ -337,6 +337,10 @@ Route::middleware('auth')->group(function () {
     // that answers 405 is a dead end for anyone on a phone.
     Route::match(['get', 'post'], '/notifications/{notification}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
 
+    // ধাপ A3: the donor offers several ways, the recipient picks one — before the pass exists.
+    // GET is a real screen (not a modal) because the choice sets the meeting place.
+    Route::get('/handovers/{handover}/method', [\App\Http\Controllers\HandoverMethodController::class, 'choose'])->name('handovers.method');
+    Route::post('/handovers/{handover}/method', [\App\Http\Controllers\HandoverMethodController::class, 'store'])->name('handovers.method.store');
     Route::get('/handovers/{handover}/pin', [\App\Http\Controllers\HandoverController::class, 'pin'])->name('handovers.pin');
     // ধাপ C: either side can move a planned handover, inside the steward's window.
     Route::get('/handovers/{handover}/reschedule', [\App\Http\Controllers\HandoverController::class, 'reschedule'])->name('handovers.reschedule');

@@ -243,7 +243,12 @@ class WriteController extends Controller
         return ApiResponse::paginated($rows, fn (Handover $h) => [
             'id' => $h->id,
             'status' => $h->status,
-            'method' => $h->method,
+            // ধাপ A3: `method` is the settled choice (null until the recipient picks);
+            // `methods` is what the donor offered. The old key keeps its old meaning, so an
+            // existing app shows "not settled yet" instead of a method that was never agreed.
+            'method' => $h->chosenMethod(),
+            'methods' => $h->offers(),
+            'awaiting_method_choice' => $h->hasChosenMethod() ? false : true,
             'scheduled_at' => $h->scheduled_at?->toIso8601String(),
             'role' => $h->donor_id === $user->id ? 'donor' : 'recipient',
             'listing' => $h->listing ? GiftController::card($h->listing) : null,

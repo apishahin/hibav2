@@ -234,27 +234,50 @@ class RequestController extends Controller
         $listing = $giftRequest->listing;
         $policy = \App\Support\HandoverPolicy::all();
 
+        // ধাপ A3: several offers are allowed, so the rules are about the LIST. `method` is still
+        // accepted on its own — the API and any cached form send the old shape, and breaking them
+        // silently would be worse than reading both.
+        $methodsIn = collect((array) $request->input('methods', $request->input('method')))
+            ->filter()->map(fn ($m) => (string) $m)->all();
+        $offersHub = in_array('hub', $methodsIn, true);
+
         $rules = [
-            'method' => ['required', \Illuminate\Validation\Rule::in($policy['methods'])],
+            'methods' => ['required_without:method', 'array', 'min:1', 'max:'.count($policy['methods'])],
+            'methods.*' => [\Illuminate\Validation\Rule::in($policy['methods'])],
+            'method' => ['required_without:methods', \Illuminate\Validation\Rule::in($policy['methods'])],
             'scheduled_at' => ['required', 'date',
                 'after_or_equal:'.\App\Support\HandoverPolicy::earliest()->format('Y-m-d H:i:s'),
                 'before_or_equal:'.\App\Support\HandoverPolicy::latest()->format('Y-m-d H:i:s')],
             'note' => ['nullable', 'string', 'max:400'],
             'micro_spot_decal' => ['nullable', 'string', 'max:8'],
-            'safe_hub_id' => [$request->input('method') === 'hub' ? 'required' : 'nullable', 'exists:safe_hubs,id'],
+            'safe_hub_id' => [$offersHub ? 'required' : 'nullable', 'exists:safe_hubs,id'],
         ];
 
         $validated = $request->validate($rules, [
+            'methods.required_without' => 'অন্তত একটি মাধ্যম বেছে নিন — অথবা ঠিক করুন কে বাছবে।',
+            'methods.max' => 'সর্বোচ্চ '.count($policy['methods']).'টি মাধ্যম দেওয়া যায়।',
+            'methods.*.in' => 'স্টুয়ার্ড এই মাধ্যমটি এখন বন্ধ রেখেছেন — অন্য একটি বেছে নিন।',
             'method.in' => 'স্টুয়ার্ড এই মাধ্যমটি এখন বন্ধ রেখেছেন — অন্য একটি বেছে নিন।',
             'scheduled_at.after_or_equal' => 'অন্তত '.(int) $policy['min_notice_hours'].' ঘণ্টা পরে একটা সময় দিন।',
             'scheduled_at.before_or_equal' => 'সর্বোচ্চ '.(int) $policy['max_days_ahead'].' দিন পর্যন্ত তারিখ দেওয়া যায়।',
             'safe_hub_id.required' => 'হাব বেছে নিলে কোন হাব, সেটাও বেছে নিতে হবে।',
         ]);
 
+        // `methods` may be missing when the old single `method` was sent; offersFrom() reads both,
+        // so the support layer stays the one place that decides what an offer is.
         $handover = \App\Support\Handovers::plan($giftRequest, $validated);
+
+        // Two honest endings. One offer is settled immediately; several means the next move is
+        // the recipient's, and telling the donor "নির্ধারিত হয়েছে" would describe a promise that
+        // has not been made yet.
+        if ($handover->hasChosenMethod()) {
+            return redirect()
+                ->route('handovers.pin', $handover)
+                ->with('status', 'হস্তান্তর নির্ধারিত হয়েছে — দুই পক্ষের কাছেই পাস পাঠানো হয়েছে।');
+        }
 
         return redirect()
             ->route('handovers.pin', $handover)
-            ->with('status', 'হস্তান্তর নির্ধারিত হয়েছে — দুই পক্ষের কাছেই পাস পাঠানো হয়েছে।');
+            ->with('status', 'প্রস্তাব পাঠানো হয়েছে — প্রাপক '.count($handover->offers()).'টি পথের মধ্যে একটি বেছে নিলে পাস তৈরি হবে।');
     }
 }

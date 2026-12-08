@@ -8,7 +8,18 @@
     $label = 'font-label-md text-label-md text-on-surface font-semibold';
     $hint = 'font-bilingual-hint text-[11px] text-on-surface-variant';
     $field = 'w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface text-body-md focus:outline-none focus:ring-2 focus:ring-primary/25';
-    $chosen = old('method', $existing?->method ?? $policy['default_method']);
+    // ধাপ A3: several may be offered. The old single `method` is still honoured on a re-plan,
+    // and a method the steward has since switched off is dropped rather than silently kept.
+    $offered = old('methods', $existing?->offers() ?: [$policy['default_method']]);
+    $offered = array_values(array_intersect(
+        array_map('strval', (array) $offered),
+        $policy['methods'],
+    ));
+    if ($offered === []) {
+        $offered = [$policy['default_method']];
+    }
+    $offersHub = in_array('hub', $offered, true);
+    $settledAlready = $existing?->chosenMethod();
 @endphp
 
 <div class="mx-auto w-full max-w-3xl flex flex-col gap-space-lg py-space-md">
@@ -73,7 +84,10 @@
 
         <div class="flex flex-col gap-1">
             <span class="{{ $label }}">হস্তান্তরের মাধ্যম <span class="text-error">*</span></span>
-            <p class="{{ $hint }}">একাধিক পথ খোলা — আপনি যেটি নিশ্চিত করতে পারেন সেটিই বেছে নিন।</p>
+            <p class="{{ $hint }}">
+                একাধিক বেছে দিতে পারেন — আপনি যেগুলো নিশ্চিত করতে পারবেন, সবগুলোতে টিক দিন।
+                এরপর প্রাপক নিজের সুবিধামত একটি বেছে নেবেন।
+            </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
@@ -81,8 +95,8 @@
                 @php $on = in_array($key, $policy['methods'], true); @endphp
                 <label class="flex items-start gap-2.5 p-space-sm rounded-xl transition-colors
                               {{ $on ? 'bg-surface-container-low hover:bg-surface-container cursor-pointer' : 'bg-surface-container/40 opacity-60 cursor-not-allowed' }}">
-                    <input type="radio" name="method" value="{{ $key }}" class="accent-primary w-4 h-4 mt-1"
-                           @checked($chosen === $key) @disabled(! $on) />
+                    <input type="checkbox" name="methods[]" value="{{ $key }}" class="accent-primary w-4 h-4 mt-1 rounded"
+                           @checked(in_array($key, $offered, true)) @disabled(! $on) />
                     <span class="min-w-0">
                         <span class="flex items-center gap-1.5 font-label-md text-label-md text-on-surface">
                             <span class="material-symbols-outlined text-[16px] text-primary">{{ $icon }}</span> {{ $bn }}
@@ -95,8 +109,13 @@
             @endforeach
         </div>
 
+        <p data-plan-count class="hidden items-center gap-1.5 rounded-xl bg-primary-container/10 px-space-md py-space-sm font-label-sm text-label-sm text-primary">
+            <span class="material-symbols-outlined text-[16px]">how_to_vote</span>
+            <span data-plan-count-text></span>
+        </p>
+
         {{-- The hub block: nearest first, changeable — the same component the publish form uses. --}}
-        <div data-plan-hub class="{{ $chosen === 'hub' ? '' : 'hidden' }} flex flex-col gap-1 pt-space-xs">
+        <div data-plan-hub class="{{ $offersHub ? '' : 'hidden' }} flex flex-col gap-1 pt-space-xs">
             <span class="{{ $label }}">কোন সেফ হাবে <span class="text-error">*</span></span>
             <x-hub-picker :payload="$hubPayload" :selected="$existing?->safe_hub_id" :node="$listing->location_id" />
         </div>
@@ -143,12 +162,14 @@
         <div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
             <button type="submit" class="inline-flex items-center gap-1.5 h-11 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg">
                 <span class="material-symbols-outlined text-[18px]">event_available</span>
-                {{ $existing ? 'সময় হালনাগাদ করুন' : 'হস্তান্তর নির্ধারিত করুন' }}
+                {{ $existing ? 'সময় ও মাধ্যম হালনাগাদ করুন' : 'প্রস্তাব পাঠান' }}
             </button>
             <a href="{{ route('requests.index') }}" class="inline-flex items-center h-11 px-space-lg rounded-lg bg-surface-container text-on-surface-variant font-label-lg text-label-lg">
                 পরে করব
             </a>
-            <span class="ml-auto {{ $hint }}">নির্ধারিত হলে দুই পক্ষের কাছেই ৬-ডিজিট পাস চলে যাবে।</span>
+            <span class="ml-auto {{ $hint }}">
+                একাধিক মাধ্যম দিলে প্রাপক একটি বেছে নিলে তখন ৬-ডিজিট পাস তৈরি হবে; একটি দিলে এখনই।
+            </span>
         </div>
     </form>
 
@@ -156,8 +177,10 @@
         <div class="rounded-xl bg-surface-container px-space-md py-space-sm font-bilingual-hint text-bilingual-hint text-on-surface-variant flex flex-wrap items-center gap-2">
             <span class="material-symbols-outlined text-[16px]">event</span>
             এখন নির্ধারিত: {{ $existing->scheduled_at?->format('d M Y, H:i') }}
-            · {{ \App\Support\HandoverPolicy::METHODS[$existing->method][0] ?? $existing->method }}
-            @if($existing->safeHub) · {{ $existing->safeHub->name_bn }} @endif
+            · {{ $existing->hasChosenMethod()
+                    ? $existing->methodLabel()
+                    : 'প্রাপক এখনো মাধ্যম বেছে নেননি — ' . \App\Support\Handovers::offerLabel($existing) . ' খোলা আছে' }}
+            @if($existing->hasChosenMethod() && $existing->safeHub) · {{ $existing->safeHub->name_bn }} @endif
             <a href="{{ route('handovers.pin', $existing) }}" class="text-primary hover:underline ml-auto">পাস দেখুন</a>
         </div>
     @endif
@@ -166,21 +189,43 @@
 
 @push('scripts')
 <script>
-// The hub block only matters when "hub" is the chosen method: show it, hide it, and keep the
-// select's `required` honest so an invisible field can never block the submit.
+// ধাপ A3 — several methods may be offered, so this can no longer be "is hub selected":
+// the hub block shows when hub is among the ticked offers, and the counter says out loud
+// what happens next (one offer = settled now; several = the recipient chooses).
 (function () {
     const block = document.querySelector('[data-plan-hub]');
-    if (!block) return;
-    const select = block.querySelector('[data-hub-select]');
+    const boxes = [...document.querySelectorAll('input[name="methods[]"]')].filter(b => !b.disabled);
+    const counter = document.querySelector('[data-plan-count]');
+    const counterText = document.querySelector('[data-plan-count-text]');
+    if (!boxes.length) return;
 
     const sync = () => {
-        const method = document.querySelector('input[name="method"]:checked')?.value;
-        const on = method === 'hub';
-        block.classList.toggle('hidden', !on);
-        if (select) select.required = on;
+        const ticked = boxes.filter(b => b.checked).map(b => b.value);
+        const hubOn = ticked.includes('hub');
+
+        if (block) {
+            block.classList.toggle('hidden', !hubOn);
+            const select = block.querySelector('[data-hub-select]');
+            if (select) select.required = hubOn;
+        }
+
+        if (counter && counterText) {
+            if (ticked.length > 1) {
+                counterText.textContent = ticked.length + 'টি মাধ্যম খোলা থাকবে — প্রাপক একটি বেছে নেবেন, তখনই পাস তৈরি হবে।';
+                counter.classList.remove('hidden');
+                counter.classList.add('flex');
+            } else if (ticked.length === 1) {
+                counterText.textContent = 'একটি মাধ্যম — এখনই নির্ধারিত হবে, পাস দুই পক্ষের কাছে চলে যাবে।';
+                counter.classList.remove('hidden');
+                counter.classList.add('flex');
+            } else {
+                counter.classList.add('hidden');
+                counter.classList.remove('flex');
+            }
+        }
     };
 
-    document.querySelectorAll('input[name="method"]').forEach(r => r.addEventListener('change', sync));
+    boxes.forEach(b => b.addEventListener('change', sync));
     sync();
 })();
 </script>

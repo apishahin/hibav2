@@ -167,7 +167,7 @@
                         <span class="w-2 h-2 rounded-full bg-primary"></span>
                     </div>
                     <p class="font-body-sm text-body-sm text-on-surface-variant">
-                        {{ \App\Support\HandoverPolicy::METHODS[$handover->method][0] ?? $handover->method }}
+                        {{ $handover->hasChosenMethod() ? $handover->methodLabel() : \App\Support\Handovers::offerLabel($handover) }}
                         · {{ $handover->scheduled_at?->format('d M, H:i') }}
                     </p>
                     <div class="grid grid-cols-6 gap-1">

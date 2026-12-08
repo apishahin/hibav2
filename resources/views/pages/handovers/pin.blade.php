@@ -41,8 +41,10 @@
         @php
             // ধাপ C: a handover is not always at a hub. Name the method the donor chose, and
             // print the hub only when a hub is actually the meeting place.
-            $methodKey = $handover->method ?? 'hub';
-            $methodLabel = \App\Support\HandoverPolicy::METHODS[$methodKey][0] ?? 'হস্তান্তর';
+            $methodKey = $handover->chosenMethod();
+            $methodLabel = $handover->hasChosenMethod()
+                ? $handover->methodLabel()
+                : 'মাধ্যম এখনো বেছে নেওয়া হয়নি';
             $atHub = $methodKey === 'hub';
         @endphp
         <div>
@@ -50,6 +52,20 @@
             <h1 class="font-title-md text-title-md text-on-surface">
                 {{ $atHub ? ($hub?->name_en ?? 'হাব নির্ধারিত হয়নি') : ($handover->listing?->title ?? 'উপহার') }}
             </h1>
+            {{-- ধাপ A3: several ways offered and none chosen yet — the place is genuinely open,
+                 and the person who can close it is the recipient. --}}
+            @if(! $handover->hasChosenMethod() && count($handover->offers()) > 1)
+                <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
+                    দাতা খোলা রেখেছেন: {{ \App\Support\Handovers::offerLabel($handover) }}
+                </p>
+                @if(auth()->id() === $handover->recipient_id && in_array($handover->status, ['scheduled', 'in_progress'], true))
+                    <a href="{{ route('handovers.method', $handover) }}"
+                       class="mt-2 inline-flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md">
+                        <span class="material-symbols-outlined text-[16px]">how_to_vote</span>
+                        কোনভাবে নেবেন — বেছে নিন
+                    </a>
+                @endif
+            @endif
             @if($atHub)
                 <p class="font-bilingual-hint text-bilingual-hint text-on-surface-variant mt-0.5">
                     {{ $hub?->name_bn }}{{ $hub?->gate_identifier ? ' · '.$hub->gate_identifier : '' }}{{ $hub?->address ? ' · '.$hub->address : '' }}
@@ -67,7 +83,10 @@
                 সময় বদলান@if($handover->reschedule_count) ({{ $handover->reschedule_count }})@endif
             </a>
         @endif
-        @if(count($microSpots))
+        {{-- Only when a hub is the meeting place. A courier delivery does not have a table: the
+             screenshot that caught this showed "কুরিয়ার" above a walkway table number, which is
+             exactly the sort of detail that makes two neighbours wait in different places. --}}
+        @if($atHub && count($microSpots))
             <div class="flex flex-wrap gap-1.5 pt-1">
                 @foreach($microSpots as $spot)
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">

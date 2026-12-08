@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\HandoverPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 
 class Handover extends Model
 {
@@ -22,6 +24,8 @@ class Handover extends Model
         'reschedule_count' => 'integer',
         // ধাপ B: the distance frozen when this handover was planned
         'distance_km' => 'float',
+        // ধাপ A3: the donor's offers (a list).
+        'handover_methods' => 'array',
     ];
 
     public function listing(): BelongsTo
@@ -85,6 +89,92 @@ class Handover extends Model
         }
 
         return false;
+    }
+
+    /**
+     * ধাপ A3 — the ways the donor is offering to hand this over.
+     *
+     * Falls back to the settled method for a row written before this step (and for an API client
+     * that only knows the old shape), so nothing ever reports "no offer" for a live arrangement.
+     * Returned in the order the policy lists them, so two screens never show a different order.
+     */
+    public function offers(): array
+    {
+        $stored = (array) ($this->handover_methods ?? []);
+
+        if ($stored === [] && $this->method) {
+            $stored = [$this->method];
+        }
+
+        $order = array_keys(HandoverPolicy::METHODS);
+
+        return array_values(array_filter($order, fn ($m) => in_array($m, $stored, true)));
+    }
+
+    /** The one method both sides have agreed on, or null while the recipient is still choosing. */
+    public function chosenMethod(): ?string
+    {
+        return $this->method ?: null;
+    }
+
+    /** Has the recipient settled it? Every screen that needs a place asks this first. */
+    public function hasChosenMethod(): bool
+    {
+        return $this->chosenMethod() !== null;
+    }
+
+    /** `direct` → "সরাসরি হস্তান্তর", with the raw key as the honest fallback. */
+    public function methodLabel(?string $key = null): string
+    {
+        $key ??= $this->chosenMethod();
+
+        return HandoverPolicy::METHODS[$key][0] ?? ($key ?: 'হস্তান্তর');
+    }
+
+    /**
+     * Can this person still choose the method?
+     *
+     * The recipient decides — it is their journey, and the donor has already had their say by
+     * offering. A donor, a mediator or a steward can see the arrangement but cannot answer for
+     * someone else: that would be the same failure as a default the app invented.
+     */
+    public function recipientCanChoose(?int $userId): bool
+    {
+        return $userId !== null
+            && $userId === $this->recipient_id
+            && ! $this->hasChosenMethod()
+            && in_array($this->status, ['scheduled', 'in_progress'], true)
+            && count($this->offers()) > 0;
+    }
+
+    /**
+     * The recipient settles the method. Returns the settled key, or null when the offer is not
+     * one they were given — validation is a rule here, not a courtesy in a controller.
+     */
+    public function chooseMethod(string $method): ?string
+    {
+        if (! in_array($method, $this->offers(), true)) {
+            return null;
+        }
+
+        $this->update([
+            'method' => $method,
+            'method_chosen_at' => now(),
+        ]);
+
+        return $method;
+    }
+
+    /** Every method still allowed by the steward — the offers plus what is already settled. */
+    public function offerSummary(): Collection
+    {
+        return collect($this->offers())->map(fn ($key) => [
+            'key' => $key,
+            'bn' => HandoverPolicy::METHODS[$key][0] ?? $key,
+            'en' => HandoverPolicy::METHODS[$key][1] ?? $key,
+            'icon' => HandoverPolicy::METHODS[$key][2] ?? 'handshake',
+            'chosen' => $key === $this->chosenMethod(),
+        ]);
     }
 
     /**

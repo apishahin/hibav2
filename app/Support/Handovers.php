@@ -19,6 +19,41 @@ use Illuminate\Support\Carbon;
 class Handovers
 {
     /**
+     * ধাপ A3 — read the offers out of a submitted plan.
+     *
+     * Accepts both shapes on purpose: `methods[]` (the new form, several allowed) and `method`
+     * (what the API and the older form send, one). A single method is a one-item offer — the
+     * recipient has nothing to choose, and the screen says so rather than pretending otherwise.
+     *
+     * Returns [offers, settled]. `settled` is null when more than one method was offered: the
+     * promise belongs to the recipient in that case, and guessing it here is the bug this step
+     * exists to fix.
+     */
+    public static function offersFrom(array $data): array
+    {
+        $raw = $data['methods'] ?? null;
+
+        if (! is_array($raw) || $raw === []) {
+            $raw = isset($data['method']) ? [$data['method']] : [];
+        }
+
+        $allowed = HandoverPolicy::methods();
+        $offers = array_values(array_unique(array_filter(
+            array_map('strval', $raw),
+            fn ($m) => in_array($m, $allowed, true),
+        )));
+
+        // Keep the policy's order, so the same two offers never list differently twice.
+        $offers = array_values(array_filter(array_keys(HandoverPolicy::METHODS), fn ($m) => in_array($m, $offers, true)));
+
+        if ($offers === []) {
+            $offers = [HandoverPolicy::defaultMethod()];
+        }
+
+        return [$offers, count($offers) === 1 ? $offers[0] : null];
+    }
+
+    /**
      * The donor accepted a request: create the handover the request implies.
      *
      * Idempotent — one handover per listing. If the listing already has a live handover
@@ -30,8 +65,9 @@ class Handovers
     {
         /** @var Listing $listing */
         $listing = $request->listing;
-        $method = $data['method'];
         $scheduledAt = Carbon::parse($data['scheduled_at']);
+
+        [$offers, $settled] = self::offersFrom($data);
 
         // Only a live arrangement is "the existing one": a verified or cancelled handover is
         // history, and reusing its row would overwrite a record of something that happened.
@@ -43,10 +79,16 @@ class Handovers
             'listing_id' => $listing->id,
             'donor_id' => $listing->user_id,
             'recipient_id' => $request->requester_id,
-            'method' => $method,
-            // A hub id is only kept when a hub is the method; otherwise it is the listing's
-            // own hub, which the PIN screen still prints as the fallback meeting point.
-            'safe_hub_id' => $data['safe_hub_id'] ?? $listing->safe_hub_id,
+            // ধাপ A3: the donor offers, the recipient chooses. `method` therefore stays empty
+            // until that choice exists — a settled method the donor guessed at is how an
+            // arrangement used to die at the deadline.
+            'method' => $settled,
+            'handover_methods' => $offers,
+            // A hub id is only kept when a hub is one of the offers; otherwise it is the
+            // listing's own hub, which the PIN screen still prints as the fallback meeting point.
+            'safe_hub_id' => in_array('hub', $offers, true)
+                ? ($data['safe_hub_id'] ?? $listing->safe_hub_id)
+                : $listing->safe_hub_id,
             'micro_spot_decal' => $data['micro_spot_decal'] ?? '#04',
             'note' => $data['note'] ?? null,
             'scheduled_at' => $scheduledAt,
@@ -63,6 +105,9 @@ class Handovers
         if ($existing) {
             $existing->update($payload);
 
+            // A re-plan replaces the offers; if it settles on one, the recipient's old choice is
+            // gone with it, which is why `method` is in the payload above and not left behind.
+
             // The gift's own state follows the arrangement, whether the handover was just
             // created or simply moved: reserved, with the new deadline as its window.
             $listing->update([
@@ -70,7 +115,7 @@ class Handovers
                 'claim_deadline_at' => $existing->deadline_at,
             ]);
 
-            self::notify($existing, 'planned');
+            self::notify($existing, $settled ? 'planned' : 'offered');
 
             return $existing;
         }
@@ -87,7 +132,11 @@ class Handovers
             'claim_deadline_at' => $handover->deadline_at,
         ]);
 
-        self::notify($handover, 'planned');
+        // Two different messages, because they are two different situations: a single method is
+        // an arrangement the recipient only has to turn up for; several mean the next move is
+        // theirs. Telling both sides "ধার্য হয়েছে" when nothing is settled would be a lie the
+        // recipient discovers at the hub.
+        self::notify($handover, $settled ? 'planned' : 'offered');
 
         return $handover;
     }
@@ -132,12 +181,22 @@ class Handovers
     {
         $listing = $handover->listing;
         $when = $handover->scheduled_at?->format('d M Y, H:i');
-        $method = HandoverPolicy::METHODS[$handover->method][0] ?? 'হস্তান্তর';
+        // ধাপ A3: until the recipient picks, there is no single method — say the offers instead
+        // of printing an empty word where a method name belongs.
+        $method = $handover->hasChosenMethod()
+            ? $handover->methodLabel()
+            : 'পথ খোলা: '.self::offerLabel($handover);
 
         [$title, $body] = match ($event) {
             'planned' => [
                 'হস্তান্তর নির্ধারিত হয়েছে',
                 '“'.$listing?->title.'” — '.$method.' · '.$when,
+            ],
+            // ধাপ A3: several ways offered, the recipient picks one. The donor is told too, so
+            // neither side is left guessing whether the message went out.
+            'offered' => [
+                'হস্তান্তরের মাধ্যম বেছে নিন',
+                '“'.$listing?->title.'” — দাতা '.self::offerLabel($handover).' খোলা রেখেছেন। কোনটি আপনার জন্য সুবিধাজনক, বেছে নিন।',
             ],
             'rescheduled' => [
                 'হস্তান্তরের সময় বদলানো হয়েছে',
@@ -146,6 +205,11 @@ class Handovers
             'reminder' => [
                 'আগামীকাল হস্তান্তর',
                 '“'.$listing?->title.'” — '.$when.' · '.$method,
+            ],
+            // ধাপ A3: the recipient answered; both sides need to know what they agreed to.
+            'method_chosen' => [
+                'হস্তান্তরের মাধ্যম ঠিক হয়েছে',
+                '“'.$listing?->title.'” — '.$method.' · '.$when,
             ],
             'expired' => [
                 'উপহারটি আবার প্রকাশিত হয়েছে',
@@ -181,10 +245,19 @@ class Handovers
                 'body' => $body,
                 'icon' => $event === 'reminder' ? 'alarm' : 'handshake',
                 'listing_id' => $listing?->id,
-                'action_label' => 'পাস দেখুন',
+                'action_label' => $event === 'offered' ? 'মাধ্যম বেছে নিন' : 'পাস দেখুন',
                 'action_url' => '/handovers/'.$handover->id.'/pin',
             ]);
         }
+    }
+
+    /** "সরাসরি হস্তান্তর বা কুরিয়ার" — the offers, in words, for a notification body. */
+    public static function offerLabel(Handover $handover): string
+    {
+        $labels = collect($handover->offers())
+            ->map(fn ($m) => HandoverPolicy::METHODS[$m][0] ?? $m);
+
+        return $labels->isEmpty() ? 'হস্তান্তর' : $labels->join(' বা ');
     }
 
     /** The hub a donor is offered first: the nearest one serving the gift's own area. */

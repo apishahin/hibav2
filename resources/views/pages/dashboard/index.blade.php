@@ -210,7 +210,7 @@
             <div class="min-w-0">
                 <p class="font-title-sm text-title-sm text-on-surface truncate">{{ $ho->listing?->title }}</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
-                    {{ \App\Support\HandoverPolicy::METHODS[$ho->method][0] ?? $ho->method }}
+                    {{ $ho->hasChosenMethod() ? $ho->methodLabel() : \App\Support\Handovers::offerLabel($ho) }}
                     · {{ $ho->scheduled_at?->format('d M, g:i A') }}
                     · {{ $ho->donor?->name }} ↔ {{ $ho->recipient?->name }}
                 </p>
