@@ -1,9 +1,18 @@
 {{--
     ধাপ O — one language switch, marked up once.
 
-    The header has always had an EN | বাংলা pill, but it only appears above 1440 px, and the
-    immersive scanner screen (`@section('immersive')`) has no header at all — so from those
-    screens the language could not be changed at all. Rather than a second copy of the same
+    The header has always had an EN | বাংলা pill — but it was hidden below 1440 px, which is
+    where most laptops sit (a 1280 or 1366 screen saw no language control at all). The threshold
+    was a guess, not a measurement: the header's nav links only appear from `xl` (1280), so from
+    `lg` (1024) to 1279 there was 300 px of empty space beside the pill it refused to show.
+
+    Measured at 1024/1180/1280/1366/1440/1536/1680 with the pill visible: no row overflows at any
+    of them. So the pill now appears from `lg`, the same width at which the header becomes a
+    single-row desktop header. Below that, the phone's bottom bar carries it (guests) or the
+    account menu does (members).
+
+    The immersive scanner screen (`@section('immersive')`) has no header at all, so the same pill
+    is included there in floating form. Rather than a second copy of the same
     control, the pill is written here once and included where it belongs:
 
       @include('partials.language-switch')                  desktop header pill
@@ -21,7 +30,7 @@
 
 <div @class([
         'flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-surface-container',
-        'hidden min-[1440px]:flex' => ! $floating,
+        'hidden lg:flex' => ! $floating,
         'fixed top-3 right-3 z-[80] flex shadow-md bg-surface-container-lowest/95 backdrop-blur' => $floating,
      ])
      role="group" aria-label="{{ \App\Support\UiStrings::get('nav.language') }}"
