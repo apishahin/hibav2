@@ -153,7 +153,13 @@ Route::middleware('guest')->group(function () {
 */
 Route::get('/stories', [StoriesController::class, 'index'])->name('stories.index');
 Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
-Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+// ধাপ A2 — same split as listings, for the same reason: the admin's "open the public page"
+// link hands over a slug, and a slug does not resolve through route-model binding. An id still
+// works for anything that already has one; the regex keeps the two cases from colliding.
+Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])
+    ->where('campaign', '[0-9]+')->name('campaigns.show');
+Route::get('/campaigns/{slug}', [CampaignController::class, 'showBySlug'])
+    ->where('slug', '[A-Za-z0-9\-]+')->name('campaigns.show.slug');
 Route::get('/impact', [ImpactController::class, 'index'])->name('impact.index');
 Route::get('/impact/ledger.csv', [ImpactController::class, 'ledger'])->name('impact.ledger');
 Route::get('/safety', [SafetyController::class, 'index'])->name('safety.index');

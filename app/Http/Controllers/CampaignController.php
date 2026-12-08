@@ -32,6 +32,27 @@ class CampaignController extends Controller
 
     public function show(Campaign $campaign): View
     {
+        return $this->render($campaign);
+    }
+
+    /**
+     * ধাপ A2 — a campaign reached by its slug.
+     *
+     * The admin screen links to `/campaigns/{slug}` because a slug is what reads well when the
+     * link is copied by hand; route-model binding only understands the primary key, so that link
+     * was a 404 while the campaign sat in the database. Same fix as the listing page in ধাপ G2.
+     */
+    public function showBySlug(string $slug): View
+    {
+        $campaign = Campaign::where('slug', $slug)->first();
+
+        abort_if($campaign === null, 404);
+
+        return $this->render($campaign);
+    }
+
+    protected function render(Campaign $campaign): View
+    {
         return view('pages.campaigns.show', [
             'campaign' => $campaign,
             // A drive's drop-off points are the hubs that really exist right now.
