@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AbuseReport;
 use App\Models\AdminSetting;
+use App\Models\AuditEvent;
 use App\Models\Campaign;
 use App\Models\GratitudeNote;
 use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\Request as ItemRequest;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse as SymfonyStreamedResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -263,47 +266,90 @@ class DashboardController extends Controller
         ];
     }
 
-    /** Audit log of steward actions, derived from settings + report history. */
-    public function audits(): View
+    /**
+     * ধাপ A5 — the audit trail is now a real table, not a guess.
+     *
+     * It used to be assembled from two side effects (`admin_settings.updated_by` and a resolved
+     * abuse report's `handled_by`), which covered two of the forty-four things a steward can do.
+     * Suspending an account, approving a listing, editing a hub or deleting a campaign left no
+     * trace at all — the screen looked authoritative and was answering a different question.
+     *
+     * The screen now reads `audit_events`, written by RecordStewardAction for every state-changing
+     * request under /admin. Two extras are shown because they are honest and cheap: whether the
+     * table exists yet (a fresh clone before `php artisan migrate`), and how many actions were
+     * recorded today, so "nothing happened" and "nothing is being recorded" cannot look alike.
+     */
+    public function audits(Request $request): View|RedirectResponse
     {
-        $logs = AbuseReport::whereNotNull('handled_by')->latest('resolved_at')->take(30)->get()
-            ->map(fn ($r) => [
-                'who' => $r->handled_by,
-                'what' => "Report {$r->reference} → {$r->status}",
-                'when' => $r->resolved_at,
+        if (! Schema::hasTable('audit_events')) {
+            return view('pages.admin.audits', [
+                'events' => collect(),
+                'missingTable' => true,
+                'today' => 0,
+                'total' => 0,
+                'steward' => null,
             ]);
+        }
 
-        $settingLogs = AdminSetting::latest('updated_at')->take(20)->get()
-            ->map(fn ($s) => [
-                'who' => $s->updated_by ?? 'system',
-                'what' => "Setting “{$s->key}” updated",
-                'when' => $s->updated_at,
-            ]);
+        $actor = trim((string) $request->query('steward'));
+
+        $events = AuditEvent::query()
+            ->when($actor !== '', fn ($q) => $q->where('actor_name', 'like', "%{$actor}%"))
+            ->latest('id')
+            ->paginate(50)
+            ->withQueryString();
 
         return view('pages.admin.audits', [
-            'logs' => $logs->concat($settingLogs)->sortByDesc('when')->take(40),
+            'events' => $events,
+            'missingTable' => false,
+            'today' => AuditEvent::whereDate('created_at', today())->count(),
+            'total' => AuditEvent::count(),
+            'steward' => $actor,
         ]);
     }
 
     /**
-     * What the audit screen exports: the same two sources it displays, as CSV.
-     * Kept identical to audits() on purpose — an export that shows different
-     * rows than the screen is worse than no export.
+     * The audit screen, as CSV — the same rows, from the same table.
+     *
+     * This used to export the same two derived sources the screen displayed. Keeping them in
+     * step was the whole point of the old comment, and the lesson survives the rewrite: an export
+     * that shows different rows than the screen is worse than no export at all. Both now read
+     * `audit_events`, so they cannot drift.
      */
-    public function exportAudits(): SymfonyStreamedResponse
+    public function exportAudits(Request $request): SymfonyStreamedResponse
     {
-        $rows = AbuseReport::whereNotNull('handled_by')->latest('resolved_at')->take(500)->get()
-            ->map(fn ($r) => [$r->resolved_at?->toDateTimeString(), $r->handled_by, 'report', $r->reference, $r->status, $r->resolution_note])
-            ->concat(
-                AdminSetting::latest('updated_at')->take(200)->get()
-                    ->map(fn ($s) => [$s->updated_at?->toDateTimeString(), $s->updated_by ?? 'system', 'setting', $s->key, 'updated', ''])
-            )->sortByDesc(fn ($r) => $r[0]);
+        if (! Schema::hasTable('audit_events')) {
+            return response()->streamDownload(function () {
+                $out = fopen('php://output', 'w');
+                fputcsv($out, ['error']);
+                fputcsv($out, ['the audit table does not exist yet — run php artisan migrate']);
+                fclose($out);
+            }, 'hiba-audit-empty.csv', ['Content-Type' => 'text/csv']);
+        }
+
+        $actor = trim((string) $request->query('steward'));
+
+        $rows = AuditEvent::query()
+            ->when($actor !== '', fn ($q) => $q->where('actor_name', 'like', "%{$actor}%"))
+            ->latest('id')
+            ->take(5000)
+            ->get();
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['occurred_at', 'actor', 'scope', 'target', 'action', 'note']);
-            foreach ($rows as $row) {
-                fputcsv($out, $row);
+            fputcsv($out, ['occurred_at', 'actor', 'actor_role', 'action', 'subject_type', 'subject', 'changed', 'route', 'ip']);
+            foreach ($rows as $e) {
+                fputcsv($out, [
+                    $e->created_at?->toDateTimeString(),
+                    $e->actor_name ?? 'system',
+                    $e->actor_role ?? '',
+                    $e->action,
+                    $e->subject_type ?? '',
+                    $e->subject_label ?? '',
+                    $e->changes ? json_encode($e->changes, JSON_UNESCAPED_UNICODE) : '',
+                    $e->route ?? '',
+                    $e->ip ?? '',
+                ]);
             }
             fclose($out);
         }, 'hiba-audit-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv']);

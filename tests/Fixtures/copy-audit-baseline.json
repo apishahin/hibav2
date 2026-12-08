@@ -1,6 +1,6 @@
 {
     "_note": "ধাপ A1 baseline — English copy written into templates instead of UiStrings. The count may only go DOWN. To allow a deliberate new English string, add the file (or the exact sentence) here in the same commit that adds it. _allowed is the number of findings the test tolerates — it is exact on purpose: a percentage would let one new sentence per commit through unnoticed.",
-    "_allowed": 810,
+    "_allowed": 814,
     "resources/views/components/admin/hub-strip.blade.php": [
         "Dhaka Operational Hub"
     ],
@@ -58,7 +58,26 @@
         "Call with Authorization: Bearer hiba"
     ],
     "resources/views/pages/admin/audits.blade.php": [
-        "No steward actions recorded yet"
+        {
+            "line": 24,
+            "text": "The audit table is missing"
+        },
+        {
+            "line": 24,
+            "text": "run php artisan migrate"
+        },
+        {
+            "line": 32,
+            "text": "Until then no steward action is being recorded"
+        },
+        {
+            "line": 111,
+            "text": "No steward actions recorded yet"
+        },
+        {
+            "line": 126,
+            "text": "Secrets are never stored: a password or key field is recorded as"
+        }
     ],
     "resources/views/pages/admin/branding.blade.php": [
         "Color Palettes & Theming",

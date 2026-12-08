@@ -193,10 +193,11 @@
             <a class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" href="{{ route('admin.settings') }}">Docs</a>
         </div>
 
-        <button class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface hover:bg-surface-container-high transition-colors" type="button">
-            <span class="material-symbols-outlined text-[16px] text-primary">translate</span>
-            <span>EN | বাংলা</span>
-        </button>
+        {{-- This used to be a <button> that did nothing at all: no href, no handler, no form.
+             On the steward side that is the one screen where "the switch is decoration" is
+             worst — A1 shipped the real switch and it was never included here. Same partial as
+             the public header, so the two cannot disagree again. --}}
+        @include('partials.language-switch')
 
         <div class="relative">
             <a href="{{ route('notifications.index') }}" class="flex items-center justify-center w-9 h-9 rounded-full hover:bg-surface-container-high text-on-surface-variant transition-colors">
@@ -243,6 +244,9 @@
             </div>
         </div>
         <div class="flex items-center gap-0.5 shrink-0">
+            {{-- The phone bar had no language control at all: a steward working from a phone could
+                 read the portal only in whatever language it happened to open in. --}}
+            @include('partials.language-switch', ['phone' => true])
             <a href="{{ route('admin.search') }}" aria-label="Search portal"
                class="w-11 h-11 flex items-center justify-center rounded-lg text-on-surface-variant">
                 <span class="material-symbols-outlined text-[22px]">search</span>

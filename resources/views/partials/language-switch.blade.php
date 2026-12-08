@@ -21,7 +21,7 @@
     Two plain <a> tags, `hreflang`-tagged, with `aria-current` on the active one: it works
     before any script runs and the back button stays the browser's own.
 --}}
-@props(['floating' => false])
+@props(['floating' => false, 'phone' => false])
 
 @php
     $langNow = \App\Support\Lang::current();
@@ -29,8 +29,9 @@
 @endphp
 
 <div @class([
-        'flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-surface-container',
-        'hidden lg:flex' => ! $floating,
+        'items-center gap-0.5 px-1 py-0.5 rounded-full bg-surface-container',
+        'hidden lg:flex' => ! $floating && ! $phone,
+        'flex lg:hidden' => $phone,          // the steward phone bar has no other way to switch
         'fixed top-3 right-3 z-[80] flex shadow-md bg-surface-container-lowest/95 backdrop-blur' => $floating,
      ])
      role="group" aria-label="{{ \App\Support\UiStrings::get('nav.language') }}"

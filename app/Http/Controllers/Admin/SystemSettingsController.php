@@ -380,8 +380,10 @@ class SystemSettingsController extends Controller
         ]);
 
         AdminSetting::put('system.maintenance_message', $data['message']);
-        AdminSetting::put('system.maintenance_starts_at', $data['starts_at']);
-        AdminSetting::put('system.maintenance_ends_at', $data['ends_at']);
+        // An empty window is a real answer ("from now until switched off"), not a missing field.
+        // The form always posts both, but a request that leaves them out must not 500.
+        AdminSetting::put('system.maintenance_starts_at', $data['starts_at'] ?? null);
+        AdminSetting::put('system.maintenance_ends_at', $data['ends_at'] ?? null);
         AdminSetting::put('general.maintenance', $request->boolean('enabled'));
 
         return back()->with('status', $request->boolean('enabled')

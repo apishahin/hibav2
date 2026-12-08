@@ -41,6 +41,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\EnforceAuthPolicy::class,
         ]);
+
+        // ধাপ A5: every change a steward makes is recorded, in one place rather than in forty-four
+        // controllers. Appended last so it sees the finished request and the real response status.
+        $middleware->web(append: [
+            \App\Http\Middleware\RecordStewardAction::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // ধাপ N: /api/* always answers in the app's one error envelope — never an HTML page,

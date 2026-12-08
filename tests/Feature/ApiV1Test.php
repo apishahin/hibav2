@@ -200,6 +200,30 @@ class ApiV1Test extends TestCase
             ->assertJsonStructure(['error' => ['code', 'message']]);
     }
 
+    /**
+     * Stage O rewrote bootstrap/app.php from a pre-N copy and the /api/* error envelope went with
+     * it. Nothing failed loudly on the website — the envelope only shows itself to the app, so
+     * three of these tests went red and "the tests are just old" is the easy conclusion. They were
+     * not old: the app was getting HTML error pages instead of `{error: {code, message}}`.
+     *
+     * This test names the wiring, not just the result, so the next writer who replaces
+     * bootstrap/app.php wholesale is told what they dropped.
+     */
+    public function test_the_api_error_envelope_is_wired_up(): void
+    {
+        $this->assertTrue(
+            class_exists(\App\Exceptions\ApiExceptionRenderer::class),
+            'the renderer itself must exist'
+        );
+
+        $this->assertStringContainsString(
+            'ApiExceptionRenderer',
+            file_get_contents(base_path('bootstrap/app.php')),
+            'bootstrap/app.php must still hand /api/* errors to ApiExceptionRenderer — '
+            .'replacing that file with an older copy silently turns API errors into HTML pages'
+        );
+    }
+
     public function test_the_app_follows_the_language_it_asks_for(): void
     {
         $this->postJson('/api/v1/auth/login', [
