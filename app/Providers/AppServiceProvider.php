@@ -63,6 +63,23 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\Listing::saved($flush);
         \App\Models\Listing::deleted($flush);
 
+        // ধাপ A5 — the announcement the layout may draw. It is resolved here, not in a controller,
+        // because the layout wraps every public screen and the admin panel wraps none of them:
+        // one hook, one decision, and no controller has to remember to pass it.
+        //
+        // The "only one at a time" rule also covers the two business dialogs (request + limit):
+        // if one of those is about to open, a popup would be a second dialog on the same screen,
+        // so the announcement stands down. That is the "দুটো একসাথে নয়" rule from W5.
+        View::composer('layouts.app', function ($view) {
+            $path = request()->path();
+            $isAdmin = str_starts_with($path, 'admin');
+            $businessDialog = $view->offsetExists('requestLimit') && ! empty($view->offsetGet('requestLimit')['limited'] ?? null);
+
+            $view->with('announcement', (! $isAdmin && ! $businessDialog)
+                ? \App\Support\Popups::take(request())
+                : null);
+        });
+
         View::composer('partials.footer', function ($view) {
             $view->with('footerHubs', SafeHub::query()
                 ->withCount(['listings as open_gifts_count' => fn ($q) => $q->where('claim_status', 'available')])

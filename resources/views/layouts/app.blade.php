@@ -85,8 +85,14 @@
             @yield('content')
         </div>
     </main>
+    {{-- ধাপ A5 — the one announcement this page may show, if any. Popups decided that already;
+         the banner/toast branches sit above the bottom nav, a dialog goes above everything. --}}
+    @if(! empty($announcement ?? null))
+        @include('partials.announcement', ['announcement' => $announcement, 'kind' => $announcement->kind])
+    @endif
+
     @include('partials.request-modal')
-        @include('partials.limit-modal')
+    @include('partials.limit-modal')
     @else
     <main class="w-full pt-16 pb-20 lg:pt-20 lg:pb-0 bg-surface min-h-[calc(100vh-80px)] overflow-x-hidden">
         @yield('content')
@@ -94,8 +100,14 @@
 
     @include('partials.footer')
 
+    {{-- ধাপ A5 — the one announcement this page may show, if any. Popups decided that already;
+         the banner/toast branches sit above the bottom nav, a dialog goes above everything. --}}
+    @if(! empty($announcement ?? null))
+        @include('partials.announcement', ['announcement' => $announcement, 'kind' => $announcement->kind])
+    @endif
+
     @include('partials.request-modal')
-        @include('partials.limit-modal')
+    @include('partials.limit-modal')
 
     {{-- Mobile bottom navigation (hidden from lg upwards).
          ধাপ J: shown to guests as well — on a phone this bar *is* the navigation. --}}

@@ -49,6 +49,15 @@ Route::get('/locale/{locale}', function (string $locale) {
 
     return back(fallback: route('home'));
 })->name('locale.switch');
+// ধাপ A5 — announcement popups: what happened to one, told by the page that showed it.
+// Public and throttle-free of auth: a guest must be able to say "do not show me again".
+Route::post('/announcements/{announcement}/seen', [\App\Http\Controllers\AnnouncementController::class, 'seen'])
+    ->name('announcements.seen');
+Route::post('/announcements/{announcement}/click', [\App\Http\Controllers\AnnouncementController::class, 'click'])
+    ->name('announcements.click');
+Route::post('/announcements/{announcement}/dismiss', [\App\Http\Controllers\AnnouncementController::class, 'dismiss'])
+    ->name('announcements.dismiss');
+
 // Public mediator registry lookup — the QR printed on a mediator pass resolves
 // here and must work without a session (civic_honors_active_mediator_card_modal).
 Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerificationController::class, 'show'])
@@ -263,6 +272,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/donation-form', [\App\Http\Controllers\Admin\DonationFormController::class, 'edit'])->name('donation');
     Route::post('/donation-form', [\App\Http\Controllers\Admin\DonationFormController::class, 'save'])->name('donation.save');
     Route::post('/donation-form/reset', [\App\Http\Controllers\Admin\DonationFormController::class, 'reset'])->name('donation.reset');
+
+    // ধাপ A5 — announcements and popups: everything decided here, nothing in code.
+    Route::get('/announcements', [\App\Http\Controllers\Admin\AnnouncementController::class, 'index'])->name('announcements');
+    Route::post('/announcements', [\App\Http\Controllers\Admin\AnnouncementController::class, 'save'])->name('announcements.save');
+    Route::post('/announcements/settings', [\App\Http\Controllers\Admin\AnnouncementController::class, 'saveSettings'])->name('announcements.settings');
+    Route::post('/announcements/{announcement}/toggle', [\App\Http\Controllers\Admin\AnnouncementController::class, 'toggle'])->name('announcements.toggle');
+    Route::post('/announcements/{announcement}/rearm', [\App\Http\Controllers\Admin\AnnouncementController::class, 'rearm'])->name('announcements.rearm');
+    Route::delete('/announcements/{announcement}', [\App\Http\Controllers\Admin\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
     // ধাপ A4: the home page — hero, counters and section order, all read back by the public page.
     Route::get('/homepage', [\App\Http\Controllers\Admin\HomePageController::class, 'edit'])->name('homepage');
     Route::post('/homepage/hero', [\App\Http\Controllers\Admin\HomePageController::class, 'saveHero'])->name('homepage.hero');
