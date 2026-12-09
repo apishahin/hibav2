@@ -105,6 +105,25 @@ class User extends Authenticatable
         return in_array($this->role, ['admin', 'super_admin'], true);
     }
 
+    /**
+     * ধাপ A8 — may this account stand inside the panel at all?
+     *
+     * `isAdmin()` answers "is this one of the two roles the app shipped with". A role invented on
+     * the Roles screen is neither of those, so the gate has to ask a different question: does this
+     * role exist in the roles table, and does it open anything? Everything *inside* the panel is
+     * still decided per area by RoleGate.
+     */
+    public function hasPanelRole(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $role = \App\Support\RoleGate::role($this);
+
+        return $role !== null && $role->areas() !== [];
+    }
+
     public function isSteward(): bool
     {
         return in_array($this->role, ['steward', 'admin', 'super_admin'], true);

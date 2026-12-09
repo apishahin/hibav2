@@ -58,6 +58,12 @@ Route::post('/announcements/{announcement}/click', [\App\Http\Controllers\Announ
 Route::post('/announcements/{announcement}/dismiss', [\App\Http\Controllers\AnnouncementController::class, 'dismiss'])
     ->name('announcements.dismiss');
 
+// ধাপ A8 — a super admin's "assign a role by link" lands here. It gives the role to whoever is
+// signed in when they open it, once; a guest is sent to sign in and brought straight back.
+Route::get('/role/{token}', [\App\Http\Controllers\RoleClaimController::class, 'claim'])
+    ->middleware('throttle:20,1')
+    ->name('roles.claim');
+
 // Public mediator registry lookup — the QR printed on a mediator pass resolves
 // here and must work without a session (civic_honors_active_mediator_card_modal).
 Route::get('/verify/mediator/{license}', [\App\Http\Controllers\MediatorVerificationController::class, 'show'])
@@ -280,6 +286,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/announcements/{announcement}/toggle', [\App\Http\Controllers\Admin\AnnouncementController::class, 'toggle'])->name('announcements.toggle');
     Route::post('/announcements/{announcement}/rearm', [\App\Http\Controllers\Admin\AnnouncementController::class, 'rearm'])->name('announcements.rearm');
     Route::delete('/announcements/{announcement}', [\App\Http\Controllers\Admin\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+    // ধাপ A8 — roles a super admin invents, and what each may open. `roles` itself is not
+    // delegable, so the gate below can only ever be passed by the owner of the panel.
+    Route::get('/roles', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('roles');
+    Route::post('/roles', [\App\Http\Controllers\Admin\RoleController::class, 'save'])->name('roles.save');
+    Route::delete('/roles/{role}', [\App\Http\Controllers\Admin\RoleController::class, 'destroy'])->name('roles.destroy');
+    Route::post('/roles/{role}/assign', [\App\Http\Controllers\Admin\RoleController::class, 'assign'])->name('roles.assign');
+    Route::post('/roles/{role}/link', [\App\Http\Controllers\Admin\RoleController::class, 'link'])->name('roles.link');
+    Route::post('/users/{user}/revoke-role', [\App\Http\Controllers\Admin\RoleController::class, 'revoke'])->name('roles.revoke');
+    Route::get('/no-access', [\App\Http\Controllers\Admin\RoleController::class, 'denied'])->name('roles.denied');
     // ধাপ A4: the home page — hero, counters and section order, all read back by the public page.
     Route::get('/homepage', [\App\Http\Controllers\Admin\HomePageController::class, 'edit'])->name('homepage');
     Route::post('/homepage/hero', [\App\Http\Controllers\Admin\HomePageController::class, 'saveHero'])->name('homepage.hero');

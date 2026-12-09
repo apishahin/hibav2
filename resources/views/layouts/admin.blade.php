@@ -61,7 +61,24 @@
             ['admin.storage', 'cloud_upload', 'Storage & Media'],
             ['admin.system', 'monitor_heart', 'System & Maintenance'],
         ],
+        // ধাপ A8 — the owner's own screen. It is only ever drawn for a super admin, because the
+        // role list cannot be delegated to a role that this screen also edits.
+        'Governance' => [
+            ['admin.roles', 'admin_panel_settings', 'Roles & Permissions'],
+            ['admin.audits', 'history', 'Audit Trail'],
+        ],
     ];
+
+    // ধাপ A8 — the menu shows what this person may actually open. A link to a screen the gate will
+    // refuse is not a feature; hiding it here and refusing it there are the same promise, kept twice.
+    $mine = \App\Support\RoleGate::areasFor(auth()->user());
+    $nav = collect($nav)->map(function ($items) use ($mine) {
+        return array_values(array_filter($items, function ($item) use ($mine) {
+            $area = \App\Support\Permissions::areaFor($item[0]);
+
+            return $area === null || in_array($area, $mine, true);
+        }));
+    })->filter()->all();
     $current = request()->route()->getName();
 
     // ---- phone chrome (design #44: steward shell) -------------------------
@@ -85,6 +102,7 @@
         'admin.homepage' => 'Home Page',
         'admin.donation' => 'Give-an-item Form',
         'admin.announcements' => 'Announcements & Popups',
+        'admin.roles' => 'Roles & Permissions',
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',
