@@ -7,6 +7,7 @@ use App\Models\Listing;
 use App\Models\SafeHub;
 use App\Support\HandoverPolicy;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use App\Support\MediaStore;
 use Illuminate\Contracts\Validation\Validator;
@@ -91,6 +92,14 @@ class ListingController extends Controller
     public function create(Request $request): View
     {
         return view('pages.listings.create', [
+            // ধাপ A6: the member's own half-written gift, if they have one, and what the form asks.
+            // The form is reachable without signing in (publishing is what needs an account), so
+            // the member may be nobody here — a guest simply has no draft to resume.
+            'draft' => $request->user()
+                ? \App\Models\ListingDraft::where('user_id', $request->user()->id)->first()
+                : null,
+            'form' => \App\Support\DonationForm::settings(),
+            'formSteps' => \App\Support\DonationForm::visibleSteps(),
             'categories' => Category::ordered()->where('slug', '!=', 'all')->get(),
             'hubs' => SafeHub::active()->with('location')->orderBy('name_en')->get(),
             // ধাপ B: the member's own location if they have one, else the steward's default
@@ -149,27 +158,41 @@ class ListingController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        // ধাপ A6: the form asks what the steward says it asks. `required` below is not decoration —
+        // it is the same answer the screen drew, so the two can never disagree.
+        $asks = fn (string $field) => \App\Support\DonationForm::shows($field);
+        $needs = fn (string $field, array $rules) => \App\Support\DonationForm::requires($field)
+            ? array_merge(['required'], $rules)
+            : array_merge(['nullable'], $rules);
+
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
+            'title' => $needs('title', ['string', 'max:120']),
             // ধাপ C: how many days this gift should stay public. Blank = the steward's default.
             'visible_days' => ['nullable', 'integer', 'min:1', 'max:60'],
-            'description' => ['required', 'string', 'max:1000'],
-            'category' => ['required', 'string'],
-            'condition' => ['required', 'in:new,gently-used,functional'],
+            'description' => $needs('description', ['string', 'max:1000']),
+            'category' => $needs('category', ['string']),
+            'condition' => $needs('condition', ['in:new,gently-used,functional']),
             // ধাপ B: the area is now a tree node. The old free-text `area` is still
             // accepted (and still filled from the node) so nothing that posts it breaks.
             'location_id' => ['nullable', 'exists:locations,id'],
             'area' => ['nullable', 'string', 'max:80'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'handover_mode' => ['required', 'in:pickup,courier'],
-            'safe_hub_id' => ['required', 'exists:safe_hubs,id'],
+            'handover_mode' => $needs('handover_mode', ['in:pickup,courier']),
+            'safe_hub_id' => $needs('safe_hub_id', ['exists:safe_hubs,id']),
             // The consent checkbox is part of the design's publish gate; the server
             // checks it too, so a scripted POST cannot skip it.
-            'consent' => ['accepted'],
+            // The pledge is the one field a steward cannot switch off (see DonationForm::STRUCTURAL
+            // for the others): a listing published without it is not a gift, it is a sale waiting
+            // to happen. `accepted` when it is on; ignored when a steward has hidden it.
+            'consent' => \App\Support\DonationForm::requires('consent') ? ['accepted'] : ['nullable'],
             // v2 screens 19 + 49: photos are validated against the saved policy and
             // compressed before they ever reach the disk.
-            'photos' => ['nullable', 'array', 'max:6'],
+            // A photo minimum the steward set is enforced here, not in the browser: an honest
+            // minimum has to hold when the request arrives from somewhere other than the form.
+            'photos' => \App\Support\DonationForm::photoMin() > 0
+                ? ['required', 'array', 'min:'.\App\Support\DonationForm::photoMin(), 'max:'.\App\Support\DonationForm::PHOTO_MAX]
+                : ['nullable', 'array', 'max:'.\App\Support\DonationForm::PHOTO_MAX],
             'photos.*' => MediaStore::uploadRules(),
         ], MediaStore::uploadMessages(), MediaStore::uploadAttributes());
 
@@ -183,14 +206,20 @@ class ListingController extends Controller
             }
         }
 
+        // A field a steward made optional still lands in its column with a sensible value — the
+        // cards, filters and API read these columns, so an empty string is a bug wearing a default.
+        $fallbackHub = $validated['safe_hub_id']
+            ?? SafeHub::active()->orderBy('name_en')->value('id')
+            ?? SafeHub::query()->value('id');
+
         $listing = Listing::create([
             'slug' => 'hb-'.random_int(100, 999).'-'.random_int(100, 999),
             'user_id' => $request->user()->id,
-            'safe_hub_id' => $validated['safe_hub_id'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'category' => $validated['category'],
-            'condition' => str_replace('-', '_', $validated['condition']),
+            'safe_hub_id' => $fallbackHub,
+            'title' => $validated['title'] ?? 'প্রতিবেশীর উপহার',
+            'description' => $validated['description'] ?? 'প্রতিবেশীর জন্য একটি উপহার।',
+            'category' => $validated['category'] ?? 'home_kitchen',
+            'condition' => str_replace('-', '_', $validated['condition'] ?? 'gently-used'),
             // A real upload replaces the placeholder; with no photo we keep the
             // design placeholder rather than storing an empty array.
             'photo_paths' => $photos ?: ['/images/eb491abf17c5.jpg'],
@@ -201,7 +230,7 @@ class ListingController extends Controller
             // sort and the "within 5 km" filter look authoritative on a number nobody measured.
             // A real distance is written on the handover when two people actually arrange one.
             'distance_km' => null,
-            'handover_mode' => $validated['handover_mode'],
+            'handover_mode' => $validated['handover_mode'] ?? 'pickup',
             'badge_primary' => '100% FREE GIFT',
             'badge_secondary' => 'Newly Listed',
             'badge_secondary_tone' => 'primary',
@@ -211,6 +240,9 @@ class ListingController extends Controller
                 ->addDays((int) ($validated['visible_days'] ?? HandoverPolicy::expiryDays()))
                 ->endOfDay(),
         ]);
+
+        // The draft has become a listing; keeping it would offer to resume something already done.
+        \App\Models\ListingDraft::where('user_id', $request->user()->id)->delete();
 
         $message = 'ধন্যবাদ! আপনার উপহারটি সম্প্রদায়ের জন্য প্রকাশিত হয়েছে — '
             .(int) ($validated['visible_days'] ?? HandoverPolicy::expiryDays())
@@ -224,6 +256,44 @@ class ListingController extends Controller
         return redirect()
             ->route('listings.show', $listing)
             ->with('status', $message);
+    }
+
+    /**
+     * ধাপ A6 — save what the member has typed, without publishing anything.
+     *
+     * Deliberately forgiving: a draft may be half-filled, so nothing here validates content. It
+     * only decides which fields it is willing to keep (ListingDraft::ALLOWED) and how long each
+     * one may be. Publishing is still the only thing that validates.
+     */
+    public function saveDraft(Request $request): JsonResponse
+    {
+        if (! \App\Support\DonationForm::draftOn()) {
+            return response()->json(['ok' => false, 'reason' => 'drafts-off'], 409);
+        }
+
+        $payload = \App\Models\ListingDraft::tidy((array) $request->input('draft', []));
+
+        $step = (int) $request->input('step', 1);
+        $step = max(1, min(count(\App\Support\DonationForm::visibleSteps()), $step));
+
+        $draft = \App\Models\ListingDraft::updateOrCreate(
+            ['user_id' => $request->user()->id],
+            ['payload' => $payload, 'step' => $step],
+        );
+
+        return response()->json([
+            'ok' => true,
+            'saved_at' => $draft->updated_at->toIso8601String(),
+            'kept' => count($payload),
+        ]);
+    }
+
+    /** Throw the draft away — the member chose "start again" or published the gift. */
+    public function discardDraft(Request $request): RedirectResponse
+    {
+        \App\Models\ListingDraft::where('user_id', $request->user()->id)->delete();
+
+        return redirect()->route('listings.create')->with('status', 'খসড়াটি মুছে ফেলা হয়েছে — নতুন করে শুরু করুন।');
     }
 
     /**

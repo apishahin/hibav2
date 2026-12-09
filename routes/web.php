@@ -102,6 +102,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/give-an-item', [ListingController::class, 'store'])->name('listings.store');
 
+    // ধাপ A6: a draft is saved and thrown away without publishing anything.
+    Route::post('/give-an-item/draft', [ListingController::class, 'saveDraft'])->name('listings.draft.save');
+    Route::post('/give-an-item/draft/discard', [ListingController::class, 'discardDraft'])->name('listings.draft.discard');
+
     Route::post('/listings/{listing}/request', [RequestController::class, 'store'])->name('listings.request');
 
     // One-tap claim from the WhatsApp link (recipient_gift_claim_from_whatsapp_link)
@@ -255,6 +259,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'saveCourier'])->name('courier.save');
 
     // System settings
+    // ধাপ A6: what the give-an-item form asks, and whether it keeps drafts.
+    Route::get('/donation-form', [\App\Http\Controllers\Admin\DonationFormController::class, 'edit'])->name('donation');
+    Route::post('/donation-form', [\App\Http\Controllers\Admin\DonationFormController::class, 'save'])->name('donation.save');
+    Route::post('/donation-form/reset', [\App\Http\Controllers\Admin\DonationFormController::class, 'reset'])->name('donation.reset');
     // ধাপ A4: the home page — hero, counters and section order, all read back by the public page.
     Route::get('/homepage', [\App\Http\Controllers\Admin\HomePageController::class, 'edit'])->name('homepage');
     Route::post('/homepage/hero', [\App\Http\Controllers\Admin\HomePageController::class, 'saveHero'])->name('homepage.hero');

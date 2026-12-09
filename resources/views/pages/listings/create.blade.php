@@ -3,6 +3,28 @@
 @section('title', 'Post a Free Item · Hiba')
 
 @section('content')
+@php
+    /*
+     | ধাপ A6 — resume a draft.
+     |
+     | Old input wins: a form that was just rejected must come back exactly as it was typed, not
+     | as it was saved an hour ago. Otherwise the draft fills the gaps — and only fields that are
+     | still empty, so a draft can never overwrite what the member is looking at.
+     */
+    $draftPayload = $draft?->payload ?? [];
+    $val = function (string $key, $fallback = null) use ($draftPayload) {
+        $old = old($key);
+
+        return $old !== null && $old !== '' ? $old : ($draftPayload[$key] ?? $fallback);
+    };
+    $resumeStep = old('_step') ? (int) old('_step') : (int) ($draft->step ?? 1);
+
+    // ধাপ A6: the steward decides what this form asks. A field that is off is not drawn at all —
+    // and not required either (the controller asks the same class before validating).
+    $show = fn (string $field) => $form['fields'][$field]['on'] ?? true;
+    $need = fn (string $field) => $form['fields'][$field]['required'] ?? false;
+
+@endphp
 <div class="flex flex-col w-full">
 <!-- Top Progress & Context Canvas -->
 <section class="w-full bg-surface-container-low py-space-xl">
@@ -31,36 +53,56 @@
 </h1>
 <p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-space-xs">
 <span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
-<span>Takes under 60 seconds. We protect your privacy — your exact house address and phone number are never made public.</span>
+<span>Three short steps. We protect your privacy — your exact house address and phone number are never made public.</span>
 </p>
 </div>
-<!-- Quick 3-Step Wizard Indicator -->
-<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-wrap items-center gap-space-sm shrink-0 max-w-full">
-<div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm">
-<span class="w-5 h-5 rounded-full bg-on-primary text-primary flex items-center justify-center font-bold text-[11px]">1</span>
-<span>Details &amp; Photos</span>
-</div>
+<!-- ধাপ A6 — the step indicator is the step machine: each chip names a real step, the current
+     one is filled, and pressing a chip goes back to a step already reached. -->
+<div class="bg-surface-container-lowest p-space-sm rounded-xl shadow-sm flex flex-wrap items-center gap-space-sm shrink-0 max-w-full" data-step-chips>
+@php $stepNames = [1 => ['কী দিচ্ছেন', 'The gift'], 2 => ['কোথায় ও কীভাবে', 'Where & how'], 3 => ['নিশ্চিত করে প্রকাশ', 'Publish']]; @endphp
+@foreach($stepNames as $n => [$bn, $en])
+<button type="button" data-step-chip="{{ $n }}"
+        class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm transition-colors {{ $n === 1 ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:bg-surface-container' }}">
+<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[11px] {{ $n === 1 ? 'bg-on-primary text-primary' : 'bg-surface-container-high text-on-surface-variant' }}" data-step-chip-num>{{ $n }}</span>
+<span>{{ $bn }}</span>
+<span class="font-bilingual-hint text-[10px] opacity-70 hidden sm:inline">{{ $en }}</span>
+</button>
+@if($n < 3)
 <span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span>
-<div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant font-label-sm text-label-sm">
-<span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-medium text-[11px]">2</span>
-<span>Pickup Hub</span>
-</div>
-<span class="material-symbols-outlined text-outline text-[16px]">chevron_right</span>
-<div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-lg text-on-surface-variant font-label-sm text-label-sm">
-<span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-medium text-[11px]">3</span>
-<span>Publish</span>
-</div>
-</div>
-</div>
+@endif
+@endforeach
 </div>
 </section>
 <!-- 2-Column Responsive Workspace Grid -->
 <div class="max-w-[1280px] mx-auto px-margin py-space-xl w-full">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
 <!-- LEFT COLUMN: The 60-Second Smart Form (8 Cols) -->
-<form class="lg:col-span-8 flex flex-col gap-space-xl" id="createListingForm"
-      method="POST" action="{{ route('listings.store') }}" enctype="multipart/form-data">
+<form class="lg:col-span-8 flex flex-col gap-space-xl pb-28 lg:pb-0" id="createListingForm"
+      method="POST" action="{{ route('listings.store') }}" enctype="multipart/form-data"
+      data-resume-step="{{ $resumeStep }}" data-photo-min="{{ $form['photo_min'] }}"
+      data-draft-url="{{ $form['draft_on'] ? route('listings.draft.save') : '' }}">
 @csrf
+
+@if($draft && ! $errors->any())
+{{-- A draft that exists is offered, not applied silently: the member decides whether this is the
+     same gift they came back for. --}}
+<div class="rounded-xl bg-secondary-fixed/40 px-space-lg py-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm" data-draft-banner>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">history</span>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">আপনার একটি অসম্পূর্ণ খসড়া আছে</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+    {{ \App\Support\Lang::date($draft->updated_at, 'short') }} · {{ count($draftPayload) }}টি ঘর ভরা · ধাপ {{ \App\Support\Lang::number($draft->step) }} থেকে শুরু হবে
+</p>
+</div>
+</div>
+<button type="button" data-draft-discard="{{ route('listings.draft.discard') }}"
+        class="shrink-0 font-label-md text-label-md text-on-surface-variant hover:text-error px-space-sm py-1.5 rounded-lg hover:bg-surface-container flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+নতুন করে শুরু
+</button>
+</div>
+@endif
 
 {{-- A rejected form must say why — otherwise Publish looks like it did nothing. --}}
 @if($errors->any())
@@ -76,7 +118,8 @@
 </ul>
 </div>
 @endif
-<!-- Section 1: Photos & Identification -->
+<!-- ═══════════ STEP 1 — কী দিচ্ছেন (the gift itself) ═══════════ -->
+<div data-step-panel="1" class="flex flex-col gap-space-xl">
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
@@ -90,6 +133,7 @@
 <span class="material-symbols-outlined text-[14px]">timer</span> ~30 sec
             </span>
 </div>
+@if($show('photos')){{-- photos --}}
 <!-- Photo Gallery Uploader Block -->
 <div class="flex flex-col gap-space-sm">
 <label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
@@ -121,15 +165,18 @@
 </div>
 </div>
 </div>
+@endif{{-- /photos --}}
+@if($show('title')){{-- title --}}
 <!-- Item Title & Quick Bilingual Suggestion Chips -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="itemTitleInput">
-<span>Item Title (উপহারের নাম ও সংক্ষেপ) *</span>
-<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Be clear and descriptive</span>
+<span>Item Title (উপহারের নাম ও সংক্ষেপ){{ $need('title') ? ' *' : '' }}</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant" id="titleCount" data-count-for="itemTitleInput" aria-live="polite">Be clear and descriptive</span>
 </label>
 <input class="w-full bg-surface-container-low rounded-lg px-space-md py-space-sm font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner {{ $errors->has('title') ? 'ring-2 ring-error' : '' }}"
        id="itemTitleInput" name="title" oninput="syncPreviewTitle(this.value)" maxlength="120" required
-       placeholder="e.g. Warm Winter Jacket, Class 10 Textbook Set..." type="text" value="{{ old('title') }}"/>
+       inputmode="text" autocomplete="off" spellcheck="true" dir="auto"
+       placeholder="e.g. Warm Winter Jacket, Class 10 Textbook Set..." type="text" value="{{ $val('title') }}"/>
 <!-- Quick Pill Suggestion Chips -->
 <div class="flex flex-wrap items-center gap-space-xs mt-space-xs">
 <span class="font-label-sm text-label-sm text-on-surface-variant">Quick suggestions:</span>
@@ -147,6 +194,8 @@
               </button>
 </div>
 </div>
+@endif{{-- /title --}}
+@if($show('category')){{-- category --}}
 <!-- Category Selection -->
 <div class="flex flex-col gap-space-xs">
 <label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
@@ -156,7 +205,7 @@
 <div class="grid grid-cols-2 sm:grid-cols-3 gap-space-xs" id="categorySelector">
 <!-- Warm Clothing &amp; Winter -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="winter_warmth" class="sr-only peer" {{ old('category', 'winter_warmth') === 'winter_warmth' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="winter_warmth" class="sr-only peer" {{ ($val('category') ?? 'winter_warmth') === 'winter_warmth' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">dry_cleaning</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Warm Clothing &amp; Winter</span>
@@ -166,7 +215,7 @@
 
 <!-- Books &amp; Education -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="books_study" class="sr-only peer" {{ old('category', 'winter_warmth') === 'books_study' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="books_study" class="sr-only peer" {{ $val('category') === 'books_study' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">menu_book</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Books &amp; Education</span>
@@ -176,7 +225,7 @@
 
 <!-- Baby &amp; Children -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="kids_baby" class="sr-only peer" {{ old('category', 'winter_warmth') === 'kids_baby' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="kids_baby" class="sr-only peer" {{ $val('category') === 'kids_baby' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">child_care</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Baby &amp; Children</span>
@@ -186,7 +235,7 @@
 
 <!-- Healthcare &amp; Mobility -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="medical_mobility" class="sr-only peer" {{ old('category', 'winter_warmth') === 'medical_mobility' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="medical_mobility" class="sr-only peer" {{ $val('category') === 'medical_mobility' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">ecg_heart</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Healthcare &amp; Mobility</span>
@@ -196,7 +245,7 @@
 
 <!-- Home &amp; Kitchen -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="home_kitchen" class="sr-only peer" {{ old('category', 'winter_warmth') === 'home_kitchen' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="home_kitchen" class="sr-only peer" {{ $val('category') === 'home_kitchen' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">kitchen</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Home &amp; Kitchen</span>
@@ -206,7 +255,7 @@
 
 <!-- Electronics &amp; Study -->
 <label class="category-btn flex items-center gap-space-xs p-space-sm rounded-xl text-left transition-all cursor-pointer { $errors->has('category') ? 'ring-2 ring-error' : '' } { $checked ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-low hover:bg-surface-container text-on-surface' }">
-<input type="radio" name="category" value="electronics" class="sr-only peer" {{ old('category', 'winter_warmth') === 'electronics' ? 'checked' : '' }} onchange="selectCategory(this)"/>
+<input type="radio" name="category" value="electronics" class="sr-only peer" {{ $val('category') === 'electronics' ? 'checked' : '' }} onchange="selectCategory(this)"/>
 <span class="material-symbols-outlined text-primary text-[20px] peer-checked:text-on-primary">devices</span>
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md font-semibold truncate">Electronics &amp; Study</span>
@@ -216,7 +265,8 @@
 </div>
 </div>
 </div>
-<!-- Section 2: Condition & Generosity Details -->
+@endif{{-- /category --}}
+<!-- Condition & note — still about the item, so still step 1 -->
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
@@ -232,11 +282,12 @@
 </div>
 <!-- Segmented Condition Selector Cards -->
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface">Condition (উপহারের অবস্থা) *</label>
+@if($show('condition')){{-- condition --}}
+<label class="font-label-lg text-label-lg text-on-surface">Condition (উপহারের অবস্থা) @if($need('condition'))*@endif</label>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm" id="conditionGroup">
 <!-- Like New (Active) -->
 <label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-primary-container text-on-primary shadow-sm transition-all flex flex-col justify-between">
-<input type="radio" name="condition" value="new" class="sr-only peer" {{ old('condition', 'new') === 'new' ? 'checked' : '' }} onchange="setCondition(this)"/>
+<input type="radio" name="condition" value="new" class="sr-only peer" {{ ($val('condition') ?? 'new') === 'new' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Like-New</span>
 <span class="material-symbols-outlined text-[18px]">verified</span>
@@ -245,7 +296,7 @@
 </label>
 <!-- Gently Used -->
 <label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between">
-<input type="radio" name="condition" value="gently-used" class="sr-only peer" {{ old('condition') === 'gently-used' ? 'checked' : '' }} onchange="setCondition(this)"/>
+<input type="radio" name="condition" value="gently-used" class="sr-only peer" {{ $val('condition') === 'gently-used' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Gently Used</span>
 <span class="material-symbols-outlined text-outline text-[18px]">check_circle</span>
@@ -254,7 +305,7 @@
 </label>
 <!-- Needs Minor TLC -->
 <label class="condition-card cursor-pointer text-left p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface shadow-none transition-all flex flex-col justify-between">
-<input type="radio" name="condition" value="functional" class="sr-only peer" {{ old('condition') === 'functional' ? 'checked' : '' }} onchange="setCondition(this)"/>
+<input type="radio" name="condition" value="functional" class="sr-only peer" {{ $val('condition') === 'functional' ? 'checked' : '' }} onchange="setCondition(this)"/>
 <div class="flex items-center justify-between mb-space-xs">
 <span class="font-title-sm text-title-sm font-semibold">Needs Minor TLC</span>
 <span class="material-symbols-outlined text-outline text-[18px]">handyman</span>
@@ -262,16 +313,20 @@
 <p class="font-bilingual-hint text-[12px] text-on-surface-variant leading-tight">মেরামত উপযোগী — Usable, but benefits from quick stitching or battery.</p>
 </label>
 </div>
+@endif{{-- /condition --}}
 </div>
 <!-- Description & Donor Backstory Note -->
+@if($show('description')){{-- description --}}
 <div class="flex flex-col gap-space-xs">
 <div class="flex items-center justify-between">
 <label class="font-label-lg text-label-lg text-on-surface" for="donorNoteInput">Gift Note &amp; Details (উপহারের বিবরণ ও বার্তা)</label>
-<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant">Required — উপহারের বিবরণ দিন</span>
+<span class="font-bilingual-hint text-bilingual-hint text-on-surface-variant" id="descCount" data-count-for="donorNoteInput" aria-live="polite">{{ $need('description') ? 'Required — উপহারের বিবরণ দিন' : 'Optional — ইচ্ছা হলে লিখুন' }}</span>
 </div>
 <textarea class="w-full bg-surface-container-low rounded-lg p-space-md font-body-md text-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary shadow-inner resize-none {{ $errors->has('description') ? 'ring-2 ring-error' : '' }}"
           id="donorNoteInput" name="description" oninput="syncPreviewDesc(this.value)" maxlength="1000" required rows="3"
-          placeholder="e.g. Size XL warm down jacket, freshly laundered, very warm for northern cold wave. All zips working perfectly. Giving with sincere dua.">{{ old('description') }}</textarea>
+          autocomplete="off" spellcheck="true" dir="auto"
+          placeholder="e.g. Size XL warm down jacket, freshly laundered, very warm for northern cold wave. All zips working perfectly. Giving with sincere dua.">{{ $val('description') }}</textarea>
+@endif{{-- /description --}}
 </div>
 <!-- Urgency & Intended Beneficiary Tags -->
 <div class="flex flex-col gap-space-xs">
@@ -292,7 +347,10 @@
 </div>
 </div>
 </div>
-<!-- Section 3: Safe Handover & Privacy Hub -->
+</div><!-- ═══════════ end STEP 1 ═══════════ -->
+
+<!-- ═══════════ STEP 2 — কোথায় ও কীভাবে (where and how) ═══════════ -->
+<div data-step-panel="2" class="hidden flex-col gap-space-xl">
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
@@ -316,28 +374,37 @@
               </p>
 </div>
 </div>
+
 <!-- Location tree (ধাপ B) — division → district → upazila → union/pourashava, plus
      auto-detect and a typed-name search. The free-text area trio that used to sit here
      was three dead selects (none had a name, so none of them posted). -->
+@if($show('location'))
 <div class="flex flex-col gap-space-sm">
 <x-location-picker :chain="$chain" />
 <p class="font-bilingual-hint text-[11px] text-on-surface-variant">
     এলাকা না মিললে হাতে বেছে নিন — আপনার সঠিক ঠিকানা বা বাসা নম্বর কখনো প্রকাশ করা হয় না।
 </p>
 </div>
+@endif
+
 <!-- Safe Hub (the handover PIN happens here, so the listing has to name one) -->
-<div class="flex flex-col gap-space-xs">
+@if($show('safe_hub_id'))
+<div class="flex flex-col gap-space-sm">
 {{-- ধাপ B2: the hub follows the area above. Nearest first, pre-selected, changeable. --}}
-<x-hub-picker :payload="$hubPayload" :selected="old('safe_hub_id')" />
+<x-hub-picker :payload="$hubPayload" :selected="$val('safe_hub_id')" />
 <p class="font-bilingual-hint text-[11px] text-on-surface-variant">সব হস্তান্তর দিনের আলোয় পাবলিক সেফ হাবে হবে।</p>
+</div>
+@endif
 
 {{-- ধাপ C: the donor sets how long the gift stays public. Expiry is not silent:
      the button that brings it back lives on the gift's own manage screen. --}}
-<label class="flex flex-col gap-1 mt-1">
+@if($show('visible_days'))
+<div class="flex flex-col gap-space-xs">
+<label class="flex flex-col gap-1">
     <span class="font-label-sm text-label-sm text-on-surface-variant">কত দিন তালিকায় থাকবে</span>
     <select name="visible_days" class="h-11 w-full rounded-lg bg-surface-container-low px-3 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
         @foreach([3, 7, 14, 30, 60] as $days)
-            <option value="{{ $days }}" @selected((int) old('visible_days', \App\Support\HandoverPolicy::expiryDays()) === $days)>
+            <option value="{{ $days }}" @selected((int) $val('visible_days', \App\Support\HandoverPolicy::expiryDays()) === $days)>
                 {{ $days }} দিন{{ $days === \App\Support\HandoverPolicy::expiryDays() ? ' (স্টুয়ার্ডের ডিফল্ট)' : '' }}
             </option>
         @endforeach
@@ -346,40 +413,51 @@
         এর মধ্যে কেউ না নিলে তালিকা থেকে নিজে থেকেই সরে যাবে — পরে “সময় বাড়ান” দিয়ে আবার লাইভ করতে পারবেন।
     </span>
 </label>
+{{-- ধাপ C: the exact date, so "7 days" is not something the giver has to count on their fingers. --}}
+<span class="font-label-sm text-label-sm text-primary flex items-center gap-1" data-expiry-note>
+<span class="material-symbols-outlined text-[15px]">event</span>
+<span data-expiry-date>{{ \App\Support\Lang::date(now()->addDays(\App\Support\HandoverPolicy::expiryDays()), 'long') }} পর্যন্ত তালিকায় থাকবে</span>
+</span>
 </div>
+@endif
+
 <!-- Handover Preferences -->
+@if($show('handover_mode'))
 <div class="flex flex-col gap-space-sm">
 <span class="font-label-lg text-label-lg text-on-surface">Supported Handover Methods (হস্তান্তরের উপায়)</span>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
 <!-- Method 1: Public Hub -->
 <label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input type="radio" name="handover_mode" value="pickup" class="accent-primary rounded w-5 h-5 mt-0.5" {{ old('handover_mode', 'pickup') === 'pickup' ? 'checked' : '' }}/>
+<input type="radio" name="handover_mode" value="pickup" class="accent-primary rounded w-5 h-5 mt-0.5" {{ ($val('handover_mode') ?? 'pickup') === 'pickup' ? 'checked' : '' }}/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1 font-label-md text-label-md text-on-surface font-semibold">
 <span class="material-symbols-outlined text-[18px] text-primary">diversity_3</span>
 <span>In-Person Public Hub Pickup</span>
 </div>
 <span class="font-bilingual-hint text-[11px] text-on-surface-variant mt-0.5">
-                    প্রস্তাবিত পাবলিক স্পট — Daylight handoff near Bengal Shilpalay verified via 6-digit OTP.
+                    প্রস্তাবিত পাবলিক স্পট — Daylight handoff at the safe hub, closed with a 6-digit PIN.
                   </span>
 </div>
 </label>
 <!-- Method 2: Subsidized Civic Courier -->
 <label class="flex items-start gap-space-sm p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
-<input type="radio" name="handover_mode" value="courier" class="accent-primary rounded w-5 h-5 mt-0.5" {{ old('handover_mode') === 'courier' ? 'checked' : '' }}/>
+<input type="radio" name="handover_mode" value="courier" class="accent-primary rounded w-5 h-5 mt-0.5" {{ $val('handover_mode') === 'courier' ? 'checked' : '' }}/>
 <div class="flex flex-col">
 <div class="flex items-center gap-1 font-label-md text-label-md text-on-surface font-semibold">
 <span class="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
 <span>Civic Courier Allowed</span>
 </div>
 <span class="font-bilingual-hint text-[11px] text-on-surface-variant mt-0.5">
-                    কুরিয়ার অনুমোদন — Recipient arranges or volunteer covers non-profit doorstep dispatch.
+                    কুরিয়ার অনুমোদন — Recipient arranges or volunteer covers non-profit doorstep dispatch.
                   </span>
 </div>
 </label>
 </div>
 </div>
+@endif
+
 <!-- 6-Digit Handover Security Protocol Explainer -->
+@if($show('pin_note'))
 <div class="rounded-xl bg-surface-container-high p-space-md flex items-center justify-between gap-space-md">
 <div class="flex items-center gap-space-sm">
 <div class="w-10 h-10 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0">
@@ -397,10 +475,18 @@
 <span>5</span><span>8</span><span>2</span><span>•</span><span>9</span><span>1</span>
 </div>
 </div>
-</div>
-<!-- Section 4: Civic Pledge & Publish Actions -->
+@endif
+</div><!-- /handover card -->
+</div><!-- ═══════════ end STEP 2 ═══════════ -->
+
+<!-- ═══════════ STEP 3 — নিশ্চিত করে প্রকাশ (check, then publish) ═══════════ -->
+<div data-step-panel="3" class="hidden flex-col gap-space-xl">
 <div class="bg-surface-container-lowest rounded-2xl p-space-xl shadow-sm flex flex-col gap-space-lg">
 <!-- Non-Commercial Pledge Checkbox -->
+@if(! $show('consent'))
+{{-- A steward hid the pledge: the promise still binds the listing, it just is not asked twice. --}}
+<input type="hidden" name="consent" value="1"/>
+@endif
 <label class="flex items-start gap-space-md p-space-md rounded-xl bg-primary-fixed/20 cursor-pointer">
 <input name="consent" value="1" {{ old('consent', '1') ? 'checked' : '' }} class="accent-primary rounded w-5 h-5 mt-1" required type="checkbox"/>
 <div class="flex flex-col gap-0.5">
@@ -412,24 +498,54 @@
               </p>
 </div>
 </label>
+<!-- ধাপ A6 — what will actually be published, read back before it is published.
+     The old third step was a checkbox and a button: the first time a giver saw their own
+     listing as a whole was after it was live. This panel is filled by the step machine from
+     the real inputs, so it cannot drift from what is in the form. -->
+<div id="reviewSummary" class="flex flex-col gap-space-sm"></div>
+
 <!-- Buttons Group -->
-<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-space-md pt-space-xs">
 <a class="text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg px-space-md py-space-sm transition-colors flex items-center gap-1" data-path="browse-items" href="{{ route('listings.index') }}">
 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
 <span>Cancel &amp; Discard</span>
 </a>
 <div class="flex items-center gap-space-sm w-full sm:w-auto">
-<button class="px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors flex-1 sm:flex-initial text-center" onclick="saveDraftNotification()" type="button">
-                Save Draft
-              </button>
+
 <button class="px-space-xl py-space-sm rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md transition-all flex items-center justify-center gap-space-xs flex-1 sm:flex-initial"
         id="publishBtn" type="submit">
 <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">volunteer_activism</span>
-<span>Publish Free Gift in 60s (উপহারটি প্রকাশ করুন)</span>
+<span>Publish Free Gift (উপহারটি প্রকাশ করুন)</span>
 </button>
 </div>
 </div>
+</div><!-- /publish card -->
+</div><!-- ═══════════ end STEP 3 ═══════════ -->
+
+{{-- The step bar: Back / Next, and a plain count of where you are. Sticky on phones so a giver
+     never has to scroll to the bottom of an 8-screen form to move on. --}}
+<div class="fixed lg:sticky inset-x-0 lg:inset-x-auto bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:bottom-0 z-40 lg:z-30 bg-surface/95 backdrop-blur-lg border-t border-outline-variant/40 lg:border-0 lg:bg-transparent px-margin lg:px-0 py-space-sm flex items-center justify-between gap-space-sm" data-step-bar>
+<button type="button" class="inline-flex items-center gap-1 h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-lg text-label-lg disabled:opacity-40" data-step-prev disabled>
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>আগের ধাপ</span>
+</button>
+@if($form['draft_on'])
+{{-- Always reachable: a giver who gives up half-way keeps the work without hunting for a
+     button that only exists on the last step. With drafts switched off in the panel this
+     button is not drawn at all — a button that always says "not saved" is a lie with a label. --}}
+<button type="button" class="inline-flex items-center gap-1 h-11 px-space-md rounded-lg bg-surface-container text-on-surface font-label-md text-label-md" data-save-draft data-draft-button>
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span class="hidden sm:inline">খসড়া</span>
+</button>
+@endif
+<span class="font-label-sm text-label-sm text-on-surface-variant" data-step-count>ধাপ ১ / ৩</span>
+<button type="button" class="inline-flex items-center gap-1 h-11 px-space-lg rounded-lg bg-primary text-on-primary font-label-lg text-label-lg" data-step-next>
+<span>পরের ধাপ</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
 </div>
+
+
 </form>
 <!-- RIGHT COLUMN: Sticky Live Feed Card Preview & Trust Shield (4 Cols) -->
 <aside class="lg:col-span-4 flex flex-col gap-space-lg lg:sticky lg:top-24">
@@ -653,6 +769,357 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('DOMContentLoaded', syncLocationPreview);
 
+/* ═══════════════════════════ ধাপ A6 — the step machine ═══════════════════════════
+
+   Three steps instead of one 8-screen scroll, and the promise the old form made but did not
+   keep: nothing is lost if the phone locks or the tab closes.
+
+   Rules this code holds to:
+     · Next is refused, not silently swallowed, while a required field on this step is empty —
+       and the reason is shown beside the field, not in a browser alert.
+     · The review panel on step 3 is filled from the real inputs, so it cannot drift.
+     · A draft saves on a pause in typing and when the tab is hidden; a failure is reported
+       honestly ("synced" only after the server said so).
+     · Without JavaScript the whole form still submits in one go (the panels are CSS-hidden,
+       the fields are all in the DOM), which is what a slow phone deserves.
+*/
+(function () {
+    var form = document.getElementById('createListingForm');
+    if (!form) return;
+
+    var panels = Array.prototype.slice.call(form.querySelectorAll('[data-step-panel]'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('[data-step-chip]'));
+    var prev = document.querySelector('[data-step-prev]');
+    var next = document.querySelector('[data-step-next]');
+    var counter = document.querySelector('[data-step-count]');
+    var total = panels.length;
+    var step = 1;
+
+    var bnDigit = {1: '১', 2: '২', 3: '৩', 4: '৪', 5: '৫', 6: '৬'};
+
+    function show(n) {
+        step = Math.max(1, Math.min(total, n));
+        panels.forEach(function (panel) {
+            var on = Number(panel.dataset.stepPanel) === step;
+            panel.classList.toggle('hidden', !on);
+            panel.classList.toggle('flex', on);
+        });
+
+        chips.forEach(function (chip) {
+            var active = Number(chip.dataset.stepChip) === step;
+            var reached = Number(chip.dataset.stepChip) <= step;
+            chip.classList.toggle('bg-primary-container', active);
+            chip.classList.toggle('text-on-primary', active);
+            chip.classList.toggle('text-on-surface-variant', !active);
+            var num = chip.querySelector('[data-step-chip-num]');
+            if (num) {
+                num.classList.toggle('bg-on-primary', active);
+                num.classList.toggle('text-primary', active);
+                num.classList.toggle('bg-surface-container-high', !active);
+                num.classList.toggle('text-on-surface-variant', !active);
+            }
+            chip.dataset.reached = reached ? '1' : '';
+        });
+
+        if (prev) prev.disabled = step === 1;
+        if (next) {
+            var last = step === total;
+            next.classList.toggle('hidden', last);
+        }
+        if (counter) counter.textContent = 'ধাপ ' + (bnDigit[step] || step) + ' / ' + (bnDigit[total] || total);
+
+        // The review panel is only worth filling when it is about to be read.
+        if (step === total) buildReview();
+
+        window.scrollTo({top: form.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth'});
+    }
+
+    /* ---- what counts as "still missing" on this step ------------------------------------ */
+    function requiredIn(panel) {
+        return Array.prototype.slice.call(panel.querySelectorAll('[required]')).filter(function (el) {
+            // a hidden file input is not something a person can fill in a hurry
+            return el.type !== 'hidden';
+        });
+    }
+
+    function problemWith(el) {
+        if (el.type === 'radio') {
+            var group = form.querySelectorAll('input[name="' + el.name + '"]');
+            return Array.prototype.some.call ? !Array.prototype.some.call(group, function (r) { return r.checked; }) : false;
+        }
+        if (el.type === 'checkbox') return !el.checked;
+        return !String(el.value || '').trim();
+    }
+
+    function clearNote(el) {
+        var note = el.closest('label') && el.closest('label').querySelector('[data-field-note]');
+        if (note) note.remove();
+    }
+
+    function showNote(el, message) {
+        clearNote(el);
+        var host = el.closest('label') || el.parentElement;
+        if (!host) return;
+        var note = document.createElement('span');
+        note.dataset.fieldNote = '1';
+        note.className = 'font-label-sm text-label-sm text-error flex items-center gap-1 mt-1';
+        note.textContent = message;
+        host.appendChild(note);
+    }
+
+    function stepIsComplete(panel) {
+        var ok = true;
+        var firstBad = null;
+
+        requiredIn(panel).forEach(function (el) {
+            if (problemWith(el)) {
+                ok = false;
+                if (!firstBad) firstBad = el;
+            } else {
+                clearNote(el);
+            }
+        });
+
+        // A photo minimum the steward set is part of "this step is done".
+        var photoInput = panel.querySelector('input[name="photos[]"]');
+        var minPhotos = Number(form.dataset.photoMin || 0);
+        if (photoInput && minPhotos > 0 && photoInput.files.length < minPhotos) {
+            ok = false;
+            showNote(photoInput, 'অন্তত ' + minPhotos + 'টি ছবি দরকার');
+            if (!firstBad) firstBad = photoInput;
+        }
+
+        if (!ok && firstBad) {
+            if (firstBad.type !== 'file' && firstBad.type !== 'radio') {
+                showNote(firstBad, 'এই ঘরটি পূরণ করতে হবে');
+            }
+            firstBad.scrollIntoView({block: 'center', behavior: 'smooth'});
+            if (firstBad.focus) firstBad.focus({preventScroll: true});
+        }
+
+        return ok;
+    }
+
+    /* ---- the review panel: read back what will be published ----------------------------- */
+    /* The visible words of a choice, with the icon ligature and the screen-reader copy removed.
+       Reading `label.textContent` gave "dry_cleaning" and "diversity_3" — the names of the icons. */
+    function labelOf(input) {
+        var lbl = input.closest('label');
+        if (!lbl) return input.value;
+
+        var copy = lbl.cloneNode(true);
+        Array.prototype.forEach.call(copy.querySelectorAll('.material-symbols-outlined, .sr-only'), function (n) { n.remove(); });
+
+        var text = copy.textContent.replace(/\s+/g, ' ').trim();
+        return text || input.value;
+    }
+
+    function fieldValue(name) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (!el) return '';
+        if (el.tagName === 'SELECT') {
+            var opt = el.options[el.selectedIndex];
+            return opt ? opt.textContent.trim() : '';
+        }
+        if (el.type === 'radio') {
+            var checked = form.querySelector('[name="' + name + '"]:checked');
+            if (!checked) return '';
+            return labelOf(checked);
+        }
+        return el.value.trim();
+    }
+
+    function buildReview() {
+        var host = document.getElementById('reviewSummary');
+        if (!host) return;
+
+        var title = fieldValue('title') || 'উপহারের নাম দেওয়া হয়নি';
+        var cat = fieldValue('category');
+        var cond = fieldValue('condition');
+        var desc = fieldValue('description');
+        var hub = fieldValue('safe_hub_id');
+        var mode = fieldValue('handover_mode');
+        var days = fieldValue('visible_days');
+        var area = document.getElementById('previewLocation');
+        var photo = document.getElementById('previewImage');
+
+        var rows = [
+            ['নাম', title],
+            ['ক্যাটাগরি', cat],
+            ['অবস্থা', cond],
+            ['এলাকা', area ? area.textContent.trim() : ''],
+            ['সেফ হাব', hub],
+            ['হস্তান্তর', mode],
+            ['তালিকায়', days || 'স্টুয়ার্ডের ডিফল্ট'],
+        ].filter(function (r) { return r[1]; });
+
+        host.innerHTML = '';
+
+        var card = document.createElement('div');
+        card.className = 'w-full rounded-xl bg-surface-container-low p-space-md flex gap-space-md items-start';
+
+        if (photo && photo.getAttribute('src')) {
+            var img = document.createElement('img');
+            img.src = photo.getAttribute('src');
+            img.alt = '';
+            img.className = 'w-20 h-20 rounded-lg object-cover shrink-0 bg-surface-container';
+            card.appendChild(img);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'min-w-0 flex-1 flex flex-col gap-1';
+
+        // Label above value on a phone, side by side from sm — a two-word label and a whole
+        // sentence do not share one narrow line without one of them being cut.
+        rows.forEach(function (r) {
+            var line = document.createElement('div');
+            line.className = 'flex flex-col sm:flex-row sm:items-baseline gap-0 sm:gap-2 text-body-sm';
+
+            var k = document.createElement('span');
+            k.className = 'text-on-surface-variant shrink-0 font-label-sm text-label-sm sm:font-body-sm sm:text-body-sm';
+            k.textContent = r[0] + ':';
+
+            var v = document.createElement('span');
+            v.className = 'text-on-surface font-medium break-words';
+            v.textContent = r[1];
+
+            line.appendChild(k);
+            line.appendChild(v);
+            body.appendChild(line);
+        });
+
+        if (desc) {
+            var p = document.createElement('p');
+            p.className = 'font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-3';
+            p.textContent = desc;
+            body.appendChild(p);
+        }
+
+        card.appendChild(body);
+        host.appendChild(card);
+    }
+
+    if (next) next.addEventListener('click', function () {
+        var panel = panels[step - 1];
+        if (panel && !stepIsComplete(panel)) return;
+        show(step + 1);
+    });
+
+    if (prev) prev.addEventListener('click', function () { show(step - 1); });
+
+    chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            var target = Number(chip.dataset.stepChip);
+            // Forward only through completed steps: a chip is a shortcut, not a way past a check.
+            if (target <= step) return show(target);
+            for (var i = step; i < target; i++) {
+                if (!stepIsComplete(panels[i - 1])) return show(i);
+            }
+            show(target);
+        });
+    });
+
+    // "start again": a POST from here, because the page holds one CSRF token and one form.
+    var discard = document.querySelector('[data-draft-discard]');
+    if (discard) {
+        discard.addEventListener('click', function () {
+            var body = new FormData();
+            body.append('_token', form.querySelector('input[name="_token"]').value);
+            fetch(discard.dataset.draftDiscard, {method: 'POST', body: body})
+                .then(function () { window.location.reload(); });
+        });
+    }
+
+    // Server-side validation lands on step 1 by default; if the rejected field lives further
+    // along, the member should land on the step that owns it, not hunt for it.
+    var firstErrorEl = form.querySelector('.ring-error, [aria-invalid="true"]');
+    if (firstErrorEl) {
+        var owner = firstErrorEl.closest('[data-step-panel]');
+        if (owner) show(Number(owner.dataset.stepPanel));
+    } else {
+        var resume = Number(form.dataset.resumeStep || 1);
+        show(resume > 0 && resume <= total ? resume : 1);
+    }
+
+    /* ---- drafts ------------------------------------------------------------------------- */
+    var saveBtns = Array.prototype.slice.call(document.querySelectorAll('[data-save-draft]'));
+    var saveBtn = saveBtns[0] || null;
+    var draftUrl = form.dataset.draftUrl;
+    var status = null;
+
+    function draftStatus(text, tone) {
+        if (!saveBtn) return;
+        if (!status) {
+            status = document.createElement('span');
+            status.dataset.draftStatus = '1';
+            status.className = 'font-bilingual-hint text-[11px] text-on-surface-variant';
+            (document.querySelector('[data-step-bar]') || saveBtn.parentElement).appendChild(status);
+        }
+        status.textContent = text;
+        status.className = 'font-bilingual-hint text-[11px] ' + (tone === 'error' ? 'text-error' : 'text-on-surface-variant');
+    }
+
+    /* Send the *input's* value, not its label. The first draft this wrote stored
+       "রবীন্দ্র সরোবর খ্যাভিলিয়ন · 0.3 km" as a hub id and "menu_book" as a category — the review
+       panel wants the label, the database wants the value, and the two are not the same thing. */
+    function inputValue(name) {
+        var el = form.querySelector('[name="' + name + '"]');
+        if (!el) return '';
+        if (el.type === 'radio') {
+            var checked = form.querySelector('[name="' + name + '"]:checked');
+            return checked ? checked.value : '';
+        }
+        return String(el.value || '').trim();
+    }
+
+    function payload() {
+        var out = {};
+        ['title', 'description', 'category', 'condition', 'location_id', 'safe_hub_id', 'visible_days', 'handover_mode'].forEach(function (name) {
+            var v = inputValue(name);
+            if (v) out[name] = v;
+        });
+        return out;
+    }
+
+    function saveDraft(silent) {
+        if (!draftUrl) return Promise.resolve();
+        draftStatus('সংরক্ষণ হচ্ছে…');
+
+        return fetch(draftUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({draft: payload(), step: step})
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (data) {
+            draftStatus('খসড়া সংরক্ষিত · ' + (data.kept || 0) + 'টি ঘর');
+        }).catch(function () {
+            // Say what happened. A draft that silently failed is worse than no draft button.
+            draftStatus('খসড়া সংরক্ষণ হয়নি — আবার চেষ্টা করুন', 'error');
+        });
+    }
+
+    if (saveBtns.length) {
+        saveBtns.forEach(function (btn) { btn.addEventListener('click', function () { saveDraft(false); }); });
+
+        var timer = null;
+        form.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(function () { saveDraft(true); }, 2500);
+        });
+
+        // Leaving the page (tab switch, app backgrounded) is exactly when a phone dies.
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') saveDraft(true);
+        });
+    }
+})();
+
 // Local preview of the chosen photos — nothing has been uploaded at this point.
 function syncPhotoPreview(input) {
     var grid = document.getElementById('photoPreview');
@@ -682,9 +1149,27 @@ function syncPhotoPreview(input) {
     counter.textContent = files.length + ' of 6 photos';
     if (files.length >= 6) { input.value = ''; }  // keep room for exactly six
 }
-function saveDraftNotification() {
-    alert('Drafts are not stored in this build — press Publish to post the gift, or Cancel to leave.');
-}
+
+/* A counter that tells you where you are, not one that scolds you.
+   The hint text stays until you actually type; then it becomes "১২ / ১২০". */
+(function () {
+    var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+    document.querySelectorAll('[data-count-for]').forEach(function (hint) {
+        var field = document.getElementById(hint.getAttribute('data-count-for'));
+        if (!field) return;
+        var start = hint.textContent.trim();
+        function paint() {
+            var n = field.value.length;
+            if (n === 0) { hint.textContent = start; hint.classList.remove('text-error'); return; }
+            var max = parseInt(field.getAttribute('maxlength') || '0', 10);
+            hint.textContent = bn(n) + (max ? ' / ' + bn(max) : '');
+            hint.classList.toggle('text-error', !!max && n >= max);
+        }
+        field.addEventListener('input', paint);
+        paint();
+    });
+})();
 </script>
 
 </div>
