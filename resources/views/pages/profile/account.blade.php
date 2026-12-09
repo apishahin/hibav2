@@ -53,6 +53,13 @@
                         <span class="material-symbols-outlined text-[14px] text-primary shrink-0">location_on</span>
                         <span class="truncate">{{ $member->area ?? 'ঢাকা' }}{{ $ward ? ' • '.$ward->name_en : '' }}</span>
                     </p>
+                    {{-- The account screen is where a member checks who they are; the address they sign
+                         in with belongs here too, read-only beside the phone (which is masked below
+                         because it is shared, while this one never leaves the account). --}}
+                    <p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 min-w-0 mt-0.5" data-account-email>
+                        <span class="material-symbols-outlined text-[14px] text-primary shrink-0">alternate_email</span>
+                        <span class="truncate font-mono text-[12px]">{{ $member->email }}</span>
+                    </p>
                     <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
                             <span class="material-symbols-outlined text-[13px]">shield_lock</span> পরিচয় সুরক্ষিত (Anonymous Hash Active)

@@ -81,6 +81,25 @@
                         </span>
                     </p>
                     <p class="{{ $hint }} mt-1">{!! $member->trustLine() !!}</p>
+
+                    {{-- Your own address, on your own profile — it was nowhere on the site.
+                         Shown only to the owner (this page is `auth` + self), never on the public
+                         neighbour page, and it is a plain read-only line: changing it belongs with
+                         the password, not here, and is not something this screen pretends to do. --}}
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 flex items-center gap-1.5 flex-wrap" data-profile-email>
+                        <span class="material-symbols-outlined text-[15px] text-primary">alternate_email</span>
+                        <span class="sr-only">আপনার ইমেইল:</span>
+                        <span class="font-mono text-[12.5px] text-on-surface break-all">{{ $member->email }}</span>
+                        @if($member->email_verified_at)
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-[10px]">
+                                <span class="material-symbols-outlined text-[12px]">verified</span> যাচাইকৃত
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-[10px]">
+                                <span class="material-symbols-outlined text-[12px]">pending</span> যাচাই হয়নি
+                            </span>
+                        @endif
+                    </p>
                 </div>
             </div>
 

@@ -110,4 +110,33 @@ class ProfilePageTest extends TestCase
         $this->actingAs($this->member)->get(route('profile.show', ['tab' => 'duas']))->assertOk()
             ->assertSee('পাওয়া কৃতজ্ঞতা', false);
     }
+    /** @test */
+    public function a_member_can_see_their_own_email_on_their_profile(): void
+    {
+        // It was nowhere on the site: not on /profile, not on /profile/account, not in the menu.
+        // A member who wanted to check which address they signed up with had to log out and try
+        // to log back in with it.
+        $member = \App\Models\User::where('email', 'member@hiba.org')->firstOrFail();
+
+        $this->actingAs($member)->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('member@hiba.org')
+            ->assertSee('data-profile-email', false);
+
+        $this->actingAs($member)->get(route('profile.account'))
+            ->assertOk()
+            ->assertSee('member@hiba.org')
+            ->assertSee('data-account-email', false);
+    }
+
+    /** @test */
+    public function a_members_email_never_appears_on_the_public_neighbour_page(): void
+    {
+        $member = \App\Models\User::where('email', 'member@hiba.org')->firstOrFail();
+
+        $this->actingAs($member)->get(route('neighbours.show', $member))
+            ->assertOk()
+            ->assertDontSee('member@hiba.org');
+    }
+
 }
