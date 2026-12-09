@@ -153,6 +153,7 @@
         "Live pledges against each goal",
         "Tracked by the Safe Handover"
     ],
+    "resources/views/pages/admin/homepage.blade.php": [],
     "resources/views/pages/admin/languages.blade.php": [
         "Applies to new sessions. Existing members keep their saved preference",
         "Show bilingual hints beside headings",

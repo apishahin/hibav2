@@ -38,7 +38,11 @@ class ListingController extends Controller
             'listings' => $listings,
             'categories' => Category::ordered()->get(),
             'activeCategory' => $filters['category'],
-            'totalCount' => Category::where('slug', 'all')->value('display_count') ?? 1240,
+            // ধাপ A4: the same count the home page shows, from the same place. The old line read a
+            // seeded marketing number ("1,240") and fell back to it — so this page could claim a
+            // thousand gifts the database had never held.
+            'counts' => Category::liveCounts(),
+            'totalCount' => Category::liveCounts()['all'] ?? 0,
         ]);
     }
 

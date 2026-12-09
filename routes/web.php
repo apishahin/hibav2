@@ -255,6 +255,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/courier-apis', [\App\Http\Controllers\Admin\SettingsController::class, 'saveCourier'])->name('courier.save');
 
     // System settings
+    // ধাপ A4: the home page — hero, counters and section order, all read back by the public page.
+    Route::get('/homepage', [\App\Http\Controllers\Admin\HomePageController::class, 'edit'])->name('homepage');
+    Route::post('/homepage/hero', [\App\Http\Controllers\Admin\HomePageController::class, 'saveHero'])->name('homepage.hero');
+    Route::post('/homepage/counters', [\App\Http\Controllers\Admin\HomePageController::class, 'saveCounters'])->name('homepage.counters');
+    Route::post('/homepage/sections', [\App\Http\Controllers\Admin\HomePageController::class, 'saveSections'])->name('homepage.sections');
     Route::get('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'edit'])->name('branding');
     Route::post('/branding-and-appearance', [\App\Http\Controllers\Admin\BrandingController::class, 'update'])->name('branding.save');
     Route::post('/branding-and-appearance/reset', [\App\Http\Controllers\Admin\BrandingController::class, 'reset'])->name('branding.reset');

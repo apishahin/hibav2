@@ -16,7 +16,7 @@
             </div>
             <a class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:text-primary-container font-semibold transition-colors"
                data-path="stories-and-gratitude" href="{{ route('stories.index') }}">
-                <span>Read all 4,200+ stories</span>
+                <span>{{ \App\Support\Lang::t('Read all '.$counts['stories'].' stories', 'সব গল্প পড়ুন ('.\App\Support\Lang::number($counts['stories']).'টি)') }}</span>
                 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </a>
         </div>

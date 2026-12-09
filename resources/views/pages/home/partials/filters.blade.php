@@ -13,7 +13,10 @@
                    class="category-pill {{ $isActive ? 'active' : '' }} shrink-0 px-space-md py-space-xs rounded-full font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm {{ $isActive ? 'bg-primary-container text-on-primary font-semibold' : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-medium' }}">
                     @php $catLabel = \App\Support\Lang::t($category->label, $category->label_bn); @endphp
                     <span lang="{{ \App\Support\Lang::current() }}">@if($category->glyph){{ $category->glyph }} @endif{{ $catLabel }}</span>
-                    <span class="text-xs {{ $isActive ? 'bg-surface-container-lowest/20 text-on-primary' : 'text-on-surface-variant bg-surface-container-high' }} px-1.5 py-0.5 rounded-full font-mono">{{ number_format($category->display_count) }}</span>
+                    {{-- The real count of what is searchable right now — not the seeded marketing
+                         number in `display_count`, which said 1,240 for a database holding seven
+                         gifts. A pill that overstates its shelf is a small lie told confidently. --}}
+                    <span class="text-xs {{ $isActive ? 'bg-surface-container-lowest/20 text-on-primary' : 'text-on-surface-variant bg-surface-container-high' }} px-1.5 py-0.5 rounded-full font-mono">{{ number_format($counts[$category->slug] ?? 0) }}</span>
                 </a>
             @endforeach
         </div>

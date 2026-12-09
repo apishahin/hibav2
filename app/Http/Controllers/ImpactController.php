@@ -7,7 +7,7 @@ use App\Models\Handover;
 use App\Models\Listing;
 use App\Models\SafeHub;
 use App\Models\User;
-use App\Models\Ward;
+use App\Support\ImpactNumbers;
 use Illuminate\Contracts\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -51,31 +51,15 @@ class ImpactController extends Controller
     }
 
     /**
-     * Counts, not slogans. Every key here is read straight from a table.
+     * Counts, not slogans — and no longer a second copy of them.
+     *
+     * This used to compute the same figures HomeController computed, separately, which is how the
+     * home page came to show a seeded marketing number ("1,240 gifts ready") while this page
+     * showed eleven. Both now read ImpactNumbers, so there is one answer to "how many handovers
+     * have actually been verified".
      */
     private function numbers(): array
     {
-        $all = Handover::count();
-        $verified = Handover::whereIn('status', ['verified', 'completed'])->count();
-
-        return [
-            'completed' => $verified,
-            'this_week' => Handover::whereIn('status', ['verified', 'completed'])
-                ->where('verified_at', '>=', now()->subWeek())
-                ->count(),
-            'non_monetary' => 0,                       // the platform has no fees, so this is true, not invented
-            'givers' => Listing::distinct()->count('user_id'),
-            'districts' => Ward::query()->distinct()->count('division'),
-            'districts_total' => 64,                   // Bangladesh has 64 districts; shown as "x / 64"
-            'integrity' => $all > 0 ? round($verified / $all * 100, 1) : 0,
-            'waste_kg' => (float) Handover::whereIn('handovers.status', ['verified', 'completed'])
-                ->join('listings', 'listings.id', '=', 'handovers.listing_id')
-                ->sum('listings.item_weight_kg'),
-            'last_verified' => Handover::whereNotNull('verified_at')->latest('verified_at')->value('verified_at')
-                ? \Illuminate\Support\Carbon::parse(Handover::whereNotNull('verified_at')->latest('verified_at')->value('verified_at'))->diffForHumans()
-                : 'কোনো যাচাই এখনো হয়নি',
-            'members' => User::count(),
-            'hubs' => SafeHub::count(),
-        ];
+        return ImpactNumbers::all();
     }
 }

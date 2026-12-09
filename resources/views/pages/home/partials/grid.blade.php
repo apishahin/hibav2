@@ -33,7 +33,9 @@
             <div class="mt-space-xl flex justify-center">
                 <a href="{{ route('listings.index') }}"
                    class="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-full bg-surface-container-lowest text-primary font-label-lg text-label-lg font-semibold shadow-sm hover:bg-surface-container-high transition-all">
-                    <span>Load More Neighbourhood Gifts (1,987 FREE GIFTS)</span>
+                    {{-- The count is the database's, in the reader's digits. It used to be a
+                         hardcoded "1,987 FREE GIFTS" on a page showing eight. --}}
+                    <span>{{ \App\Support\Lang::t('Load more neighbourhood gifts ('.$counts['all'].' free)', 'আরও উপহার দেখুন (মোট '.\App\Support\Lang::number($counts['all']).'টি)') }}</span>
                     <span class="material-symbols-outlined text-[18px]">expand_more</span>
                 </a>
             </div>

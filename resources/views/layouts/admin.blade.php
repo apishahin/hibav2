@@ -50,6 +50,7 @@
         'System Settings' => [
             ['admin.locations', 'account_tree', 'Locations'],
             ['admin.hubs', 'location_on', 'Safe Hubs'],
+            ['admin.homepage', 'web', 'Home Page'],
             ['admin.branding', 'palette', 'Branding & Appearance'],
             ['admin.languages', 'translate', 'Languages'],
             ['admin.settings', 'tune', 'General Settings'],
@@ -79,6 +80,7 @@
         'admin.sms' => 'SMS / OTP Gateways',
         'admin.locations' => 'Locations',
         'admin.hubs' => 'Safe Hubs',
+        'admin.homepage' => 'Home Page',
         'admin.branding' => 'Branding & Appearance',
         'admin.languages' => 'Languages',
         'admin.settings' => 'General Settings',

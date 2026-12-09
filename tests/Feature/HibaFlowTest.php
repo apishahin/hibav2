@@ -28,8 +28,11 @@ class HibaFlowTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Give what you can,');
-        $response->assertSee('18,420+');            // impact counter
+        // ধাপ A4: the hero is Bangla-first now, with the English line as the small hint beneath.
+        $response->assertSee('যা পারেন দিন');         // hero heading (Bangla)
+        $response->assertSee('Give what you can');    // …and its English hint, still there
+        // The fabricated "18,420+" is gone: the page can only show what the database holds.
+        $response->assertDontSee('18,420+');
         $response->assertSee('Thick Winter Quilt'); // first curated card
         $response->assertSee('Winter Warmth Drive');
         $response->assertSee('Voices of gratitude');
